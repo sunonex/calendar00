@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CB TACTICAL OPERATION TERMINAL</title>
+  <title>CB TACTICAL TERMINAL</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
   <!-- PWA Manifest (単一ファイル内包版) -->
@@ -21,7 +21,7 @@
       --bg-window: #ffffff;
       --window-border: rgba(15, 23, 42, 0.08);
 
-      /* Apple風 多層アンビエントシャドウ（パラメータ制御可能） */
+      /* Apple風 多層アンビエントシャドウ */
       --shadow-alpha: 0.08;
       --window-shadow: 
         0 1px 3px rgba(15, 23, 42, calc(var(--shadow-alpha) * 0.5)),
@@ -196,8 +196,8 @@
         0 0, 
         100% 0, 
         100% 100%, 
-        calc(100% - 260px) 100%, 
-        calc(100% - 284px) calc(26px * var(--header-height-multiplier)), 
+        calc(100% - 240px) 100%, 
+        calc(100% - 264px) calc(26px * var(--header-height-multiplier)), 
         0 calc(26px * var(--header-height-multiplier))
       );
       display: flex;
@@ -213,18 +213,17 @@
       flex: 1;
       display: flex;
       align-items: center;
-      padding: 0 20px;
-      font-size: 0.95rem;
+      padding: 0 16px;
+      font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 0.5px;
-      gap: 14px;
+      gap: 12px;
     }
     .status-indicator {
       display: inline-block;
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       background: #00cc66;
-      margin-right: 2px;
       box-shadow: 0 0 6px #00cc66;
       flex-shrink: 0;
     }
@@ -232,14 +231,15 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      margin-left: 8px;
     }
     .header-btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #cbd5e1;
-      padding: 3px 10px;
+      padding: 2px 8px;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
       line-height: 1.1;
@@ -252,7 +252,7 @@
     }
 
     .taskbar-clock-section {
-      width: 260px;
+      width: 240px;
       height: calc(52px * var(--header-height-multiplier));
       min-height: 28px;
       display: flex;
@@ -260,15 +260,6 @@
       justify-content: center;
       align-items: flex-end;
       padding-right: 18px;
-    }
-    .clock-label {
-      font-size: 0.58rem;
-      color: var(--accent-gray);
-      font-weight: 500;
-      letter-spacing: 1px;
-      line-height: 1;
-      margin-bottom: 2px;
-      opacity: 0.7;
     }
     .clock-display {
       font-size: 1.05rem;
@@ -408,32 +399,31 @@
     .screen-control-bar.is-past { background: var(--control-bar-past); }
     .screen-control-bar.is-future { background: var(--control-bar-future); }
 
-    .target-date-group { display: flex; align-items: center; gap: 16px; }
-    .target-date { font-size: 1.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
+    .target-date-group { display: flex; align-items: center; gap: 14px; }
+    .target-date { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
     .mode-switch-btn {
       background: transparent;
       border: 1px solid var(--window-border);
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 5px 10px;
       cursor: pointer;
-      letter-spacing: 0.5px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .mode-switch-btn:hover { background: var(--bar-header); color: #ffffff; }
-    .mode-switch-btn .mode-tag { color: #00cc66; font-size: 0.82rem; }
+    .mode-switch-btn .mode-tag { color: #00cc66; font-size: 0.8rem; }
     
-    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
     .tac-btn {
       background: var(--bg-window);
       border: 1px solid var(--window-border);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-      padding: 7px 16px;
-      font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      padding: 6px 14px;
+      font-family: inherit; font-size: 0.85rem; font-weight: 700;
       cursor: pointer; color: var(--text-main);
     }
     .tac-btn:hover { background: var(--bar-header); color: #ffffff; }
@@ -462,16 +452,16 @@
       background: var(--bar-header);
       color: var(--bar-header-text);
       border-bottom: 1px solid var(--window-border);
-      padding: 9px 14px;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       flex-shrink: 0;
     }
-    .tac-win-btn { width: 12px; height: 12px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.15); display: inline-block; }
+    .tac-win-btn { width: 10px; height: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.15); display: inline-block; }
 
     /* 月表示 */
     .month-multi-windows { display: flex; gap: 18px; width: 100%; height: 100%; min-height: 0; align-items: stretch; }
@@ -492,12 +482,12 @@
     .main-calendar-matrix {
       flex: 1; min-height: 0; display: grid; 
       grid-template-columns: repeat(7, 1fr);
-      grid-template-rows: 30px repeat(6, 1fr);
+      grid-template-rows: 28px repeat(6, 1fr);
       background: var(--grid-line); gap: 1px;
     }
     .main-calendar-matrix .matrix-th {
       background: var(--th-bg); color: var(--th-text);
-      font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
     .main-calendar-matrix .matrix-th.weekend {
       background: var(--th-weekend-bg); color: var(--th-weekend-text);
@@ -515,7 +505,7 @@
     .main-calendar-matrix .matrix-cell.is-past .day-num { color: var(--past-badge-text) !important; }
     .main-calendar-matrix .matrix-cell.is-past .cell-tag { opacity: 0.75; }
 
-    /* 当日セル */
+    /* 当日セル (font-weightは全体変数に従う) */
     .main-calendar-matrix .matrix-cell.is-today { position: relative; z-index: 6; background: var(--bg-window) !important; overflow: visible !important; }
     .main-calendar-matrix .matrix-cell.is-today::before {
       content: '';
@@ -536,29 +526,37 @@
     .main-calendar-matrix .matrix-cell.is-today .solar-telemetry-bg {
       transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset)));
     }
-    .main-calendar-matrix .matrix-cell.is-today .day-num { background: var(--today-badge-bg); color: var(--today-badge-text) !important; padding: 2px 7px; font-weight: 700; border-radius: 2px; }
-    .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { background: var(--today-holiday-badge-bg) !important; color: #ffffff !important; }
+    .main-calendar-matrix .matrix-cell.is-today .day-num { 
+      background: var(--today-badge-bg); 
+      color: var(--today-badge-text) !important; 
+      padding: 2px 7px; 
+      border-radius: 2px; 
+    }
+    .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { 
+      background: var(--today-holiday-badge-bg) !important; 
+      color: #ffffff !important; 
+    }
     .main-calendar-matrix .matrix-cell.is-today .cell-tag { color: var(--text-main); font-weight: 700; display: inline-flex; align-items: center; justify-content: flex-end; }
 
     .solar-telemetry-bg { position: absolute !important; inset: 0; width: 100%; height: 100%; z-index: 2 !important; pointer-events: none; overflow: hidden; border-radius: 1px; }
-    .main-calendar-matrix .cell-tag { font-size: 0.82rem; font-weight: 700; color: var(--accent-gray); background: transparent; border: none; padding: 0; letter-spacing: 0.5px; line-height: 1; }
+    .main-calendar-matrix .cell-tag { font-size: 0.78rem; font-weight: 700; color: var(--accent-gray); background: transparent; border: none; padding: 0; letter-spacing: 0.5px; line-height: 1; }
 
     .moon-svg-badge {
       position: absolute; bottom: 6px; right: 8px;
       display: inline-flex; align-items: center; gap: 5px;
       background: var(--moon-badge-bg); color: var(--moon-badge-text);
-      padding: 3px 7px; border-radius: 2px; font-size: 0.78rem; font-weight: 700; letter-spacing: -0.2px; user-select: none; z-index: 4;
+      padding: 3px 7px; border-radius: 2px; font-size: 0.75rem; font-weight: 700; letter-spacing: -0.2px; user-select: none; z-index: 4;
     }
     .moon-svg-container { width: 20px; height: 20px; flex-shrink: 0; }
     .moon-svg-pip { position: absolute; bottom: 4px; right: 4px; width: 14px; height: 14px; pointer-events: none; z-index: 4; }
 
     .legend-inline-bar {
-      display: inline-flex; align-items: center; justify-content: center; gap: 18px;
-      padding: 9px 14px; background: var(--bg-window); border: 1px solid var(--window-border); box-shadow: var(--window-shadow);
-      font-size: 0.82rem; font-weight: 700; letter-spacing: 0.5px; color: var(--text-main); user-select: none; width: 100%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 8px 12px; background: var(--bg-window); border: 1px solid var(--window-border); box-shadow: var(--window-shadow);
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px; color: var(--text-main); user-select: none; width: 100%; flex-shrink: 0;
     }
     .legend-inline-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-svg-static { width: 18px; height: 18px; display: inline-block; flex-shrink: 0; }
+    .legend-svg-static { width: 16px; height: 16px; display: inline-block; flex-shrink: 0; }
     .legend-inline-divider { color: var(--accent-gray); opacity: 0.6; }
 
     .matrix-cell.is-holiday { background: var(--holiday-fill) !important; }
@@ -571,14 +569,14 @@
       margin-top: 1px; margin-bottom: 12px; z-index: 4;
     }
 
-    /* サブカレンダー */
+    /* サブカレンダー (font-weightは全体変数に従う) */
     .sub-calendar-matrix {
       flex: 1; min-height: 0; display: grid; 
       grid-template-columns: repeat(7, 1fr);
       grid-template-rows: 24px repeat(6, 1fr);
       background: var(--grid-line); gap: 1px;
     }
-    .sub-calendar-matrix .matrix-th { background: var(--sub-th-bg); color: var(--th-text); font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .sub-calendar-matrix .matrix-th { background: var(--sub-th-bg); color: var(--th-text); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .sub-calendar-matrix .matrix-th.weekend { background: var(--th-weekend-bg); color: var(--th-weekend-text); }
     .sub-calendar-matrix .matrix-cell { background: var(--bg-window); padding: 2px 4px; display: flex; align-items: flex-start; justify-content: flex-start; position: relative; min-height: 0; overflow: hidden; }
     .sub-calendar-matrix .matrix-cell.other-month { background: var(--other-month-bg); opacity: 0.35; }
@@ -595,7 +593,12 @@
     .sub-calendar-matrix .matrix-cell.is-today > *,
     .year-month-window .matrix-cell.is-today > * { position: relative; z-index: 2; transform: translate(-0.35em, -0.35em); }
     .sub-calendar-matrix .matrix-cell.is-today .day-num,
-    .year-month-window .matrix-cell.is-today .day-num { background: var(--today-badge-bg); color: var(--today-badge-text) !important; padding: 1px 4px; font-weight: 700; border-radius: 2px; }
+    .year-month-window .matrix-cell.is-today .day-num { 
+      background: var(--today-badge-bg); 
+      color: var(--today-badge-text) !important; 
+      padding: 1px 4px; 
+      border-radius: 2px; 
+    }
 
     /* 年表示：4x3 */
     .year-grid-view { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 14px; width: 100%; height: 100%; min-height: 0; }
@@ -606,7 +609,7 @@
       grid-template-rows: 22px repeat(6, 1fr); 
       background: var(--grid-line); gap: 1px;
     }
-    .year-month-window .matrix-th { background: var(--th-bg); color: var(--th-text); font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .year-month-window .matrix-th { background: var(--th-bg); color: var(--th-text); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .year-month-window .matrix-th.weekend { background: var(--th-weekend-bg); color: var(--th-weekend-text); }
     .year-month-window .matrix-cell { background: var(--bg-window); display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 4px; position: relative; min-height: 0; }
     .year-month-window .matrix-cell.other-month { background: var(--other-month-bg); opacity: 0.3; }
@@ -622,15 +625,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 24px;
-      font-size: 0.85rem;
+      padding: 0 20px;
+      font-size: 0.8rem;
       font-weight: 600;
       border-top: 1px solid var(--window-border);
       flex-shrink: 0;
     }
-    .footer-left-status { color: #00cc66; font-weight: 700; display: flex; gap: 16px; align-items: center; }
-    .footer-right-status { display: flex; gap: 24px; align-items: center; }
-    .debug-toggle-btn { background: transparent; border: none; color: var(--bar-footer-text); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; opacity: 0.6; }
+    .footer-left-status { color: #00cc66; font-weight: 700; display: flex; gap: 14px; align-items: center; }
+    .footer-right-status { display: flex; gap: 20px; align-items: center; }
+    .debug-toggle-btn { background: transparent; border: none; color: var(--bar-footer-text); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; opacity: 0.6; }
     .debug-toggle-btn:hover { opacity: 1; color: #00cc66; }
 
     /* OS Windows (Debug / Config)共通スタイル */
@@ -661,11 +664,8 @@
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
       </div>
-      <span style="color: var(--accent-gray);">//</span>
-      <span>VEDA-LINK TERMINAL NODE: 04</span>
     </div>
     <div class="taskbar-clock-section">
-      <div class="clock-label">CURRENT_SYSTEM_TIME</div>
       <div class="clock-display">
         <span id="live-date-time">----.--.-- --:--</span>
         <span id="live-day" class="clock-day-tag">---</span>
@@ -684,11 +684,11 @@
       </div>
       <div class="gauge-info">
         <div class="gauge-header">
-          <span>DAY_PROGRESS</span>
+          <span>DAY</span>
           <span id="gauge-day-rem" class="gauge-header-right">-04:55 REMAIN</span>
         </div>
         <div class="gauge-value-main"><span id="gauge-day-val">79.5</span><span style="font-size: 0.55em; color: var(--accent-gray); margin-left: 2px;">%</span></div>
-        <div class="gauge-sub-label">DIURNAL CYCLE</div>
+        <div class="gauge-sub-label">DIURNAL</div>
       </div>
     </div>
 
@@ -702,11 +702,11 @@
       </div>
       <div class="gauge-info">
         <div class="gauge-header">
-          <span>MONTH_PROGRESS</span>
+          <span>MONTH</span>
           <span id="gauge-month-days" class="gauge-header-right">17/31 DAYS</span>
         </div>
         <div class="gauge-value-main"><span id="gauge-month-val">54.2</span><span style="font-size: 0.55em; color: var(--accent-gray); margin-left: 2px;">%</span></div>
-        <div class="gauge-sub-label">LUNAR/SOLAR CYCLE</div>
+        <div class="gauge-sub-label">CALENDAR CYCLE</div>
       </div>
     </div>
 
@@ -720,11 +720,11 @@
       </div>
       <div class="gauge-info">
         <div class="gauge-header">
-          <span>YEAR_PROGRESS</span>
+          <span>YEAR</span>
           <span id="gauge-year-days" class="gauge-header-right">229/365 DAYS</span>
         </div>
         <div class="gauge-value-main"><span id="gauge-year-val">62.7</span><span style="font-size: 0.55em; color: var(--accent-gray); margin-left: 2px;">%</span></div>
-        <div class="gauge-sub-label">ANNUAL ORBIT VECTOR</div>
+        <div class="gauge-sub-label">ANNUAL ORBIT</div>
       </div>
     </div>
 
@@ -738,7 +738,7 @@
       </div>
       <div class="gauge-info">
         <div class="gauge-header">
-          <span>WEEK_CYCLE // ISO</span>
+          <span>WEEK // ISO</span>
           <span id="week-rate-percent" class="gauge-header-right">64.2%</span>
         </div>
         <div style="display: flex; align-items: baseline; gap: 2px;">
@@ -748,7 +748,7 @@
           <span id="week-total-val" style="font-size: 0.65em; color: var(--text-sub); font-weight: 700;">53</span>
           <span style="font-size: 0.5em; font-weight: 700; color: var(--accent-gray); margin-left: 4px;">WEEKS</span>
         </div>
-        <div class="gauge-sub-label">ANNUAL ISO WEEK</div>
+        <div class="gauge-sub-label">ISO 8601</div>
       </div>
     </div>
 
@@ -762,8 +762,8 @@
       </div>
       <div class="gauge-info">
         <div class="gauge-header">
-          <span>LUNAR_PHASE</span>
-          <span class="gauge-header-right">CYCLE 29.5D</span>
+          <span>LUNAR</span>
+          <span class="gauge-header-right">29.5D</span>
         </div>
         <div class="gauge-value-main">
           <span style="font-size: 0.55em; color: var(--accent-gray); margin-right: 3px;">AGE</span>
@@ -777,14 +777,14 @@
   <section id="control-bar" class="screen-control-bar">
     <div class="target-date-group">
       <div class="target-date" id="display-date">----.--</div>
-      <button id="toggle-view-btn" class="mode-switch-btn" type="button" title="CLICK TO SWITCH VIEW MODE">
-        <span id="mode-text">// MONTH_CYCLE</span>
-        <span class="mode-tag">[SWITCH: YEAR]</span>
+      <button id="toggle-view-btn" class="mode-switch-btn" type="button" title="SWITCH VIEW MODE">
+        <span id="mode-text">MONTH</span>
+        <span class="mode-tag">[YEAR]</span>
       </button>
     </div>
     <div class="nav-actions">
       <button id="prev-btn" class="tac-btn" type="button">&lt; PREV</button>
-      <button id="today-btn" class="tac-btn" type="button">SYNC_CURRENT</button>
+      <button id="today-btn" class="tac-btn" type="button">TODAY</button>
       <button id="next-btn" class="tac-btn" type="button">NEXT &gt;</button>
     </div>
   </section>
@@ -799,8 +799,8 @@
       <span id="build-version-tag" style="opacity: 0.8; font-weight: 600;">ver.20260817222833000</span>
     </div>
     <div class="footer-right-status">
-      <div id="grid-status">LAYOUT: 3-WINDOW TACTICAL (30% PREV/NEXT | 70% MAIN)</div>
-      <div id="holiday-count">LOADED_HOLIDAYS: --</div>
+      <div id="grid-status">LAYOUT: 3-WINDOW</div>
+      <div id="holiday-count">HOLIDAYS: --</div>
       <div style="display:flex; gap:10px;">
         <button id="config-trigger" class="debug-toggle-btn" type="button">[CFG]</button>
         <button id="debug-trigger" class="debug-toggle-btn" type="button">[DBG]</button>
@@ -811,23 +811,23 @@
   <!-- Debug OS Window -->
   <div id="debug-window" class="os-floating-window" style="left: calc(50% - 220px);">
     <div id="debug-header" class="os-win-header">
-      <span>[DEBUG_TERMINAL // SYSTEM_DIAGNOSTICS]</span>
+      <span>[SYSTEM_DIAGNOSTICS]</span>
       <button id="debug-close" class="os-win-close" type="button">X</button>
     </div>
     <div class="os-win-body">
       <div class="os-win-row">
-        <label>SYS_DATE_OVERRIDE</label>
+        <label>DATE_OVERRIDE</label>
         <input type="date" id="dbg-date-input" style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:3px 6px; font-family:inherit; font-size:0.72rem; width:180px;">
       </div>
       <div class="os-win-row">
-        <label>SYS_TIME_OVERRIDE (SUN POS)</label>
+        <label>TIME_OVERRIDE (SUN)</label>
         <div style="display:flex; align-items:center; gap:6px; width:180px;">
           <input type="range" id="dbg-range-time" min="0" max="1439" step="1" value="720" style="flex:1;">
           <span id="dbg-val-time" style="font-weight:700; width:44px; text-align:right;">AUTO</span>
         </div>
       </div>
       <div class="os-win-row">
-        <label>TODAY_MOON_AGE (0-29.5)</label>
+        <label>MOON_AGE (0-29.5)</label>
         <div style="display:flex; align-items:center; gap:6px; width:180px;">
           <input type="range" id="dbg-range-age" min="0" max="29.5" step="0.1" value="0" style="flex:1;">
           <span id="dbg-val-age" style="font-weight:700; width:36px; text-align:right;">AUTO</span>
@@ -849,19 +849,19 @@
         <label>OVERRIDE_FULL_MOON</label>
         <input type="date" id="dbg-fullmoon-date" style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:3px 6px; font-family:inherit; font-size:0.72rem; width:180px;">
       </div>
-      <div style="font-size: 0.65rem; color: var(--accent-gray); line-height: 1.3;">※ 新月・満月指定は当日以外の日にのみ有効です。</div>
+      <div style="font-size: 0.65rem; color: var(--accent-gray); line-height: 1.3;">※ 新月・満月指定は当日以外の日に有効です。</div>
       <div style="display:flex; flex-direction:column; gap:4px;">
-        <label style="color:var(--text-sub);">SYSTEM_LOGS</label>
+        <label style="color:var(--text-sub);">LOGS</label>
         <textarea id="dbg-logs" style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:6px; font-family:inherit; font-size:0.68rem; width:100%; height:50px; resize:none;" readonly></textarea>
       </div>
-      <button id="dbg-reset-btn" class="tac-btn" type="button" style="width:100%; text-align:center;">RESET DIAGNOSTICS</button>
+      <button id="dbg-reset-btn" class="tac-btn" type="button" style="width:100%; text-align:center;">RESET</button>
     </div>
   </div>
 
   <!-- Config OS Window -->
   <div id="config-window" class="os-floating-window" style="left: calc(50% + 15px);">
     <div id="config-header" class="os-win-header">
-      <span>[TERMINAL_CONFIG // LIVE_STYLING]</span>
+      <span>[LIVE_STYLING]</span>
       <button id="config-close" class="os-win-close" type="button">X</button>
     </div>
     <div class="os-win-body">
@@ -918,7 +918,7 @@
         </div>
       </div>
       
-      <!-- 2. 高さの設定（上から下へ） -->
+      <!-- 2. 高さの設定 -->
       <div class="os-win-row">
         <label>HEADER_HEIGHT</label>
         <div style="display:flex; align-items:center; gap:6px; width:180px;">
@@ -950,7 +950,7 @@
       
       <!-- 3. エフェクトの設定 -->
       <div class="os-win-row">
-        <label>WINDOW_SHADOW_INTENSITY</label>
+        <label>SHADOW_INTENSITY</label>
         <div style="display:flex; align-items:center; gap:6px; width:180px;">
           <input type="range" id="cfg-range-shadow" min="0.0" max="0.5" step="0.01" value="0.08" style="flex:1;">
           <span id="cfg-val-shadow" style="font-weight:700; width:36px; text-align:right;">0.08</span>
@@ -978,20 +978,19 @@
         </select>
       </div>
       <div class="os-win-row">
-        <label>CUSTOM_THEME_NAME</label>
-        <input type="text" id="cfg-theme-name" placeholder="My Terminal 01" style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:3px 6px; font-family:inherit; font-size:0.72rem; width:180px;">
+        <label>NAME</label>
+        <input type="text" id="cfg-theme-name" placeholder="Theme 01" style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:3px 6px; font-family:inherit; font-size:0.72rem; width:180px;">
       </div>
       <div style="display:flex; gap:6px;">
-        <button id="cfg-save-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">SAVE TO SLOT</button>
-        <button id="cfg-load-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">LOAD SLOT</button>
+        <button id="cfg-save-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">SAVE</button>
+        <button id="cfg-load-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">LOAD</button>
       </div>
       <div style="display:flex; gap:6px;">
-        <button id="cfg-export-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">EXPORT JSON</button>
-        <button id="cfg-import-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">IMPORT JSON</button>
+        <button id="cfg-export-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">EXPORT</button>
+        <button id="cfg-import-btn" class="tac-btn" type="button" style="flex:1; text-align:center;">IMPORT</button>
       </div>
-      <!-- 修正: テキストエリアの高さを180pxに固定確保し、flex-shrink:0で潰れないように改善 -->
-      <textarea id="cfg-json-area" placeholder="JSON configuration stream..." style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:8px; font-family:inherit; font-size:0.75rem; width:100%; height:180px; min-height:100px; resize:vertical; display:block; margin-top:6px; flex-shrink:0;"></textarea>
-      <button id="cfg-reset-btn" class="tac-btn" type="button" style="width:100%; text-align:center; color:#ff7766;">RESET TO DEFAULT</button>
+      <textarea id="cfg-json-area" placeholder="JSON..." style="background:var(--bg-screen); border:1px solid var(--window-border); color:var(--text-main); padding:8px; font-family:inherit; font-size:0.75rem; width:100%; height:180px; min-height:100px; resize:vertical; display:block; margin-top:6px; flex-shrink:0;"></textarea>
+      <button id="cfg-reset-btn" class="tac-btn" type="button" style="width:100%; text-align:center; color:#ff7766;">RESET</button>
     </div>
   </div>
 
@@ -1078,7 +1077,7 @@
       const cardWeek = document.getElementById('card-week');
       const cardMoon = document.getElementById('card-moon');
 
-      /* ホログラムポップアップ用イベントリスナー */
+      /* ホログラムポップアップ */
       const cards = document.querySelectorAll('.telemetry-card');
       cards.forEach((card, index, list) => {
         let popup = null;
@@ -1157,7 +1156,6 @@
       const cfgJsonArea = document.getElementById('cfg-json-area');
       const cfgResetBtn = document.getElementById('cfg-reset-btn');
 
-      // Live Preview & Config Application Logic
       const applyConfigValues = (config, saveStorage = true) => {
         if (config.widthVw !== undefined) {
           cfgRangeWidthVw.value = config.widthVw;
@@ -1246,7 +1244,6 @@
         offset: cfgRangeOffset.value
       });
 
-      // Event Listeners for Live Preview
       cfgRangeWidthVw.addEventListener('input', () => applyConfigValues({ widthVw: cfgRangeWidthVw.value }));
       cfgRangeWidthPx.addEventListener('input', () => applyConfigValues({ widthPx: cfgRangeWidthPx.value }));
       cfgRangeSideWidth.addEventListener('input', () => applyConfigValues({ sideWidth: cfgRangeSideWidth.value }));
@@ -1261,7 +1258,6 @@
       cfgRangeShadow.addEventListener('input', () => applyConfigValues({ shadowAlpha: cfgRangeShadow.value }));
       cfgRangeOffset.addEventListener('input', () => applyConfigValues({ offset: cfgRangeOffset.value }));
 
-      // Slot & Theme Persistence
       const updateSlotDropdownLabels = () => {
         const themes = JSON.parse(localStorage.getItem('cb_theme_slots') || '[]');
         for (let i = 0; i < 5; i++) {
@@ -1278,17 +1274,12 @@
       cfgSaveBtn.addEventListener('click', () => {
         const slotIdx = parseInt(cfgSlotSelect.value, 10);
         let name = cfgThemeName.value.trim();
-        if (!name) {
-          name = `Custom Theme ${slotIdx + 1}`;
-        }
+        if (!name) name = `Theme ${slotIdx + 1}`;
         const themes = JSON.parse(localStorage.getItem('cb_theme_slots') || '[]');
-        themes[slotIdx] = {
-          name: name,
-          config: getCurrentConfigObject()
-        };
+        themes[slotIdx] = { name: name, config: getCurrentConfigObject() };
         localStorage.setItem('cb_theme_slots', JSON.stringify(themes));
         updateSlotDropdownLabels();
-        logMessage(`Theme saved to SLOT ${slotIdx + 1} (${name}).`);
+        logMessage(`Saved to SLOT ${slotIdx + 1}.`);
       });
 
       cfgLoadBtn.addEventListener('click', () => {
@@ -1298,7 +1289,7 @@
         if (slotData && slotData.config) {
           applyConfigValues(slotData.config, true);
           cfgThemeName.value = slotData.name;
-          logMessage(`Theme loaded from SLOT ${slotIdx + 1} (${slotData.name}).`);
+          logMessage(`Loaded from SLOT ${slotIdx + 1}.`);
         } else {
           logMessage(`SLOT ${slotIdx + 1} is empty.`);
         }
@@ -1310,7 +1301,7 @@
           config: getCurrentConfigObject()
         };
         cfgJsonArea.value = JSON.stringify(exportData, null, 2);
-        logMessage('Configuration exported to JSON.');
+        logMessage('Config exported.');
       });
 
       cfgImportBtn.addEventListener('click', () => {
@@ -1319,12 +1310,12 @@
           if (parsed && parsed.config) {
             applyConfigValues(parsed.config, true);
             if (parsed.name) cfgThemeName.value = parsed.name;
-            logMessage('Configuration successfully imported.');
+            logMessage('Config imported.');
           } else {
             throw new Error();
           }
         } catch {
-          logMessage('Invalid JSON format for import.');
+          logMessage('Import error: Invalid JSON.');
         }
       });
 
@@ -1336,17 +1327,15 @@
         };
         applyConfigValues(defaultConfig, true);
         cfgThemeName.value = '';
-        logMessage('Configuration reset to default.');
+        logMessage('Config reset to default.');
       });
 
-      // Load initial local config if exists
       const savedConfig = localStorage.getItem('cb_current_config');
       if (savedConfig) {
         try { applyConfigValues(JSON.parse(savedConfig), false); } catch {}
       }
       updateSlotDropdownLabels();
 
-      // Draggable OS Windows Logic
       const makeDraggable = (winEl, headerEl) => {
         let isDragging = false;
         let dragOffsetX = 0, dragOffsetY = 0;
@@ -1376,7 +1365,6 @@
         debugModeActive = !debugModeActive;
         document.body.classList.toggle('debug-active', debugModeActive);
         debugWindow.style.display = debugModeActive ? 'block' : 'none';
-        logMessage(debugModeActive ? 'DEBUG_MODE activated.' : 'DEBUG_MODE deactivated.');
       });
 
       debugClose.addEventListener('click', () => {
@@ -1388,7 +1376,6 @@
       configTrigger.addEventListener('click', () => {
         configModeActive = !configModeActive;
         configWindow.style.display = configModeActive ? 'block' : 'none';
-        logMessage(configModeActive ? 'CONFIG_WINDOW opened.' : 'CONFIG_WINDOW closed.');
       });
 
       configClose.addEventListener('click', () => {
@@ -1405,40 +1392,27 @@
       rangeTime.addEventListener('input', () => {
         rangeTime.dataset.active = 'true';
         valTime.textContent = formatMinsToHHMM(parseInt(rangeTime.value, 10));
-        logMessage(`SYS_TIME_OVERRIDE changed to ${valTime.textContent}.`);
         updateLiveClock();
       });
 
       dateInput.addEventListener('input', () => {
-        logMessage('SYS_DATE_OVERRIDE changed.');
         updateLiveClock();
         render();
       });
 
       rangeAge.addEventListener('input', () => {
-        if (rangeAge.value === '0') {
-          valAge.textContent = 'AUTO';
-        } else {
-          valAge.textContent = Number(rangeAge.value).toFixed(1);
-        }
+        valAge.textContent = rangeAge.value === '0' ? 'AUTO' : Number(rangeAge.value).toFixed(1);
         updateLiveClock();
         render();
       });
 
-      document.getElementById('dbg-holiday-date').addEventListener('input', () => {
-        logMessage('OVERRIDE_HOLIDAY date changed.');
-        render();
-      });
-      document.getElementById('dbg-holiday-name').addEventListener('input', () => {
-        render();
-      });
+      document.getElementById('dbg-holiday-date').addEventListener('input', () => render());
+      document.getElementById('dbg-holiday-name').addEventListener('input', () => render());
       document.getElementById('dbg-newmoon-date').addEventListener('input', () => {
-        logMessage('OVERRIDE_NEW_MOON changed.');
         monthPhaseCache.clear();
         render();
       });
       document.getElementById('dbg-fullmoon-date').addEventListener('input', () => {
-        logMessage('OVERRIDE_FULL_MOON changed.');
         monthPhaseCache.clear();
         render();
       });
@@ -1454,7 +1428,6 @@
         rangeAge.value = '0';
         valAge.textContent = 'AUTO';
         monthPhaseCache.clear();
-        logMessage('Diagnostics reset.');
         render();
       });
 
@@ -1875,10 +1848,10 @@
         const min = String(now.getMinutes()).padStart(2, '0');
         const day = WEEKDAYS[now.getDay()];
 
-        liveDateTimeEl.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+        liveDateTimeEl.textContent = `${yyyy}.${mm}.${dd} ${hh}:${min}`;
         liveDayEl.textContent = day;
 
-        document.title = `${yyyy}-${mm}-${dd} (${day}) ${hh}:${min} | CB TACTICAL OPERATION TERMINAL`;
+        document.title = `${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
 
         updateTelemetryMetrics(now);
 
@@ -1950,13 +1923,11 @@
           const res = await fetch('https://holidays-jp.github.io/api/v1/date.json');
           if (!res.ok) throw new Error();
           holidaysCache = await res.json();
-          apiStatusEl.textContent = 'API: VEDA_DATALINK_OK';
-          holidayCountEl.textContent = `LOADED_HOLIDAYS: ${Object.keys(holidaysCache).length}`;
-          logMessage('Holidays loaded successfully.');
+          apiStatusEl.textContent = 'API: OK';
+          holidayCountEl.textContent = `HOLIDAYS: ${Object.keys(holidaysCache).length}`;
           return holidaysCache;
         } catch {
-          apiStatusEl.textContent = 'API: STANDALONE_CALC_OK';
-          logMessage('Holidays load failed, fallback to standalone.');
+          apiStatusEl.textContent = 'API: STANDALONE';
           return {};
         }
       };
@@ -1968,17 +1939,16 @@
         <div class="legend-inline-bar">
           <span class="legend-inline-item">
             <span class="legend-svg-static">${buildMoonSvgHtml('NEW')}</span>
-            <span>NEW MOON</span>
+            <span>NEW</span>
           </span>
           <span class="legend-inline-divider">/</span>
           <span class="legend-inline-item">
             <span class="legend-svg-static">${buildMoonSvgHtml('FULL')}</span>
-            <span>FULL MOON</span>
+            <span>FULL</span>
           </span>
         </div>
       `;
 
-      // メインカレンダー用マトリックスビルダー（PREV/NEXTタグあり）
       const buildMainMonthMatrixHtml = (year, month, holidays) => {
         const firstDay = new Date(year, month, 1);
         const startDayIndex = getMondayFirstDayIndex(firstDay);
@@ -2148,7 +2118,6 @@
         return cellsHtml;
       };
 
-      // サブカレンダーおよび年間表示用マトリックスビルダー（PREV/NEXTタグなし、日付のみ）
       const buildSubMonthMatrixHtml = (year, month, holidays) => {
         const firstDay = new Date(year, month, 1);
         const startDayIndex = getMondayFirstDayIndex(firstDay);
@@ -2264,10 +2233,10 @@
 
         displayDateEl.textContent = `${year}.${String(month + 1).padStart(2, '0')}`;
         toggleViewBtn.innerHTML = `
-          <span>// MONTH_CYCLE</span>
-          <span class="mode-tag">[SWITCH: YEAR]</span>
+          <span>MONTH</span>
+          <span class="mode-tag">[YEAR]</span>
         `;
-        gridStatusEl.textContent = 'LAYOUT: 3-WINDOW TACTICAL (30% PREV/NEXT | 70% MAIN)';
+        gridStatusEl.textContent = 'LAYOUT: 3-WINDOW';
 
         updateControlBarState();
 
@@ -2276,7 +2245,7 @@
             <div class="side-windows-column">
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>[SUB-01] ${prevMonthDate.getFullYear()}.${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}</div>
+                  <div>${prevMonthDate.getFullYear()}.${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}</div>
                   <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
                 </div>
                 <div class="sub-calendar-matrix">
@@ -2285,7 +2254,7 @@
               </div>
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>[SUB-02] ${nextMonthDate.getFullYear()}.${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}</div>
+                  <div>${nextMonthDate.getFullYear()}.${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}</div>
                   <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
                 </div>
                 <div class="sub-calendar-matrix">
@@ -2297,7 +2266,7 @@
             <div class="main-window-column">
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>[PRIMARY-OPERATION] ${year}.${String(month + 1).padStart(2, '0')} // TACTICAL_MATRIX</div>
+                  <div>${year}.${String(month + 1).padStart(2, '0')}</div>
                   <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
                 </div>
                 <div class="main-calendar-matrix">
@@ -2315,10 +2284,10 @@
 
         displayDateEl.textContent = `${year}`;
         toggleViewBtn.innerHTML = `
-          <span>// ANNUAL_CYCLE</span>
-          <span class="mode-tag">[SWITCH: MONTH]</span>
+          <span>YEAR</span>
+          <span class="mode-tag">[MONTH]</span>
         `;
-        gridStatusEl.textContent = 'LAYOUT: 12-MONTH OVERVIEW (4x3 MATRIX)';
+        gridStatusEl.textContent = 'LAYOUT: 12-MONTH';
 
         updateControlBarState();
 
@@ -2328,7 +2297,7 @@
           yearCardsHtml += `
             <div class="tac-window year-month-window" data-month="${m}">
               <div class="tac-window-header">
-                <div>[M-${monthLabel}] ${year}.${monthLabel}</div>
+                <div>${year}.${monthLabel}</div>
                 <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
               </div>
               <div class="calendar-matrix">
@@ -2395,7 +2364,6 @@
 
       syncStateFromUrl();
       render();
-      logMessage('CB TACTICAL OPERATION TERMINAL initialized.');
     })();
   </script>
 </body>
