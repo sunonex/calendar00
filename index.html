@@ -710,8 +710,8 @@
     .sub-calendar-matrix .day-num, .year-month-window .day-num { font-weight: 400 !important; }
     .main-calendar-matrix .cell-tag { font-weight: 400; font-size: 0.65rem; }
 
-    /* 祝日は斜線ハッチ */
-    .matrix-cell.is-holiday, .matrix-cell.is-holiday.is-today { background: repeating-linear-gradient(135deg, var(--pane) 0 4px, var(--hair) 4px 5px) !important; }
+    /* 祝日は薄いグレーのベタ塗り */
+    .matrix-cell.is-holiday, .matrix-cell.is-holiday.is-today { background: color-mix(in srgb, var(--ink) 7%, var(--pane)) !important; }
     .matrix-cell.is-holiday .day-num { font-weight: 600 !important; }
     .matrix-cell.is-holiday.is-today .day-num { color: var(--pane) !important; }
     .main-calendar-matrix .holiday-title { background: var(--ink); color: var(--pane); padding: 1px 4px; align-self: flex-start; font-weight: 500; }
@@ -909,9 +909,9 @@
     .moon-vision > div, .moon-vision > dl { position: relative; z-index: 1; text-shadow: 0 0 8px #050812, 0 0 4px #050812; }
 
     /* 横の列はサブ: 罫線と塗りをやめ、黒は月名のタブと細線1本だけにする */
-    :root[data-skin] .side-windows-column .tac-window-header { background: var(--ink); color: var(--pane); padding: 0 8px 0 0; align-items: stretch; }
+    :root[data-skin] .side-windows-column .tac-window-header { background: color-mix(in srgb, var(--ink) 85%, var(--pane)); color: var(--pane); padding: 0 8px 0 0; align-items: stretch; }
     :root[data-skin] .side-windows-column .tac-window-header > div:first-child { background: var(--pane); color: var(--ink); padding: 3px 12px 2px 8px; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%); }
-    :root[data-skin] .side-windows-column .tac-window-header .win-meta { align-self: center; color: color-mix(in srgb, var(--pane) 70%, var(--ink)); }
+    :root[data-skin] .side-windows-column .tac-window-header .win-meta { align-self: center; color: var(--pane); opacity: 1; }
     :root[data-skin] .side-windows-column .sub-calendar-matrix { gap: 0; background: var(--pane); border: 0; }
     :root[data-skin] .side-windows-column .matrix-th { background: var(--pane) !important; color: var(--dim) !important; border: 0; font-weight: 400 !important; }
     :root[data-skin] .side-windows-column .matrix-th.weekend { opacity: 0.6; }
@@ -939,7 +939,7 @@
     .goto-month:hover, .goto-month:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
     /* 今月以外を表示中: メインのタイトルバーの黒を薄くし、TODAY ボタンを反転する */
-    :root[data-skin][data-off-period] .main-window-column .tac-window-header { background: color-mix(in srgb, var(--ink) 55%, var(--pane)); }
+    :root[data-skin][data-off-period] .main-window-column .tac-window-header { background: color-mix(in srgb, var(--ink) 85%, var(--pane)); }
     :root[data-skin][data-off-period] #today-btn { background: var(--on-solid); color: var(--solid); font-weight: 700; }
     @media (max-width: 700px) { .today-word { display: none; } }
 
