@@ -13,7 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dot: rgba(50, 75, 100, 0.12);
 
       /* 影の濃さ (テーマの --window-shadow が参照) */
       --shadow-alpha: 0.08;
@@ -41,7 +40,6 @@
     }
 
     [data-theme="dark"] {
-      --bg-dot: rgba(180, 205, 230, 0.08);
 
       --solar-progress-fill: rgba(255, 255, 255, 0.035);
       --solar-curve-stroke: rgba(255, 255, 255, 0.20);
@@ -52,7 +50,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
+
     html, body {
       width: 100%;
       height: 100%;
@@ -61,9 +59,6 @@
     }
 
     body {
-      background-color: var(--bg-screen);
-      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
-      background-size: 20px 20px;
       color: var(--text-main);
       font-family: 'JetBrains Mono', monospace, sans-serif;
       font-size: 14px;
@@ -92,43 +87,22 @@
     /* 1. TOP TASKBAR */
     .screen-top-taskbar {
       width: 100%;
-      height: calc(52px * var(--header-height-multiplier));
-      min-height: 32px;
-      background: var(--bar-header);
-      color: var(--bar-header-text);
-      clip-path: polygon(
-        0 0, 
-        100% 0, 
-        100% 100%, 
-        calc(100% - 270px) 100%, 
-        calc(100% - 294px) calc(26px * var(--header-height-multiplier)), 
-        0 calc(26px * var(--header-height-multiplier))
-      );
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--window-border);
       flex-shrink: 0;
     }
     .taskbar-left {
-      height: calc(26px * var(--header-height-multiplier));
       min-height: 20px;
-      flex: 1;
       display: flex;
       align-items: center;
       padding: 0 16px;
-      font-size: 0.88rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
       gap: 12px;
     }
     .status-indicator {
       display: inline-block;
       width: 8px;
       height: 8px;
-      background: var(--accent);
-      box-shadow: 0 0 6px var(--accent);
       flex-shrink: 0;
     }
     .header-ctrl-group {
@@ -138,9 +112,7 @@
       margin-left: 8px;
     }
     .header-btn {
-      background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #cbd5e1;
       padding: 2px 8px;
       font-family: inherit;
       font-size: 0.75rem;
@@ -149,27 +121,17 @@
       line-height: 1.1;
       transition: background-color 0.1s, border-color 0.1s, color 0.1s;
     }
-    .header-btn:hover {
-      background: var(--accent);
-      color: #0a0e12;
-      border-color: var(--accent);
-    }
 
     .taskbar-clock-section {
-      width: 270px;
-      height: calc(52px * var(--header-height-multiplier));
       min-height: 28px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: flex-end;
-      padding-right: 18px;
     }
     .clock-display {
       font-size: 1.05rem;
-      font-weight: 600;
       letter-spacing: 0.8px;
-      color: #ffffff;
       line-height: 1;
       font-variant-numeric: tabular-nums;
       display: flex;
@@ -179,16 +141,12 @@
     .clock-day-tag {
       font-size: 0.72rem;
       font-weight: 700;
-      color: #00ff88;
-      background: rgba(0, 204, 102, 0.15);
-      border: 1px solid rgba(0, 204, 102, 0.35);
       padding: 1px 5px;
       border-radius: 1px;
     }
 
     /* 2. TELEMETRY PANEL */
     .chrono-telemetry-panel {
-      width: var(--viewport-width-vw);
       max-width: var(--viewport-max-width);
       margin: 0 auto 14px auto;
       display: grid;
@@ -205,27 +163,21 @@
     }
 
     .telemetry-card {
-      background: var(--telemetry-bg);
-      border: 1px solid var(--telemetry-border);
-      box-shadow: var(--window-shadow);
       padding: calc(12px * var(--telemetry-height-multiplier)) 16px;
       display: flex;
       align-items: center;
       gap: 14px;
       position: relative;
       overflow: hidden;
-      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-      transition: opacity 0.3s;
       cursor: pointer;
     }
-
 
     .telemetry-card > * { position: relative; z-index: 2; }
 
     .gauge-svg-container { width: 54px; height: 54px; flex-shrink: 0; }
     .gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .gauge-bg-circle { fill: none; stroke: var(--gauge-track); stroke-width: 3; }
-    .gauge-fill-circle { fill: none; stroke: var(--gauge-fill); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+    .gauge-bg-circle { fill: none; }
+    .gauge-fill-circle { fill: none; stroke: var(--gauge-fill); stroke-dasharray: 100; stroke-dashoffset: 100; }
     .gauge-info { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
     .gauge-header {
       display: flex; justify-content: space-between; align-items: baseline;
@@ -237,53 +189,38 @@
       margin-left: auto; white-space: nowrap; flex-shrink: 0;
       transition: color 0.4s, text-shadow 0.4s, opacity 0.4s;
     }
-    .gauge-value-main { font-size: 1.4rem; font-weight: 700; line-height: 1.15; color: var(--text-main); white-space: nowrap; }
+    .gauge-value-main { font-size: 1.4rem; line-height: 1.15; color: var(--text-main); white-space: nowrap; }
     .gauge-sub-label { font-size: 0.72rem; color: var(--text-sub); font-weight: 500; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .week-fraction-main { font-size: 1.4rem; font-weight: 700; color: var(--text-main); }
 
-
-    
     .tac-btn {
       background: var(--bg-window);
       border: 1px solid var(--window-border);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       padding: 6px 14px;
-      font-family: inherit; font-size: 0.85rem; font-weight: 700;
+      font-family: inherit; 
       cursor: pointer; color: var(--text-main);
     }
-    .tac-btn:hover { background: var(--bar-header); color: #ffffff; }
 
     /* 4. TACTICAL VIEWPORT */
     .tactical-viewport {
-      width: var(--viewport-width-vw);
       max-width: var(--viewport-max-width);
       margin: 0 auto 32px auto;
       flex: 1;
       min-height: 0;
       display: flex;
     }
-    
+
     #view-container { width: 100%; height: 100%; min-height: 0; display: flex; }
 
     .tac-window {
       background: var(--bg-window);
-      border: 1px solid var(--window-border);
-      box-shadow: var(--window-shadow);
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
     .tac-window-header {
-      background: var(--bar-header);
-      color: var(--bar-header-text);
-      border-bottom: 1px solid var(--window-border);
-      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
       flex-shrink: 0;
     }
 
@@ -291,7 +228,6 @@
     .month-multi-windows { display: flex; gap: 18px; width: 100%; height: 100%; min-height: 0; align-items: stretch; }
     .side-windows-column { 
       width: var(--side-column-width); 
-      min-width: 200px;
       flex-shrink: 0; 
       display: flex; 
       flex-direction: column; 
@@ -305,7 +241,6 @@
     /* メインカレンダーマトリックス */
     .main-calendar-matrix {
       flex: 1; min-height: 0; display: grid; 
-      grid-template-columns: repeat(7, 1fr);
       grid-template-rows: 28px repeat(6, 1fr);
       background: var(--grid-line); gap: 1px;
     }
@@ -321,10 +256,9 @@
       display: flex; flex-direction: column; justify-content: space-between; position: relative;
       min-height: 0; overflow: hidden;
     }
-    .main-calendar-matrix .matrix-cell.other-month { background: var(--other-month-bg); opacity: 0.45; }
     .main-calendar-matrix .cell-header { display: flex; justify-content: space-between; align-items: flex-start; }
     .main-calendar-matrix .day-num-wrap { display: flex; align-items: center; gap: 4px; }
-    
+
     .main-calendar-matrix .day-num { font-size: var(--cell-day-font-size); font-weight: var(--cell-day-font-weight); letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
     .main-calendar-matrix .matrix-cell.is-past .day-num { color: var(--past-badge-text) !important; }
     .main-calendar-matrix .matrix-cell.is-past .cell-tag { opacity: 0.75; }
@@ -336,9 +270,6 @@
       position: absolute;
       top: calc(-1 * var(--today-float-offset)); left: calc(-1 * var(--today-float-offset));
       right: var(--today-float-offset); bottom: var(--today-float-offset);
-      background: var(--bg-window);
-      border: 1px solid var(--today-cell-border);
-      box-shadow: 14px 18px 32px rgba(15, 23, 42, 0.18), 32px 42px 72px rgba(15, 23, 42, 0.28);
       z-index: 1; pointer-events: none;
     }
     [data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
@@ -358,28 +289,24 @@
     }
     .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { 
       background: var(--today-holiday-badge-bg) !important; 
-      color: #ffffff !important; 
     }
     .main-calendar-matrix .matrix-cell.is-today .cell-tag { color: var(--text-main); font-weight: 700; display: inline-flex; align-items: center; justify-content: flex-end; }
 
     .solar-telemetry-bg { position: absolute !important; inset: 0; width: 100%; height: 100%; z-index: 2 !important; pointer-events: none; overflow: hidden; border-radius: 1px; }
-    .main-calendar-matrix .cell-tag { font-size: 0.78rem; font-weight: 700; color: var(--accent-gray); background: transparent; border: none; padding: 0; letter-spacing: 0.5px; line-height: 1; }
+    .main-calendar-matrix .cell-tag { color: var(--accent-gray); background: transparent; border: none; padding: 0; letter-spacing: 0.5px; line-height: 1; }
 
     .moon-svg-badge {
       position: absolute; bottom: 6px; right: 8px;
       display: inline-flex; align-items: center; gap: 5px;
       background: var(--moon-badge-bg); color: var(--moon-badge-text);
-      padding: 3px 7px; border-radius: 2px; font-size: 0.75rem; font-weight: 700; letter-spacing: -0.2px; user-select: none; z-index: 4;
+      padding: 3px 7px; font-size: 0.75rem; letter-spacing: -0.2px; user-select: none; z-index: 4;
     }
     .moon-svg-container { width: 20px; height: 20px; flex-shrink: 0; }
     .moon-svg-pip { position: absolute; bottom: 4px; right: 4px; width: 14px; height: 14px; pointer-events: none; z-index: 4; }
 
-
-    .matrix-cell.is-holiday { background: var(--holiday-fill) !important; }
     .matrix-cell.is-holiday .day-num { color: var(--holiday-text) !important; }
-    
+
     .main-calendar-matrix .holiday-title {
-      font-size: 0.65rem; font-weight: 700; color: var(--holiday-text);
       line-height: 1.15; word-break: break-all; overflow: hidden;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
       margin-top: 1px; margin-bottom: 12px; z-index: 4;
@@ -388,7 +315,6 @@
     /* サブカレンダー (font-weightは全体変数に従う) */
     .sub-calendar-matrix {
       flex: 1; min-height: 0; display: grid; 
-      grid-template-columns: repeat(7, 1fr);
       grid-template-rows: 24px repeat(6, 1fr);
       background: var(--grid-line); gap: 1px;
     }
@@ -396,7 +322,7 @@
     .sub-calendar-matrix .matrix-th.weekend { background: var(--th-weekend-bg); color: var(--th-weekend-text); }
     .sub-calendar-matrix .matrix-cell { background: var(--bg-window); padding: 2px 4px; display: flex; align-items: flex-start; justify-content: flex-start; position: relative; min-height: 0; overflow: hidden; }
     .sub-calendar-matrix .matrix-cell.other-month { background: var(--other-month-bg); opacity: 0.35; }
-    .sub-calendar-matrix .day-num { font-size: var(--sub-cell-day-font-size); font-weight: var(--cell-day-font-weight); line-height: 1; }
+    .sub-calendar-matrix .day-num { font-size: var(--sub-cell-day-font-size); line-height: 1; }
 
     .sub-calendar-matrix .matrix-cell.is-today,
     .year-month-window .matrix-cell.is-today { position: relative; z-index: 6; background: var(--bg-window) !important; }
@@ -421,7 +347,6 @@
     .year-month-window { cursor: pointer; min-height: 0; display: flex; flex-direction: column; }
     .year-month-window .calendar-matrix {
       flex: 1; min-height: 0; display: grid; 
-      grid-template-columns: repeat(7, 1fr);
       grid-template-rows: 22px repeat(6, 1fr); 
       background: var(--grid-line); gap: 1px;
     }
@@ -429,37 +354,31 @@
     .year-month-window .matrix-th.weekend { background: var(--th-weekend-bg); color: var(--th-weekend-text); }
     .year-month-window .matrix-cell { background: var(--bg-window); display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 4px; position: relative; min-height: 0; }
     .year-month-window .matrix-cell.other-month { background: var(--other-month-bg); opacity: 0.3; }
-    .year-month-window .day-num { font-size: var(--year-cell-day-font-size); font-weight: var(--cell-day-font-weight); }
+    .year-month-window .day-num { font-size: var(--year-cell-day-font-size); }
 
     /* 5. BOTTOM TASKBAR */
     .screen-bottom-taskbar {
       width: 100%;
-      height: calc(44px * var(--footer-height-multiplier));
       min-height: 28px;
-      background: var(--bar-footer);
-      color: var(--bar-footer-text);
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 0 20px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      border-top: 1px solid var(--window-border);
       flex-shrink: 0;
     }
-    .footer-left-status { color: var(--accent); font-weight: 700; display: flex; gap: 14px; align-items: center; }
+    .footer-left-status { display: flex; gap: 14px; align-items: center; }
     .footer-right-status { display: flex; gap: 20px; align-items: center; }
-    .debug-toggle-btn { background: transparent; border: none; color: var(--bar-footer-text); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; opacity: 0.6; }
-    .debug-toggle-btn:hover { opacity: 1; color: var(--accent); }
+    .debug-toggle-btn { background: transparent; border: none; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; opacity: 0.6; }
+    .debug-toggle-btn:hover { opacity: 1; }
 
     /* OS Windows (Debug / Config)共通スタイル */
     .os-floating-window {
       display: none; position: fixed; top: 60px; width: 420px;
-      background: var(--bg-window); border: 1px solid var(--window-border); box-shadow: var(--window-shadow);
+      background: var(--bg-window); 
       z-index: 9999; font-family: inherit; font-size: 0.72rem; user-select: none;
     }
     .os-win-header {
-      background: var(--bar-header); color: var(--bar-header-text); padding: 6px 10px;
+      padding: 6px 10px;
       cursor: move; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
     }
     .os-win-close {
@@ -481,8 +400,6 @@
     .gauge-unit { font-size: 0.55em; color: var(--accent-gray); margin: 0 2px; }
     #cfg-rows { display: flex; flex-direction: column; gap: 8px; }
 
-    /* テーマ固有の部品は、既定では隠す */
-    .timeline, .side-windows-column .event-window { display: none; }
 
     #debug-window { left: calc(50% - 220px); }
     #config-window { left: calc(50% + 15px); }
@@ -493,10 +410,6 @@
     .os-buttons { display: flex; gap: 6px; }
     .footer-tools { display: flex; gap: 10px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
-    .week-row { display: flex; align-items: baseline; gap: 2px; font-weight: 700; color: var(--accent-gray); }
-    .week-mark { font-size: 1.1em; color: var(--text-main); font-weight: 400; margin-right: -2px; }
-    .week-slash { font-size: 0.65em; }
-    .week-total { font-size: 0.65em; color: var(--text-sub); }
     .moon-icon { width: 100%; height: 100%; display: block; }
     .today-next { font-size: 0.65rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; margin-right: 6px; color: var(--text-sub); }
     @media (max-width: 1100px) { .today-next { display: none; } }
@@ -533,7 +446,6 @@
 
     /* 中間の幅: 左右の余白を詰める */
     @media (min-width: 701px) and (max-width: 1100px) and (min-height: 501px) {
-      .chrono-telemetry-panel, .tactical-viewport { width: calc(100% - 24px); }
       .chrono-telemetry-panel { gap: 8px; }
       .telemetry-card { padding-left: 10px; padding-right: 10px; }
       .month-multi-windows { gap: 10px; }
@@ -550,32 +462,30 @@
       html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
       body { min-height: 100dvh; }
 
-      .screen-top-taskbar { height: auto; clip-path: none; align-items: center; padding: env(safe-area-inset-top) 0 0; margin-bottom: 8px; }
-      .taskbar-left { height: 44px; padding: 0 10px; gap: 8px; font-size: 0.75rem; white-space: nowrap; }
+      .screen-top-taskbar { padding: env(safe-area-inset-top) 0 0; }
+      .taskbar-left { padding: 0 10px; gap: 8px; white-space: nowrap; }
       .header-ctrl-group { margin-left: 0; }
       .header-btn { padding: 7px 8px; }
-      .taskbar-clock-section { width: auto; height: 44px; padding-right: 10px; }
       .clock-display { font-size: 0.85rem; white-space: nowrap; }
       .screen-top-taskbar { flex-wrap: wrap; }
       .taskbar-clock-section { margin-left: auto; }
 
-      .chrono-telemetry-panel, .tactical-viewport { width: calc(100% - 16px); max-width: none; }
+      .chrono-telemetry-panel, .tactical-viewport { max-width: none; }
 
       .chrono-telemetry-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
       .telemetry-card { padding: 8px; gap: 8px; cursor: default; }
       #card-day { grid-column: 1 / -1; }
       .gauge-svg-container { width: 34px; height: 34px; }
-      .gauge-value-main, .week-fraction-main { font-size: 1.1rem; }
+      .gauge-value-main { font-size: 1.1rem; }
       .gauge-sub-label, #card-moon .gauge-header-right { display: none; }
       #card-month .gauge-header-right, #card-year .gauge-header-right { font-size: 0.62rem; }
       #card-month .gauge-header > span:first-child, #card-year .gauge-header > span:first-child { flex-shrink: 0; }
 
-
-      .tactical-viewport { flex: none; margin-bottom: 16px; touch-action: pan-y pinch-zoom; }
+      .tactical-viewport { flex: none; touch-action: pan-y pinch-zoom; }
       #view-container, .month-multi-windows { height: auto; }
       .month-multi-windows { flex-direction: column; gap: 12px; }
       .main-window-column { order: -1; min-width: 0; flex: none; }
-      .side-windows-column { width: 100%; min-width: 0; }
+      .side-windows-column { width: 100%; }
       .side-windows-column .tac-window, .main-window-column .tac-window { flex: none; }
 
       .main-calendar-matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(6, 68px); }
@@ -600,7 +510,7 @@
       .year-month-window .matrix-cell.is-today .day-num { padding: 1px; }
       .year-month-window .moon-svg-pip { width: 8px; height: 8px; right: 1px; bottom: 1px; }
 
-      .screen-bottom-taskbar { height: auto; margin-top: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); font-size: 0.7rem; }
+      .screen-bottom-taskbar { margin-top: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
       #build-version-tag { display: none; }
       .footer-right-status { gap: 10px; }
       .debug-toggle-btn { padding: 6px 4px; }
@@ -642,59 +552,54 @@
     :root[data-skin="mono"] {
 /* ===== MONO MONITOR スキン ===== */
     & {
-      --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --line: #8c8c8c; --hair: #d2d2d2;
+      --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --hair: #d2d2d2;
       --ink: #1c1c1c; --dim: #6a6a6a;
     }
-    &[data-theme="dark"] { --paper: #0e0f10; --pane: #141516; --bar: #26282a; --line: #6c6f72; --hair: #2c2e30; --ink: #c4c6c8; --dim: #94979a; }
+    &[data-theme="dark"] { --paper: #0e0f10; --bar: #26282a; --hair: #2c2e30; --ink: #c4c6c8; --dim: #94979a; }
     & {
-      --accent: var(--ink); --telemetry-accent: var(--ink); --bg-screen: var(--paper); --bg-window: var(--pane); --window-border: var(--line);
-      --window-shadow: 2px 3px 8px rgba(0,0,0,0.16);
-      --bar-header: var(--bar); --bar-header-text: var(--ink); --bar-footer: var(--paper); --bar-footer-text: var(--dim);
+      --bg-screen: var(--paper); --bg-window: var(--pane); --window-border: var(--line);
+
       --th-bg: var(--bar); --th-text: var(--ink); --th-weekend-bg: var(--bar); --th-weekend-text: var(--dim); --sub-th-bg: var(--bar);
       --text-main: var(--ink); --text-sub: var(--dim); --accent-gray: var(--dim); --past-badge-text: var(--line);
-      --holiday-fill: var(--pane); --holiday-text: var(--ink);
+      --holiday-text: var(--ink);
       --today-badge-bg: var(--ink); --today-badge-text: var(--pane); --today-holiday-badge-bg: var(--ink);
       --other-month-bg: var(--bar); --grid-line: var(--hair);
-      --gauge-track: var(--hair); --gauge-fill: var(--ink); --telemetry-bg: var(--pane); --telemetry-border: var(--line);
-      --moon-badge-bg: transparent; --moon-badge-text: var(--ink); --today-progress-fill: rgba(128,128,128,0.10); --today-cell-border: var(--ink);
+      --gauge-fill: var(--ink); 
+      --moon-badge-bg: transparent; --moon-badge-text: var(--ink); --today-cell-border: var(--ink);
     }
 
     /* 発光モニター */
     body { background: var(--paper); font-weight: 400; }
 
-    .screen-top-taskbar { clip-path: none; height: calc(44px * var(--header-height-multiplier)); min-height: 34px; background: var(--paper); border-bottom: 3px double var(--line); align-items: center; margin-bottom: 10px; }
-    .taskbar-left { height: auto; color: var(--ink); font-size: 0.75rem; letter-spacing: 2px; }
-    .status-indicator { background: var(--ink); box-shadow: none; }
-    .header-btn { background: var(--bar); border-color: var(--line); color: var(--ink); border-radius: 4px 4px 0 0; }
+    .screen-top-taskbar { clip-path: none; height: calc(44px * var(--header-height-multiplier)); min-height: 34px; align-items: center; margin-bottom: 10px; }
+    .taskbar-left { height: auto; font-size: 0.75rem; letter-spacing: 2px; }
+    .status-indicator { box-shadow: none; }
+    .header-btn { border-radius: 4px 4px 0 0; }
     .header-btn:hover, .tac-btn:hover { background: var(--ink); color: var(--pane); border-color: var(--ink); }
     .taskbar-clock-section { width: auto; height: auto; }
-    .clock-display { color: var(--ink); font-weight: 300; }
-    .clock-day-tag { color: var(--pane); background: var(--ink); border: 0; }
+    .clock-display { font-weight: 300; }
+    .clock-day-tag { border: 0; }
 
     /* 指標 = タイトルバー付き小ウィンドウ */
-    .telemetry-card { clip-path: none; padding-top: calc(12px * var(--telemetry-height-multiplier) + 14px); }
+    .telemetry-card { clip-path: none; }
     .gauge-fill-circle { stroke-linecap: butt; stroke-width: 4; }
     .gauge-bg-circle { stroke-width: 4; stroke-dasharray: 1 1.5; stroke: var(--line); }
-    .gauge-value-main, .week-fraction-main { font-weight: 300; }
-    .tac-btn { box-shadow: none; border-color: var(--line); font-weight: 500; font-size: 0.75rem; }
+    .gauge-value-main { font-weight: 300; }
+    .tac-btn { font-weight: 500; font-size: 0.75rem; }
 
     .tactical-viewport { margin-bottom: 12px; }
-    .tac-window-header { background: var(--bar); border-bottom: 1px solid var(--line); padding: 2px 8px; font-size: 0.7rem; font-weight: 500; letter-spacing: 2px; }
+    .tac-window-header { padding: 2px 8px; font-size: 0.7rem; font-weight: 500; letter-spacing: 2px; }
     .matrix-th { font-weight: 500 !important; letter-spacing: 1px; }
-    .matrix-cell .day-num { font-weight: 200 !important; }
     .sub-calendar-matrix .day-num, .year-month-window .day-num { font-weight: 400 !important; }
     .main-calendar-matrix .cell-tag { font-weight: 400; font-size: 0.65rem; }
 
     /* 祝日は薄いグレーのベタ塗り */
     .matrix-cell.is-holiday, .matrix-cell.is-holiday.is-today { background: color-mix(in srgb, var(--ink) 7%, var(--pane)) !important; }
     .matrix-cell.is-holiday.is-today .day-num { color: var(--pane) !important; }
-    .main-calendar-matrix .holiday-title { background: var(--ink); color: var(--pane); padding: 1px 4px; align-self: flex-start; font-weight: 500; }
+    .main-calendar-matrix .holiday-title { padding: 1px 4px; align-self: flex-start; font-weight: 500; }
 
     /* 当日は手前に開いたウィンドウ */
-    .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
-      border: 1px solid var(--ink); box-shadow: 8px 10px 20px rgba(0,0,0,0.25);
-      background: linear-gradient(var(--bar), var(--bar)) top / 100% 5px no-repeat var(--pane); }
-    .moon-svg-badge { border: 1px solid var(--line); border-radius: 0; font-weight: 500; }
+    .moon-svg-badge { border-radius: 0; font-weight: 500; }
 
     /* 月内イベント一覧 */
     .side-windows-column .event-window { flex: 0 1 auto; max-height: 26%; }
@@ -702,14 +607,13 @@
     .event-row { display: flex; gap: 10px; border-bottom: 1px solid var(--hair); padding: 2px 0; white-space: nowrap; }
 
     /* 下端: 年間タイムライン */
-    .screen-bottom-taskbar { border-top: 3px double var(--line); height: 36px; font-size: 0.68rem; font-weight: 400; gap: 18px; }
-    .footer-left-status { color: var(--ink); font-weight: 500; }
-    .debug-toggle-btn:hover { color: var(--ink); }
+    .screen-bottom-taskbar { height: 36px; font-size: 0.68rem; font-weight: 400; gap: 18px; }
+    .footer-left-status { font-weight: 500; }
     .side-windows-column .event-window { display: flex; }
     .timeline { flex: 1; position: relative; height: 22px; display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 1px solid var(--line);
       background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 6px) bottom / 100% 5px no-repeat; }
     .timeline span { border-left: 1px solid var(--line); padding-left: 3px; font-size: 0.6rem; }
-    .timeline i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+    .timeline i { position: absolute; bottom: 0; }
 
     @media (max-width: 1100px) { .timeline { display: none; } }
     @media (max-width: 700px), (max-height: 500px) {
@@ -731,18 +635,15 @@
     .timeline span { border-color: var(--on-solid-dim); color: var(--on-solid-dim); }
     .timeline i { background: var(--on-solid); width: 3px; }
 
-    .tac-window, .telemetry-card { border-color: var(--solid); }
-    .tac-window-header, .os-win-header { background: var(--solid); color: var(--on-solid); border-color: var(--solid); }
+    .tac-window-header, .os-win-header { background: var(--solid); color: var(--on-solid); }
     .matrix-th, .matrix-th.weekend { background: var(--solid) !important; color: var(--on-solid) !important; }
     .matrix-th.weekend { color: var(--on-solid-dim) !important; }
-    .tac-btn { border-color: var(--solid); }
 
     .matrix-cell .day-num { font-weight: 300 !important; }
     .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
-      border: 2px solid var(--solid); background: var(--pane); }
+      background: var(--pane); }
     .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { color: var(--pane) !important; }
     .main-calendar-matrix .holiday-title { background: var(--solid); color: var(--on-solid); }
-
 
     /* ----- 縁は罫線ではなくドロップシャドウで表現する ----- */
     & { --window-shadow:
@@ -754,7 +655,7 @@
           0 10px 24px -4px rgba(0, 0, 0, calc(var(--shadow-alpha) * 7)),
           0 28px 48px -8px rgba(0, 0, 0, calc(var(--shadow-alpha) * 8)); }
     .tac-window, .telemetry-card, .os-floating-window { border: 0; box-shadow: var(--window-shadow); }
-    .tac-window-header, .os-win-header, .telemetry-card::before { border: 0; }
+    .tac-window-header, .os-win-header { border: 0; }
     .tac-btn { border-color: transparent; box-shadow: var(--window-shadow); }
     .moon-svg-badge { border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
     .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
@@ -806,8 +707,8 @@
     :root[data-skin] .timeline i { top: auto; height: 9px; }
 
     /* ボイドタイム: マス下端の帯 (左端=0時、右端=24時) */
-    .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: 5; }
-    .void-bar i { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--dim) 2px 4px); }
+    .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
+    .void-bar i { position: absolute; top: 0; bottom: 0; }
     /* 当日のボイドの帯は浮かせず、下に残るマスに置く */
     .main-calendar-matrix .moon-svg-badge { bottom: 9px; }
 
@@ -838,7 +739,7 @@
       background: radial-gradient(circle at 50% 42%, rgba(52, 66, 104, 0.92), rgba(5, 8, 18, 0.96) 62%);
       animation: visionIn 0.2s ease both; }
     .moon-vision i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; animation: twinkle 4s ease-in-out infinite; }
-    .vision-orb { position: relative; width: min(42vmin, 260px); aspect-ratio: 1; border-radius: 50%; animation: orbRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .vision-orb { position: relative; aspect-ratio: 1; border-radius: 50%; animation: orbRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .vision-orb::before, .vision-orb::after { content: ''; position: absolute; inset: -9%; border-radius: 50%; border: 1px solid rgba(200, 215, 255, 0.35); animation: ripple 4.5s ease-out infinite; }
     .vision-orb::after { animation-delay: 2.25s; }
     .moon-vision.is-full .vision-orb { box-shadow: 0 0 40px 8px rgba(225, 235, 255, 0.55), 0 0 140px 50px rgba(150, 175, 240, 0.35); }
@@ -923,7 +824,6 @@
     }
 
     /* ----- 期間の移動はヘッダー中央に置く ----- */
-    .screen-top-taskbar { align-items: center; }
     .taskbar-left { flex: 1; }
     .screen-top-taskbar > .taskbar-clock-section { flex: 1; width: auto; }
     .header-nav { display: flex; align-items: center; gap: 6px; }
@@ -952,7 +852,7 @@
       :root[data-skin] .chrono-telemetry-panel { margin: 0 auto 10px; gap: 12px; }
       :root[data-skin] .telemetry-card { padding: 9px 12px 4px; gap: 10px; }
       :root[data-skin] .gauge-svg-container { width: 40px; height: 40px; }
-      :root[data-skin] .gauge-value-main, :root[data-skin] .week-fraction-main { font-size: 1.15rem; }
+      :root[data-skin] .gauge-value-main { font-size: 1.15rem; }
       :root[data-skin] .gauge-sub-label { margin-top: 0; }
       /* 数字を控えめにして、マスに余白を持たせる (CFG の値は上限内で有効) */
       :root[data-skin] .main-calendar-matrix .matrix-cell .day-num { font-size: min(var(--cell-day-font-size), 1.5rem); }
@@ -1082,7 +982,7 @@
   <footer class="screen-bottom-taskbar">
     <div class="footer-left-status">
       <span id="api-status">API: CONNECTING...</span>
-      <span id="build-version-tag">ver.20260817222833000</span>
+      <span id="build-version-tag" title="ファイルの更新日時"></span>
     </div>
     <div class="timeline" aria-hidden="true"><span>M01</span><span>M02</span><span>M03</span><span>M04</span><span>M05</span><span>M06</span><span>M07</span><span>M08</span><span>M09</span><span>M10</span><span>M11</span><span>M12</span><i id="timeline-now"></i></div>
     <div class="footer-right-status">
@@ -1190,6 +1090,13 @@
     if (ENV_LABEL) Object.assign(document.getElementById('env-badge'), { textContent: ENV_LABEL, hidden: false });
     // 画面を作る側と拡大ウィンドウで共有する値。cards は指標カードの中身、getToday は当日の情報
     const app = { cards: {}, getToday: null };
+    // バージョン表記はファイルの更新日時 (GitHub Pages では公開日時) から自動で作る
+    {
+      const d = new Date(document.lastModified);
+      const stamp = [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
+        .map((n) => String(n).padStart(2, '0')).join('');
+      document.getElementById('build-version-tag').textContent = `ver.${stamp}`;
+    }
     (() => {
       const TOTAL_CELLS = 42;
       const MONTH_NAMES = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
@@ -2465,22 +2372,6 @@
         return `M${String(d.getMonth() + 1).padStart(2, '0')} D${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
       };
 
-      /* 星座線: 主な星の [赤経(時), 赤緯(度)] と、結ぶ順番。SIGNS と同じ並び */
-      const CONSTELLATIONS = [
-        { stars: [[2.12,23.5],[1.91,20.8],[1.89,19.3],[2.83,27.3]], lines: [[3,0,1,2]] },
-        { stars: [[4.60,16.5],[4.48,19.2],[4.38,17.5],[4.33,15.6],[4.48,15.9],[5.44,28.6],[5.63,21.1],[4.01,12.5],[3.41,9.0],[3.79,24.1]], lines: [[5,1,2,3,4,0,6],[3,7,8]] },
-        { stars: [[7.58,31.9],[7.76,28.0],[7.19,30.2],[6.73,25.1],[6.38,22.5],[6.25,22.5],[7.34,22.0],[7.07,20.6],[6.63,16.4],[6.75,12.9],[7.74,24.4],[7.30,16.5]], lines: [[1,0,2,3,4,5],[1,10,6,7,8],[6,11,9]] },
-        { stars: [[8.97,11.9],[8.74,18.2],[8.72,21.5],[8.78,28.8],[8.28,9.2]], lines: [[0,1,2,3],[1,4]] },
-        { stars: [[10.14,12.0],[10.12,16.8],[10.33,19.8],[10.28,23.4],[9.88,26.0],[9.76,23.8],[11.24,20.5],[11.24,15.4],[11.82,14.6]], lines: [[0,1,2,3,4,5],[2,6,8,7,0],[6,7]] },
-        { stars: [[13.42,-11.2],[12.69,-1.4],[11.85,1.8],[12.33,-0.7],[12.93,3.4],[13.04,11.0],[13.58,-0.6],[13.17,-5.5],[14.27,-6.0],[14.72,-5.7],[14.03,1.5],[14.77,1.9]], lines: [[2,3,1,4,5],[1,7,0],[4,6,10,11],[6,8,9],[7,6]] },
-        { stars: [[14.85,-16.0],[15.28,-9.4],[15.59,-14.8],[15.07,-25.3],[15.62,-28.1]], lines: [[3,0,1,2,0],[2,4]] },
-        { stars: [[16.09,-19.8],[16.01,-22.6],[15.98,-26.1],[16.35,-25.6],[16.49,-26.4],[16.60,-28.2],[16.84,-34.3],[16.86,-38.0],[16.91,-42.4],[17.20,-43.2],[17.62,-43.0],[17.79,-40.1],[17.71,-39.0],[17.56,-37.1]], lines: [[0,1,2],[1,3,4,5,6,7,8,9,10,11,12,13]] },
-        { stars: [[18.10,-30.4],[18.35,-29.8],[18.40,-34.4],[18.47,-25.4],[18.76,-27.0],[18.92,-26.3],[19.12,-27.7],[19.04,-29.9]], lines: [[0,1,2,0],[1,3,4,1],[4,5,6,7,4],[2,7]] },
-        { stars: [[20.30,-12.5],[20.35,-14.8],[20.77,-25.3],[20.86,-26.9],[21.44,-22.4],[21.78,-16.1],[21.67,-16.7],[21.10,-17.2]], lines: [[0,1,2,3,4,5,6,7,0]] },
-        { stars: [[20.79,-9.5],[21.53,-5.6],[22.10,-0.3],[22.36,-1.4],[22.48,0.0],[22.59,-0.1],[22.28,-7.8],[22.88,-7.6],[22.91,-15.8],[23.24,-6.0]], lines: [[0,1,2,3,4,5],[2,6,8],[5,7,9],[7,8]] },
-        { stars: [[1.52,15.3],[1.76,9.2],[2.03,2.8],[1.69,5.5],[1.05,7.9],[0.81,7.6],[23.99,6.9],[23.67,5.6],[23.47,6.4],[23.29,3.3],[23.45,1.3],[23.70,1.8],[1.19,30.1],[1.23,24.6]], lines: [[12,13,0,1,2,3,4,5,6,7,8,9,10,11,7]] }
-      ];
-
       /* 空を見上げた向き (赤経は左へ増える) に投影して SVG にする */
       const buildConstellationSvg = (index) => {
         const { stars, lines } = CONSTELLATIONS[index];
@@ -2499,141 +2390,6 @@
         </svg>`;
       };
 
-      /* 星座の線画。キーは SIGNS の番号 */
-      const FIGURES = {
-        0: `
-          <path d="M62 92 C74 80 104 80 124 88 C136 93 142 104 138 118 C132 134 108 138 88 134 C70 132 58 124 56 110 C55 102 57 96 62 92"/>
-          <path d="M124 88 C128 76 136 66 146 62 M138 112 C148 100 156 90 164 86 L172 88 C176 82 172 72 164 66 C158 60 152 60 146 62"/>
-          <path d="M150 66 C140 48 112 50 112 70 C112 86 132 88 136 76 C139 68 130 62 125 68 C122 73 127 77 130 74"/>
-          <path d="M146 66 C136 56 120 56 118 70 M158 72 L161 73 M170 86 L167 82"/>
-          <path d="M72 130 L66 150 L68 172 L64 176 L73 176 L73 151 L82 133 M92 135 L94 154 L90 172 L86 176 L95 176 L101 154 L102 135"/>
-          <path d="M118 134 L122 152 L120 172 L117 176 L126 176 L128 152 L128 131 M134 124 L146 140 L140 156 L135 158 L143 162 L154 140 L139 112"/>
-          <path d="M57 100 C46 98 42 108 48 114 C52 118 56 114 56 110"/>
-          <path d="M76 96 C80 92 86 94 86 98 M96 94 C100 90 107 92 107 97 M82 112 C86 108 93 110 93 115 M108 112 C112 108 119 110 119 115 M66 112 C70 108 76 110 76 115"/>`,
-        1: `
-          <path d="M44 94 C60 78 92 84 106 74 C122 64 140 72 146 86 C156 90 164 100 170 112 C174 122 168 130 160 128 C152 128 146 122 142 114 C138 128 130 136 120 138 C98 142 76 136 64 132 C50 132 40 118 44 94"/>
-          <path d="M146 90 C156 80 170 82 174 70 C176 64 174 58 170 54 C170 68 160 70 150 76 C146 79 143 82 142 85"/>
-          <path d="M140 86 C132 78 134 66 142 60 C138 70 140 76 148 80 M148 94 C152 92 156 94 156 98 L148 94 M156 104 L159 105 M166 122 L169 118"/>
-          <path d="M44 94 C32 98 28 114 32 134 C34 142 30 150 24 154 C36 156 42 146 40 134 C38 118 38 106 46 102"/>
-          <path d="M54 130 L42 148 L48 168 L44 174 L54 173 L55 167 L52 149 L68 133 M76 135 L76 152 L66 168 L60 170 L68 176 L86 154 L90 138"/>
-          <path d="M118 138 L122 154 L116 172 L112 176 L122 176 L132 155 L132 134 M138 122 L154 142 L148 158 L142 162 L151 165 L163 142 L148 122"/>
-          <path d="M104 78 C96 96 98 116 108 138"/>`,
-        2: `
-          <circle cx="70" cy="42" r="12"/><circle cx="130" cy="42" r="12"/>
-          <path d="M58 40 C60 26 80 26 82 40 M118 40 C120 26 140 26 142 40 M72 42 L76 42 M124 42 L128 42"/>
-          <path d="M64 53 L62 60 C52 64 50 72 52 84 L56 112 L52 142 L84 142 L80 112 L84 84 C86 70 84 64 76 60 L76 53"/>
-          <path d="M136 53 L138 60 C148 64 150 72 148 84 L144 112 L148 142 L116 142 L120 112 L116 84 C114 70 116 64 124 60 L124 53"/>
-          <path d="M56 112 L80 112 M120 112 L144 112 M62 60 L80 88 M138 60 L120 88 M64 114 L62 140 M72 114 L74 140 M136 114 L138 140 M128 114 L126 140"/>
-          <path d="M82 68 C92 80 100 82 100 82 C100 82 108 80 118 68 M83 78 C92 90 108 90 117 78"/>
-          <path d="M53 68 C42 82 38 96 36 110 M54 82 C48 92 46 100 43 112 M147 68 C158 78 160 92 158 104 M146 82 C152 90 152 98 150 106"/>
-          <path d="M36 24 L36 176 M36 24 L31 36 M36 24 L41 36"/>
-          <path d="M156 106 C150 124 156 142 170 146 C166 130 170 114 164 104 Z M158 110 L164 142"/>
-          <path d="M60 142 L58 176 L52 178 L66 178 L68 142 M72 142 L76 176 L70 178 L84 178 L80 142 M128 142 L124 176 L116 178 L130 178 L132 142 M136 142 L142 176 L136 178 L150 178 L144 142"/>`,
-        3: `
-          <path d="M54 112 C54 90 74 80 100 80 C126 80 146 90 146 112 C140 128 122 136 100 136 C78 136 60 128 54 112"/>
-          <path d="M62 108 C76 96 124 96 138 108 M88 82 L84 68 M112 82 L116 68"/><circle cx="83" cy="64" r="4"/><circle cx="117" cy="64" r="4"/>
-          <path d="M64 94 C48 88 38 76 42 62 M58 102 C38 94 26 78 32 60"/>
-          <path d="M32 60 C22 46 32 28 52 26 C44 34 44 40 50 44 C56 36 62 34 66 36 C68 50 56 64 42 62 C38 62 34 61 32 60"/>
-          <path d="M136 94 C152 88 162 76 158 62 M142 102 C162 94 174 78 168 60"/>
-          <path d="M168 60 C178 46 168 28 148 26 C156 34 156 40 150 44 C144 36 138 34 134 36 C132 50 144 64 158 62 C162 62 166 61 168 60"/>
-          <path d="M55 114 L34 114 L20 132 M60 122 L42 128 L32 150 M68 129 L56 142 L52 164 M80 134 L74 148 L76 168"/>
-          <path d="M145 114 L166 114 L180 132 M140 122 L158 128 L168 150 M132 129 L144 142 L148 164 M120 134 L126 148 L124 168"/>
-          <path d="M88 134 C92 128 108 128 112 134"/>`,
-        4: `
-          <path d="M120 60 C138 48 160 56 164 74 L176 88 C180 96 174 100 168 99 C170 108 162 114 152 110"/>
-          <path d="M150 74 L156 75 M168 92 L175 91 M160 100 L169 99 M142 64 C140 54 150 52 152 60"/>
-          <path d="M120 60 C104 56 96 68 102 76 C90 78 90 92 100 96 C92 104 98 118 110 116 C110 128 124 134 132 124 C142 132 156 124 152 110 C160 96 150 88 146 82 C150 66 136 54 120 60"/>
-          <path d="M122 70 C112 76 112 86 118 90 C110 96 114 108 124 108 M134 112 C142 112 146 106 146 100"/>
-          <path d="M102 92 C84 94 66 88 52 94 C40 100 38 118 46 130 M62 130 C74 134 94 130 112 118"/>
-          <path d="M46 130 L34 150 L42 170 L36 176 L52 176 L52 168 L46 151 L62 130 M70 132 L68 152 L76 170 L70 176 L86 176 L84 168 L78 151 L86 130"/>
-          <path d="M112 120 L108 148 L110 168 L104 176 L120 176 L120 150 L128 126 M138 126 L150 146 L170 150 L172 158 L182 152 L172 140 L156 136 L148 120"/>
-          <path d="M48 100 C30 96 20 80 28 66 C34 56 46 58 44 48 M28 66 C22 52 30 40 44 48 C46 40 40 36 36 38"/>`,
-        5: `
-          <path d="M92 44 C92 28 114 28 114 44 L117 50 L113 51 C113 58 108 61 103 60"/>
-          <path d="M92 44 C90 54 94 58 98 60 M92 38 C80 36 76 50 84 58 M96 33 C102 30 110 32 113 37 M106 45 L110 45"/>
-          <path d="M98 60 L97 66 C86 70 84 80 88 94 L90 106 C80 130 72 154 64 178 L138 178 C130 154 122 130 114 106 L116 90 C120 76 116 68 106 66 L105 60"/>
-          <path d="M90 106 C98 110 108 110 114 106 M97 66 C100 74 106 74 108 67 M92 112 C88 134 84 156 80 176 M102 112 L102 176 M110 112 C114 134 118 156 122 176"/>
-          <path d="M114 72 C128 80 136 92 146 96 M112 86 C124 96 134 106 148 104 L152 98 L146 96"/>
-          <path d="M146 108 L158 56 M158 56 C154 48 156 40 160 34 C164 42 164 50 158 56 M157 62 C150 60 146 52 147 46 C154 48 158 54 157 62 M158 62 C164 62 170 56 171 50 C164 50 159 55 158 62 M155 70 C148 68 144 62 144 56 C151 57 155 62 155 70 M155 70 C162 70 167 66 169 60 C162 60 157 64 155 70"/>
-          <path d="M90 74 C78 84 74 98 76 114 M89 88 C84 96 83 104 83 114"/>
-          <path d="M90 70 C70 44 44 36 24 40 C34 48 36 54 30 58 C42 62 44 68 40 74 C52 76 56 82 54 90 C66 88 76 90 86 86"/>
-          <path d="M40 48 C58 52 72 62 86 74 M46 64 C62 66 74 74 86 80"/>`,
-        6: `
-          <path d="M100 36 L100 164 M94 56 L94 160 M106 56 L106 160"/>
-          <path d="M100 22 C106 30 106 36 100 40 C94 36 94 30 100 22"/><circle cx="100" cy="52" r="8"/>
-          <path d="M92 52 C72 44 52 58 34 52 C30 50 30 46 34 44 M108 52 C128 44 148 58 166 52 C170 50 170 46 166 44"/>
-          <path d="M34 52 L14 116 M34 52 L54 116 M34 52 L34 116 M166 52 L146 116 M166 52 L186 116 M166 52 L166 116"/>
-          <path d="M10 116 L58 116 C54 132 44 138 34 138 C24 138 14 132 10 116 Z M142 116 L190 116 C186 132 176 138 166 138 C156 138 146 132 142 116 Z"/>
-          <path d="M16 124 L52 124 M148 124 L184 124"/>
-          <path d="M94 160 C86 168 74 168 68 178 L132 178 C126 168 114 168 106 160"/>
-          <path d="M94 80 L106 80 M94 140 L106 140"/>`,
-        7: `
-          <path d="M70 118 C68 102 82 94 94 98 C106 102 108 118 100 126 C90 136 74 132 70 118"/>
-          <path d="M76 100 C78 90 92 88 96 99 M80 104 L82 108 M92 104 L90 108"/>
-          <path d="M100 122 C110 124 118 134 114 142 C108 148 100 144 96 132 M114 140 C124 146 130 154 124 162 C116 166 108 158 108 146 M124 160 C136 164 146 164 148 154 C146 146 134 146 128 150"/>
-          <path d="M148 154 C160 150 168 138 164 128 C156 122 148 130 148 142 M164 128 C170 116 168 104 160 98 C152 98 150 108 154 122"/>
-          <path d="M160 98 C158 88 150 84 144 86 C138 92 142 102 154 104 M144 86 C136 80 128 80 122 90 C132 86 136 90 140 94"/>
-          <path d="M74 104 C60 96 48 84 52 68 M82 98 C72 92 64 80 66 66"/>
-          <path d="M52 68 C38 58 38 38 52 28 C50 40 52 44 58 46 C62 38 66 36 72 36 C78 48 76 62 66 66 C60 70 55 69 52 68"/>
-          <path d="M70 122 C56 122 42 114 32 100 C20 96 12 84 14 72 C20 80 24 80 28 78 C28 70 34 68 40 70 C44 82 40 94 32 100"/>
-          <path d="M72 114 L52 128 L48 146 M78 126 L66 140 L66 160 M90 130 L84 144 L90 164 M100 108 L120 104 L132 112 M102 116 L120 118 L130 130"/>`,
-        8: `
-          <path d="M112 108 C100 112 86 110 72 106 C56 101 42 106 38 120 C36 129 39 136 44 140"/>
-          <path d="M62 138 C78 146 98 146 114 138"/>
-          <path d="M130 100 C136 112 134 126 124 134"/>
-          <path d="M44 140 C40 150 32 156 30 164 L36 184 L32 189 L40 190 L42 184 L38 166 C44 160 52 154 56 146 C58 143 60 140 62 138"/>
-          <path d="M62 138 C62 148 56 156 58 164 L68 180 L66 186 L74 185 L73 179 L65 163 C68 156 72 150 74 143"/>
-          <path d="M114 138 C113 150 114 158 112 166 L113 185 L110 190 L119 190 L118 185 L119 166 C122 157 122 146 124 134"/>
-          <path d="M124 134 C132 142 140 146 148 148 L146 166 L141 170 L149 173 L151 167 L156 148 C156 143 150 141 144 138 C138 134 134 128 132 120"/>
-          <path d="M40 112 C24 108 14 124 18 142 C20 154 14 162 8 166 C22 168 30 156 28 142 C27 132 30 124 38 122"/>
-          <path d="M36 114 C22 118 22 134 24 146"/>
-          <path d="M112 108 C114 98 112 88 108 78 C106 72 110 66 118 64"/>
-          <path d="M130 100 C132 92 136 84 136 76 C136 70 134 66 130 64"/>
-          <path d="M112 108 C118 104 125 101 130 100"/>
-          <path d="M118 76 C121 80 127 80 131 76 M124 82 L123 96"/>
-          <path d="M118 64 L119 57 M130 64 L128 57"/>
-          <path d="M119 57 C113 52 113 40 121 36 C129 33 135 38 134 44 L137 50 L134 51 L134 55 C132 58 129 58 128 57"/>
-          <path d="M129 45 L132 45"/>
-          <path d="M121 36 C110 36 106 46 110 54 C106 56 104 60 100 60 M114 44 C110 48 112 54 108 57"/>
-          <path d="M114 40 C120 42 128 40 133 39"/>
-          <path d="M126 52 C128 62 134 62 134 55"/>
-          <path d="M131 66 C142 66 154 65 167 63 L172 62 M133 76 C144 74 156 71 168 69 L173 68 C176 66 175 62 172 62"/>
-          <path d="M112 68 C102 70 92 72 88 70 C90 66 104 62 126 64 L132 65 M88 70 C94 78 108 79 118 74"/>
-          <path d="M160 22 C168 26 166 40 172 50 C176 58 176 72 170 80 C164 90 168 104 160 110"/>
-          <path d="M160 22 L130 65 L160 110" stroke-width="0.6"/>
-          <path d="M130 65 L188 65 M188 65 L181 61 M188 65 L181 69 M134 65 L129 61 M134 65 L129 69 M138 65 L133 61 M138 65 L133 69"/>
-          <path d="M114 70 C96 62 80 72 62 66 C70 76 72 82 62 90 C80 88 88 96 104 86 C108 84 110 82 112 82"/>
-          <path d="M108 72 C96 72 86 80 72 76 M108 78 C100 82 92 88 80 86" stroke-width="0.6"/>`,
-        9: `
-          <path d="M62 62 C56 58 48 60 42 68 L24 90 C20 96 24 102 32 101 L48 94 C54 96 60 96 66 92"/>
-          <path d="M62 62 C72 58 80 62 84 70 C92 82 104 86 118 88"/>
-          <path d="M62 62 C62 40 84 24 112 30 C94 32 80 44 74 62 M70 60 C76 44 94 38 112 46 C98 46 86 52 80 66"/>
-          <path d="M80 68 C90 62 100 66 102 74 C94 78 86 76 82 72 M48 76 L54 76 M28 94 L33 93"/>
-          <path d="M40 98 C38 110 40 120 46 126 C48 116 50 108 50 96 M46 100 C46 108 47 112 48 114"/>
-          <path d="M66 92 C64 106 66 118 72 128"/>
-          <path d="M72 128 L52 134 L36 128 L30 134 L24 132 L26 140 L34 142 L40 136 L54 144 L78 140"/>
-          <path d="M84 140 L70 154 L52 152 L48 158 L41 157 L44 165 L52 165 L57 160 L76 164 L96 144"/>
-          <path d="M72 128 C74 136 78 140 84 140 C90 143 93 144 96 144"/>
-          <path d="M118 88 C140 92 156 108 156 128 C156 142 164 146 172 138 C180 128 178 112 170 102"/>
-          <path d="M96 144 C112 160 142 172 166 164 C188 154 192 128 184 108"/>
-          <path d="M170 102 C160 98 148 88 148 72 C160 82 170 84 178 80 C184 72 190 68 198 68 C190 80 190 96 184 108 C180 104 175 102 170 102 M178 80 L177 103"/>
-          <path d="M104 96 C108 106 106 118 100 126 M110 112 C114 108 122 110 121 117 M124 122 C128 118 136 120 135 127 M114 132 C118 128 126 130 125 137 M130 142 C134 138 142 140 141 147 M144 132 C148 128 154 131 153 136"/>`,
-        10: `
-          <path d="M70 40 C70 24 92 24 92 40 L95 46 L91 47 C91 54 86 57 81 56 M70 40 C68 50 72 54 76 56 M84 41 L88 41 M71 34 C78 28 86 28 91 33"/>
-          <path d="M76 56 L75 62 C62 66 60 78 64 92 L70 112 L56 142 L66 178 L58 180 L76 180 L68 142 L84 122 L96 146 L124 150 L122 176 L116 180 L132 178 L134 140 L106 134 L96 112 L96 88 C98 74 94 64 84 62 L83 56"/>
-          <path d="M70 112 L96 112 M76 66 L92 92 M70 114 L68 134 M86 114 L98 136"/>
-          <path d="M92 68 C104 66 116 62 126 54 M94 82 C108 80 122 72 132 62"/>
-          <path d="M64 72 C74 86 94 98 116 94 C124 90 132 82 136 76 M66 90 C80 102 100 112 124 102 C132 96 140 86 143 80"/>
-          <path d="M126 54 C124 42 134 32 148 34 L158 28 L172 44 L164 52 C168 66 158 80 142 80 C130 78 126 66 126 54 Z M158 28 L162 24 L178 42 L172 44 M130 46 C142 50 154 62 158 76"/>
-          <path d="M172 46 C186 62 168 82 178 102 C188 120 166 134 174 154 C178 164 170 172 172 180 M166 52 C176 68 158 86 166 106 C174 124 152 138 160 158 C164 168 156 174 158 180 M170 50 C182 66 162 84 172 104 C180 122 158 136 167 156"/>`,
-        11: `
-          <path d="M24 52 C40 30 76 28 100 46 C80 66 44 70 24 52 Z M100 46 L120 30 C116 42 116 52 122 64 Z"/>
-          <circle cx="40" cy="46" r="3"/><path d="M52 36 C58 46 58 56 52 64 M62 44 C66 48 66 52 62 56 M74 42 C78 46 78 52 74 56 M60 33 C70 22 84 24 88 38 M62 64 C70 74 80 72 84 60"/>
-          <path d="M154 176 C132 160 130 124 148 100 C168 120 172 156 154 176 Z M148 100 L132 80 C144 84 154 84 166 78 Z"/>
-          <circle cx="154" cy="160" r="3"/><path d="M138 148 C148 142 158 142 166 148 M146 138 C150 134 154 134 158 138 M144 126 C148 122 154 122 158 126 M135 140 C124 130 126 116 140 112 M166 138 C176 130 174 118 162 116"/>
-          <path d="M24 52 C14 80 20 120 42 142 C70 168 112 180 154 176"/>
-          <path d="M42 142 C38 148 30 150 28 144 C28 136 38 136 42 142 C48 140 54 144 52 150 C46 156 42 148 42 142 M40 144 L34 158 M44 144 L46 160"/>`
-      };
       const buildFigureSvg = (index) => `<svg class="vision-figure" viewBox="0 0 200 200" aria-hidden="true">${FIGURES[index]}</svg>`;
 
       /* その朔望の瞬間に月がいる星座と、滞在期間・ボイド区間 */
@@ -2885,6 +2641,159 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWindow(); });
       window.addEventListener('resize', closeWindow);
     })();
+
+    /* ===== 星座のデータ (新月・満月の演出で使う。並びは SIGNS と同じ) ===== */
+    /* 星座線: 主な星の [赤経(時), 赤緯(度)] と、結ぶ順番。SIGNS と同じ並び */
+    const CONSTELLATIONS = [
+      { stars: [[2.12,23.5],[1.91,20.8],[1.89,19.3],[2.83,27.3]], lines: [[3,0,1,2]] },
+      { stars: [[4.60,16.5],[4.48,19.2],[4.38,17.5],[4.33,15.6],[4.48,15.9],[5.44,28.6],[5.63,21.1],[4.01,12.5],[3.41,9.0],[3.79,24.1]], lines: [[5,1,2,3,4,0,6],[3,7,8]] },
+      { stars: [[7.58,31.9],[7.76,28.0],[7.19,30.2],[6.73,25.1],[6.38,22.5],[6.25,22.5],[7.34,22.0],[7.07,20.6],[6.63,16.4],[6.75,12.9],[7.74,24.4],[7.30,16.5]], lines: [[1,0,2,3,4,5],[1,10,6,7,8],[6,11,9]] },
+      { stars: [[8.97,11.9],[8.74,18.2],[8.72,21.5],[8.78,28.8],[8.28,9.2]], lines: [[0,1,2,3],[1,4]] },
+      { stars: [[10.14,12.0],[10.12,16.8],[10.33,19.8],[10.28,23.4],[9.88,26.0],[9.76,23.8],[11.24,20.5],[11.24,15.4],[11.82,14.6]], lines: [[0,1,2,3,4,5],[2,6,8,7,0],[6,7]] },
+      { stars: [[13.42,-11.2],[12.69,-1.4],[11.85,1.8],[12.33,-0.7],[12.93,3.4],[13.04,11.0],[13.58,-0.6],[13.17,-5.5],[14.27,-6.0],[14.72,-5.7],[14.03,1.5],[14.77,1.9]], lines: [[2,3,1,4,5],[1,7,0],[4,6,10,11],[6,8,9],[7,6]] },
+      { stars: [[14.85,-16.0],[15.28,-9.4],[15.59,-14.8],[15.07,-25.3],[15.62,-28.1]], lines: [[3,0,1,2,0],[2,4]] },
+      { stars: [[16.09,-19.8],[16.01,-22.6],[15.98,-26.1],[16.35,-25.6],[16.49,-26.4],[16.60,-28.2],[16.84,-34.3],[16.86,-38.0],[16.91,-42.4],[17.20,-43.2],[17.62,-43.0],[17.79,-40.1],[17.71,-39.0],[17.56,-37.1]], lines: [[0,1,2],[1,3,4,5,6,7,8,9,10,11,12,13]] },
+      { stars: [[18.10,-30.4],[18.35,-29.8],[18.40,-34.4],[18.47,-25.4],[18.76,-27.0],[18.92,-26.3],[19.12,-27.7],[19.04,-29.9]], lines: [[0,1,2,0],[1,3,4,1],[4,5,6,7,4],[2,7]] },
+      { stars: [[20.30,-12.5],[20.35,-14.8],[20.77,-25.3],[20.86,-26.9],[21.44,-22.4],[21.78,-16.1],[21.67,-16.7],[21.10,-17.2]], lines: [[0,1,2,3,4,5,6,7,0]] },
+      { stars: [[20.79,-9.5],[21.53,-5.6],[22.10,-0.3],[22.36,-1.4],[22.48,0.0],[22.59,-0.1],[22.28,-7.8],[22.88,-7.6],[22.91,-15.8],[23.24,-6.0]], lines: [[0,1,2,3,4,5],[2,6,8],[5,7,9],[7,8]] },
+      { stars: [[1.52,15.3],[1.76,9.2],[2.03,2.8],[1.69,5.5],[1.05,7.9],[0.81,7.6],[23.99,6.9],[23.67,5.6],[23.47,6.4],[23.29,3.3],[23.45,1.3],[23.70,1.8],[1.19,30.1],[1.23,24.6]], lines: [[12,13,0,1,2,3,4,5,6,7,8,9,10,11,7]] }
+    ];
+
+    /* 星座の線画。キーは SIGNS の番号 */
+    const FIGURES = {
+      0: `
+        <path d="M62 92 C74 80 104 80 124 88 C136 93 142 104 138 118 C132 134 108 138 88 134 C70 132 58 124 56 110 C55 102 57 96 62 92"/>
+        <path d="M124 88 C128 76 136 66 146 62 M138 112 C148 100 156 90 164 86 L172 88 C176 82 172 72 164 66 C158 60 152 60 146 62"/>
+        <path d="M150 66 C140 48 112 50 112 70 C112 86 132 88 136 76 C139 68 130 62 125 68 C122 73 127 77 130 74"/>
+        <path d="M146 66 C136 56 120 56 118 70 M158 72 L161 73 M170 86 L167 82"/>
+        <path d="M72 130 L66 150 L68 172 L64 176 L73 176 L73 151 L82 133 M92 135 L94 154 L90 172 L86 176 L95 176 L101 154 L102 135"/>
+        <path d="M118 134 L122 152 L120 172 L117 176 L126 176 L128 152 L128 131 M134 124 L146 140 L140 156 L135 158 L143 162 L154 140 L139 112"/>
+        <path d="M57 100 C46 98 42 108 48 114 C52 118 56 114 56 110"/>
+        <path d="M76 96 C80 92 86 94 86 98 M96 94 C100 90 107 92 107 97 M82 112 C86 108 93 110 93 115 M108 112 C112 108 119 110 119 115 M66 112 C70 108 76 110 76 115"/>`,
+      1: `
+        <path d="M44 94 C60 78 92 84 106 74 C122 64 140 72 146 86 C156 90 164 100 170 112 C174 122 168 130 160 128 C152 128 146 122 142 114 C138 128 130 136 120 138 C98 142 76 136 64 132 C50 132 40 118 44 94"/>
+        <path d="M146 90 C156 80 170 82 174 70 C176 64 174 58 170 54 C170 68 160 70 150 76 C146 79 143 82 142 85"/>
+        <path d="M140 86 C132 78 134 66 142 60 C138 70 140 76 148 80 M148 94 C152 92 156 94 156 98 L148 94 M156 104 L159 105 M166 122 L169 118"/>
+        <path d="M44 94 C32 98 28 114 32 134 C34 142 30 150 24 154 C36 156 42 146 40 134 C38 118 38 106 46 102"/>
+        <path d="M54 130 L42 148 L48 168 L44 174 L54 173 L55 167 L52 149 L68 133 M76 135 L76 152 L66 168 L60 170 L68 176 L86 154 L90 138"/>
+        <path d="M118 138 L122 154 L116 172 L112 176 L122 176 L132 155 L132 134 M138 122 L154 142 L148 158 L142 162 L151 165 L163 142 L148 122"/>
+        <path d="M104 78 C96 96 98 116 108 138"/>`,
+      2: `
+        <circle cx="70" cy="42" r="12"/><circle cx="130" cy="42" r="12"/>
+        <path d="M58 40 C60 26 80 26 82 40 M118 40 C120 26 140 26 142 40 M72 42 L76 42 M124 42 L128 42"/>
+        <path d="M64 53 L62 60 C52 64 50 72 52 84 L56 112 L52 142 L84 142 L80 112 L84 84 C86 70 84 64 76 60 L76 53"/>
+        <path d="M136 53 L138 60 C148 64 150 72 148 84 L144 112 L148 142 L116 142 L120 112 L116 84 C114 70 116 64 124 60 L124 53"/>
+        <path d="M56 112 L80 112 M120 112 L144 112 M62 60 L80 88 M138 60 L120 88 M64 114 L62 140 M72 114 L74 140 M136 114 L138 140 M128 114 L126 140"/>
+        <path d="M82 68 C92 80 100 82 100 82 C100 82 108 80 118 68 M83 78 C92 90 108 90 117 78"/>
+        <path d="M53 68 C42 82 38 96 36 110 M54 82 C48 92 46 100 43 112 M147 68 C158 78 160 92 158 104 M146 82 C152 90 152 98 150 106"/>
+        <path d="M36 24 L36 176 M36 24 L31 36 M36 24 L41 36"/>
+        <path d="M156 106 C150 124 156 142 170 146 C166 130 170 114 164 104 Z M158 110 L164 142"/>
+        <path d="M60 142 L58 176 L52 178 L66 178 L68 142 M72 142 L76 176 L70 178 L84 178 L80 142 M128 142 L124 176 L116 178 L130 178 L132 142 M136 142 L142 176 L136 178 L150 178 L144 142"/>`,
+      3: `
+        <path d="M54 112 C54 90 74 80 100 80 C126 80 146 90 146 112 C140 128 122 136 100 136 C78 136 60 128 54 112"/>
+        <path d="M62 108 C76 96 124 96 138 108 M88 82 L84 68 M112 82 L116 68"/><circle cx="83" cy="64" r="4"/><circle cx="117" cy="64" r="4"/>
+        <path d="M64 94 C48 88 38 76 42 62 M58 102 C38 94 26 78 32 60"/>
+        <path d="M32 60 C22 46 32 28 52 26 C44 34 44 40 50 44 C56 36 62 34 66 36 C68 50 56 64 42 62 C38 62 34 61 32 60"/>
+        <path d="M136 94 C152 88 162 76 158 62 M142 102 C162 94 174 78 168 60"/>
+        <path d="M168 60 C178 46 168 28 148 26 C156 34 156 40 150 44 C144 36 138 34 134 36 C132 50 144 64 158 62 C162 62 166 61 168 60"/>
+        <path d="M55 114 L34 114 L20 132 M60 122 L42 128 L32 150 M68 129 L56 142 L52 164 M80 134 L74 148 L76 168"/>
+        <path d="M145 114 L166 114 L180 132 M140 122 L158 128 L168 150 M132 129 L144 142 L148 164 M120 134 L126 148 L124 168"/>
+        <path d="M88 134 C92 128 108 128 112 134"/>`,
+      4: `
+        <path d="M120 60 C138 48 160 56 164 74 L176 88 C180 96 174 100 168 99 C170 108 162 114 152 110"/>
+        <path d="M150 74 L156 75 M168 92 L175 91 M160 100 L169 99 M142 64 C140 54 150 52 152 60"/>
+        <path d="M120 60 C104 56 96 68 102 76 C90 78 90 92 100 96 C92 104 98 118 110 116 C110 128 124 134 132 124 C142 132 156 124 152 110 C160 96 150 88 146 82 C150 66 136 54 120 60"/>
+        <path d="M122 70 C112 76 112 86 118 90 C110 96 114 108 124 108 M134 112 C142 112 146 106 146 100"/>
+        <path d="M102 92 C84 94 66 88 52 94 C40 100 38 118 46 130 M62 130 C74 134 94 130 112 118"/>
+        <path d="M46 130 L34 150 L42 170 L36 176 L52 176 L52 168 L46 151 L62 130 M70 132 L68 152 L76 170 L70 176 L86 176 L84 168 L78 151 L86 130"/>
+        <path d="M112 120 L108 148 L110 168 L104 176 L120 176 L120 150 L128 126 M138 126 L150 146 L170 150 L172 158 L182 152 L172 140 L156 136 L148 120"/>
+        <path d="M48 100 C30 96 20 80 28 66 C34 56 46 58 44 48 M28 66 C22 52 30 40 44 48 C46 40 40 36 36 38"/>`,
+      5: `
+        <path d="M92 44 C92 28 114 28 114 44 L117 50 L113 51 C113 58 108 61 103 60"/>
+        <path d="M92 44 C90 54 94 58 98 60 M92 38 C80 36 76 50 84 58 M96 33 C102 30 110 32 113 37 M106 45 L110 45"/>
+        <path d="M98 60 L97 66 C86 70 84 80 88 94 L90 106 C80 130 72 154 64 178 L138 178 C130 154 122 130 114 106 L116 90 C120 76 116 68 106 66 L105 60"/>
+        <path d="M90 106 C98 110 108 110 114 106 M97 66 C100 74 106 74 108 67 M92 112 C88 134 84 156 80 176 M102 112 L102 176 M110 112 C114 134 118 156 122 176"/>
+        <path d="M114 72 C128 80 136 92 146 96 M112 86 C124 96 134 106 148 104 L152 98 L146 96"/>
+        <path d="M146 108 L158 56 M158 56 C154 48 156 40 160 34 C164 42 164 50 158 56 M157 62 C150 60 146 52 147 46 C154 48 158 54 157 62 M158 62 C164 62 170 56 171 50 C164 50 159 55 158 62 M155 70 C148 68 144 62 144 56 C151 57 155 62 155 70 M155 70 C162 70 167 66 169 60 C162 60 157 64 155 70"/>
+        <path d="M90 74 C78 84 74 98 76 114 M89 88 C84 96 83 104 83 114"/>
+        <path d="M90 70 C70 44 44 36 24 40 C34 48 36 54 30 58 C42 62 44 68 40 74 C52 76 56 82 54 90 C66 88 76 90 86 86"/>
+        <path d="M40 48 C58 52 72 62 86 74 M46 64 C62 66 74 74 86 80"/>`,
+      6: `
+        <path d="M100 36 L100 164 M94 56 L94 160 M106 56 L106 160"/>
+        <path d="M100 22 C106 30 106 36 100 40 C94 36 94 30 100 22"/><circle cx="100" cy="52" r="8"/>
+        <path d="M92 52 C72 44 52 58 34 52 C30 50 30 46 34 44 M108 52 C128 44 148 58 166 52 C170 50 170 46 166 44"/>
+        <path d="M34 52 L14 116 M34 52 L54 116 M34 52 L34 116 M166 52 L146 116 M166 52 L186 116 M166 52 L166 116"/>
+        <path d="M10 116 L58 116 C54 132 44 138 34 138 C24 138 14 132 10 116 Z M142 116 L190 116 C186 132 176 138 166 138 C156 138 146 132 142 116 Z"/>
+        <path d="M16 124 L52 124 M148 124 L184 124"/>
+        <path d="M94 160 C86 168 74 168 68 178 L132 178 C126 168 114 168 106 160"/>
+        <path d="M94 80 L106 80 M94 140 L106 140"/>`,
+      7: `
+        <path d="M70 118 C68 102 82 94 94 98 C106 102 108 118 100 126 C90 136 74 132 70 118"/>
+        <path d="M76 100 C78 90 92 88 96 99 M80 104 L82 108 M92 104 L90 108"/>
+        <path d="M100 122 C110 124 118 134 114 142 C108 148 100 144 96 132 M114 140 C124 146 130 154 124 162 C116 166 108 158 108 146 M124 160 C136 164 146 164 148 154 C146 146 134 146 128 150"/>
+        <path d="M148 154 C160 150 168 138 164 128 C156 122 148 130 148 142 M164 128 C170 116 168 104 160 98 C152 98 150 108 154 122"/>
+        <path d="M160 98 C158 88 150 84 144 86 C138 92 142 102 154 104 M144 86 C136 80 128 80 122 90 C132 86 136 90 140 94"/>
+        <path d="M74 104 C60 96 48 84 52 68 M82 98 C72 92 64 80 66 66"/>
+        <path d="M52 68 C38 58 38 38 52 28 C50 40 52 44 58 46 C62 38 66 36 72 36 C78 48 76 62 66 66 C60 70 55 69 52 68"/>
+        <path d="M70 122 C56 122 42 114 32 100 C20 96 12 84 14 72 C20 80 24 80 28 78 C28 70 34 68 40 70 C44 82 40 94 32 100"/>
+        <path d="M72 114 L52 128 L48 146 M78 126 L66 140 L66 160 M90 130 L84 144 L90 164 M100 108 L120 104 L132 112 M102 116 L120 118 L130 130"/>`,
+      8: `
+        <path d="M112 108 C100 112 86 110 72 106 C56 101 42 106 38 120 C36 129 39 136 44 140"/>
+        <path d="M62 138 C78 146 98 146 114 138"/>
+        <path d="M130 100 C136 112 134 126 124 134"/>
+        <path d="M44 140 C40 150 32 156 30 164 L36 184 L32 189 L40 190 L42 184 L38 166 C44 160 52 154 56 146 C58 143 60 140 62 138"/>
+        <path d="M62 138 C62 148 56 156 58 164 L68 180 L66 186 L74 185 L73 179 L65 163 C68 156 72 150 74 143"/>
+        <path d="M114 138 C113 150 114 158 112 166 L113 185 L110 190 L119 190 L118 185 L119 166 C122 157 122 146 124 134"/>
+        <path d="M124 134 C132 142 140 146 148 148 L146 166 L141 170 L149 173 L151 167 L156 148 C156 143 150 141 144 138 C138 134 134 128 132 120"/>
+        <path d="M40 112 C24 108 14 124 18 142 C20 154 14 162 8 166 C22 168 30 156 28 142 C27 132 30 124 38 122"/>
+        <path d="M36 114 C22 118 22 134 24 146"/>
+        <path d="M112 108 C114 98 112 88 108 78 C106 72 110 66 118 64"/>
+        <path d="M130 100 C132 92 136 84 136 76 C136 70 134 66 130 64"/>
+        <path d="M112 108 C118 104 125 101 130 100"/>
+        <path d="M118 76 C121 80 127 80 131 76 M124 82 L123 96"/>
+        <path d="M118 64 L119 57 M130 64 L128 57"/>
+        <path d="M119 57 C113 52 113 40 121 36 C129 33 135 38 134 44 L137 50 L134 51 L134 55 C132 58 129 58 128 57"/>
+        <path d="M129 45 L132 45"/>
+        <path d="M121 36 C110 36 106 46 110 54 C106 56 104 60 100 60 M114 44 C110 48 112 54 108 57"/>
+        <path d="M114 40 C120 42 128 40 133 39"/>
+        <path d="M126 52 C128 62 134 62 134 55"/>
+        <path d="M131 66 C142 66 154 65 167 63 L172 62 M133 76 C144 74 156 71 168 69 L173 68 C176 66 175 62 172 62"/>
+        <path d="M112 68 C102 70 92 72 88 70 C90 66 104 62 126 64 L132 65 M88 70 C94 78 108 79 118 74"/>
+        <path d="M160 22 C168 26 166 40 172 50 C176 58 176 72 170 80 C164 90 168 104 160 110"/>
+        <path d="M160 22 L130 65 L160 110" stroke-width="0.6"/>
+        <path d="M130 65 L188 65 M188 65 L181 61 M188 65 L181 69 M134 65 L129 61 M134 65 L129 69 M138 65 L133 61 M138 65 L133 69"/>
+        <path d="M114 70 C96 62 80 72 62 66 C70 76 72 82 62 90 C80 88 88 96 104 86 C108 84 110 82 112 82"/>
+        <path d="M108 72 C96 72 86 80 72 76 M108 78 C100 82 92 88 80 86" stroke-width="0.6"/>`,
+      9: `
+        <path d="M62 62 C56 58 48 60 42 68 L24 90 C20 96 24 102 32 101 L48 94 C54 96 60 96 66 92"/>
+        <path d="M62 62 C72 58 80 62 84 70 C92 82 104 86 118 88"/>
+        <path d="M62 62 C62 40 84 24 112 30 C94 32 80 44 74 62 M70 60 C76 44 94 38 112 46 C98 46 86 52 80 66"/>
+        <path d="M80 68 C90 62 100 66 102 74 C94 78 86 76 82 72 M48 76 L54 76 M28 94 L33 93"/>
+        <path d="M40 98 C38 110 40 120 46 126 C48 116 50 108 50 96 M46 100 C46 108 47 112 48 114"/>
+        <path d="M66 92 C64 106 66 118 72 128"/>
+        <path d="M72 128 L52 134 L36 128 L30 134 L24 132 L26 140 L34 142 L40 136 L54 144 L78 140"/>
+        <path d="M84 140 L70 154 L52 152 L48 158 L41 157 L44 165 L52 165 L57 160 L76 164 L96 144"/>
+        <path d="M72 128 C74 136 78 140 84 140 C90 143 93 144 96 144"/>
+        <path d="M118 88 C140 92 156 108 156 128 C156 142 164 146 172 138 C180 128 178 112 170 102"/>
+        <path d="M96 144 C112 160 142 172 166 164 C188 154 192 128 184 108"/>
+        <path d="M170 102 C160 98 148 88 148 72 C160 82 170 84 178 80 C184 72 190 68 198 68 C190 80 190 96 184 108 C180 104 175 102 170 102 M178 80 L177 103"/>
+        <path d="M104 96 C108 106 106 118 100 126 M110 112 C114 108 122 110 121 117 M124 122 C128 118 136 120 135 127 M114 132 C118 128 126 130 125 137 M130 142 C134 138 142 140 141 147 M144 132 C148 128 154 131 153 136"/>`,
+      10: `
+        <path d="M70 40 C70 24 92 24 92 40 L95 46 L91 47 C91 54 86 57 81 56 M70 40 C68 50 72 54 76 56 M84 41 L88 41 M71 34 C78 28 86 28 91 33"/>
+        <path d="M76 56 L75 62 C62 66 60 78 64 92 L70 112 L56 142 L66 178 L58 180 L76 180 L68 142 L84 122 L96 146 L124 150 L122 176 L116 180 L132 178 L134 140 L106 134 L96 112 L96 88 C98 74 94 64 84 62 L83 56"/>
+        <path d="M70 112 L96 112 M76 66 L92 92 M70 114 L68 134 M86 114 L98 136"/>
+        <path d="M92 68 C104 66 116 62 126 54 M94 82 C108 80 122 72 132 62"/>
+        <path d="M64 72 C74 86 94 98 116 94 C124 90 132 82 136 76 M66 90 C80 102 100 112 124 102 C132 96 140 86 143 80"/>
+        <path d="M126 54 C124 42 134 32 148 34 L158 28 L172 44 L164 52 C168 66 158 80 142 80 C130 78 126 66 126 54 Z M158 28 L162 24 L178 42 L172 44 M130 46 C142 50 154 62 158 76"/>
+        <path d="M172 46 C186 62 168 82 178 102 C188 120 166 134 174 154 C178 164 170 172 172 180 M166 52 C176 68 158 86 166 106 C174 124 152 138 160 158 C164 168 156 174 158 180 M170 50 C182 66 162 84 172 104 C180 122 158 136 167 156"/>`,
+      11: `
+        <path d="M24 52 C40 30 76 28 100 46 C80 66 44 70 24 52 Z M100 46 L120 30 C116 42 116 52 122 64 Z"/>
+        <circle cx="40" cy="46" r="3"/><path d="M52 36 C58 46 58 56 52 64 M62 44 C66 48 66 52 62 56 M74 42 C78 46 78 52 74 56 M60 33 C70 22 84 24 88 38 M62 64 C70 74 80 72 84 60"/>
+        <path d="M154 176 C132 160 130 124 148 100 C168 120 172 156 154 176 Z M148 100 L132 80 C144 84 154 84 166 78 Z"/>
+        <circle cx="154" cy="160" r="3"/><path d="M138 148 C148 142 158 142 166 148 M146 138 C150 134 154 134 158 138 M144 126 C148 122 154 122 158 126 M135 140 C124 130 126 116 140 112 M166 138 C176 130 174 118 162 116"/>
+        <path d="M24 52 C14 80 20 120 42 142 C70 168 112 180 154 176"/>
+        <path d="M42 142 C38 148 30 150 28 144 C28 136 38 136 42 142 C48 140 54 144 52 150 C46 156 42 148 42 142 M40 144 L34 158 M44 144 L46 160"/>`
+    };
   </script>
 </body>
 </html>
