@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CB TACTICAL TERMINAL</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
@@ -11,8 +11,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
-  <!-- 標準天体位置推算エンジン -->
-  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
   <style>
     :root {
       /* 背景キャンバス */
@@ -653,6 +651,95 @@
     .os-win-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 560px; overflow-y: auto; }
     .os-win-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .os-win-row label { color: var(--text-sub); font-weight: 600; }
+    /* スマホ (縦: 幅700px以下 / 横: 高さ500px以下) */
+    @media (max-width: 700px), (max-height: 500px) {
+      html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
+      body { min-height: 100dvh; }
+
+      .screen-top-taskbar { height: auto; clip-path: none; align-items: center; padding: env(safe-area-inset-top) 0 0; margin-bottom: 8px; }
+      .taskbar-left { height: 44px; padding: 0 10px; gap: 8px; font-size: 0.75rem; white-space: nowrap; }
+      .header-ctrl-group { margin-left: 0; }
+      .header-btn { padding: 7px 8px; }
+      .taskbar-clock-section { width: auto; height: 44px; padding-right: 10px; }
+      .clock-display { font-size: 0.85rem; white-space: nowrap; }
+
+      .chrono-telemetry-panel, .screen-control-bar, .tactical-viewport { width: calc(100% - 16px); max-width: none; }
+
+      .chrono-telemetry-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+      .telemetry-card { padding: 8px; gap: 8px; cursor: default; }
+      #card-day { grid-column: 1 / -1; }
+      .gauge-svg-container { width: 34px; height: 34px; }
+      .gauge-value-main, .week-fraction-main { font-size: 1.1rem; }
+      .gauge-sub-label, #week-rate-percent, #card-moon .gauge-header-right { display: none; }
+      #card-month .gauge-header-right, #card-year .gauge-header-right { font-size: 0.62rem; }
+      #card-month .gauge-header > span:first-child, #card-year .gauge-header > span:first-child { flex-shrink: 0; }
+
+      /* 操作バーはスクロールしても上に残す */
+      .screen-control-bar { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; gap: 8px; padding: 8px 10px; margin-bottom: 8px; }
+      .target-date-group { width: 100%; justify-content: space-between; }
+      .target-date { font-size: 1.25rem; }
+      .nav-actions { width: 100%; }
+      .nav-actions .tac-btn { flex: 1; min-height: 40px; }
+      .mode-switch-btn { min-height: 36px; }
+
+      .tactical-viewport { flex: none; margin-bottom: 16px; touch-action: pan-y pinch-zoom; }
+      #view-container, .month-multi-windows { height: auto; }
+      .month-multi-windows { flex-direction: column; gap: 12px; }
+      .main-window-column { order: -1; min-width: 0; flex: none; }
+      .side-windows-column { width: 100%; min-width: 0; }
+      .side-windows-column .tac-window, .main-window-column .tac-window { flex: none; }
+
+      .main-calendar-matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(6, 68px); }
+      .main-calendar-matrix .matrix-th { font-size: 0.65rem; }
+      .main-calendar-matrix .matrix-cell { padding: 4px 3px; }
+      .main-calendar-matrix .day-num { font-size: min(var(--cell-day-font-size), 1.15rem); }
+      .main-calendar-matrix .cell-tag { display: none; }
+      .main-calendar-matrix .matrix-cell.is-today .cell-header { flex-direction: column; gap: 6px; }
+      .main-calendar-matrix .matrix-cell.is-today .cell-tag { display: inline-flex; }
+      .main-calendar-matrix .matrix-cell.is-today .day-num { padding: 1px 3px; }
+      .main-calendar-matrix .holiday-title { font-size: 0.55rem; margin-bottom: 0; }
+      .main-calendar-matrix .matrix-cell.is-holiday .moon-svg-badge { bottom: 2px; }
+      .moon-svg-badge { right: 2px; bottom: 4px; padding: 2px; }
+      .moon-svg-badge > span { display: none; }
+      .moon-svg-container { width: 14px; height: 14px; }
+
+      .sub-calendar-matrix { grid-template-rows: 22px repeat(6, 34px); }
+
+      .year-grid-view { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 8px; height: auto; }
+      .year-month-window .calendar-matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 18px repeat(6, 24px); }
+      .year-month-window .matrix-th { font-size: 0.5rem; }
+      .year-month-window .matrix-cell { padding: 2px 1px; justify-content: center; }
+      .year-month-window .day-num { font-size: min(var(--year-cell-day-font-size), 0.68rem); }
+      .year-month-window .matrix-cell.is-today .day-num { padding: 1px; }
+      .year-month-window .moon-svg-pip { width: 8px; height: 8px; right: 1px; bottom: 1px; }
+
+      .screen-bottom-taskbar { height: auto; margin-top: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); font-size: 0.7rem; }
+      #build-version-tag, #grid-status { display: none; }
+      .footer-right-status { gap: 10px; }
+      .debug-toggle-btn { padding: 6px 4px; }
+
+      .os-floating-window { top: 8px !important; left: 8px !important; width: calc(100% - 16px); }
+      .os-win-body { max-height: 70dvh; }
+      body.debug-active::after { font-size: 1.5rem; right: 10px; }
+    }
+
+    @media (max-width: 430px) {
+      .taskbar-left > span:not(.status-indicator) { display: none; }
+    }
+
+    @media (max-width: 359px) {
+      .clock-day-tag, #card-month .gauge-header-right, #card-year .gauge-header-right { display: none; }
+    }
+
+    /* 横向き: 指標は1段にまとめる */
+    @media (min-width: 600px) and (max-height: 500px) {
+      .chrono-telemetry-panel { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+      #card-day { grid-column: auto; }
+      .gauge-svg-container, .chrono-telemetry-panel .gauge-header-right { display: none; }
+      .screen-control-bar { flex-wrap: nowrap; }
+      .target-date-group, .nav-actions { width: auto; gap: 10px; }
+      .nav-actions .tac-btn { flex: none; }
+    }
   </style>
 </head>
 <body>
@@ -1000,19 +1087,18 @@
       const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const SYNODIC_MONTH = 29.530588853;
 
-      const DEFAULT_OBSERVER = (typeof Astronomy !== 'undefined')
-        ? new Astronomy.Observer(38.2682, 140.8694, 40)
-        : null;
+      const OBSERVER = { lat: 38.2682, lon: 140.8694 }; // 仙台
 
       let currentDate = new Date();
       let viewMode = 'MONTH';
       let currentTheme = 'light';
-      let holidaysCache = null;
+      const HOLIDAY_STORAGE_KEY = 'cb_holidays';
+      let holidaysCache = {};
+      try { holidaysCache = JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)) || {}; } catch {}
       let lastDateKey = null;
       let debugModeActive = false;
       let configModeActive = false;
 
-      const monthPhaseCache = new Map();
       const systemLogs = [];
 
       const logMessage = (msg) => {
@@ -1082,7 +1168,7 @@
       cards.forEach((card, index, list) => {
         let popup = null;
         card.addEventListener('mouseenter', () => {
-          if (popup) return;
+          if (popup || !window.matchMedia('(hover: hover)').matches) return;
           card.classList.add('is-dimmed');
           const rect = card.getBoundingClientRect();
           popup = card.cloneNode(true);
@@ -1365,12 +1451,16 @@
         debugModeActive = !debugModeActive;
         document.body.classList.toggle('debug-active', debugModeActive);
         debugWindow.style.display = debugModeActive ? 'block' : 'none';
+        updateLiveClock();
+        render();
       });
 
       debugClose.addEventListener('click', () => {
         debugModeActive = false;
         document.body.classList.remove('debug-active');
         debugWindow.style.display = 'none';
+        updateLiveClock();
+        render();
       });
 
       configTrigger.addEventListener('click', () => {
@@ -1409,11 +1499,9 @@
       document.getElementById('dbg-holiday-date').addEventListener('input', () => render());
       document.getElementById('dbg-holiday-name').addEventListener('input', () => render());
       document.getElementById('dbg-newmoon-date').addEventListener('input', () => {
-        monthPhaseCache.clear();
         render();
       });
       document.getElementById('dbg-fullmoon-date').addEventListener('input', () => {
-        monthPhaseCache.clear();
         render();
       });
       document.getElementById('dbg-reset-btn').addEventListener('click', () => {
@@ -1427,20 +1515,9 @@
         document.getElementById('dbg-fullmoon-date').value = '';
         rangeAge.value = '0';
         valAge.textContent = 'AUTO';
-        monthPhaseCache.clear();
+        updateLiveClock();
         render();
       });
-
-      if ('serviceWorker' in navigator) {
-        const swCode = `
-          self.addEventListener('install', (e) => e.waitUntil(self.skipWaiting()));
-          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-        `;
-        const swBlob = new Blob([swCode], { type: 'text/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      }
 
       const updateDynamicFavicon = (isHoliday, now) => {
         const hours = now.getHours();
@@ -1484,10 +1561,9 @@
         }
       };
 
-      const buildMoonSvgHtml = (phaseType) => {
-        let isNewMoon = (phaseType === 'NEW' || phaseType === 0);
-        let isFullMoon = (phaseType === 'FULL' || phaseType === 1);
-        let illumination = typeof phaseType === 'number' ? phaseType : (isNewMoon ? 0 : (isFullMoon ? 1 : 0.5));
+      const buildMoonSvgHtml = (phase) => {
+        const isNewMoon = phase === 0;
+        const isFullMoon = phase === 0.5;
 
         const uid = 'm_' + Math.random().toString(36).substring(2, 9);
 
@@ -1522,9 +1598,12 @@
           `;
         }
 
-        const sweep = illumination > 0.5 ? 1 : 0;
-        const rx = Math.abs(Math.cos(illumination * Math.PI)) * 10;
+        const waxing = phase < 0.5;
+        const p = waxing ? phase : 1 - phase;
+        const sweep = p > 0.25 ? 1 : 0;
+        const rx = Math.abs(Math.cos(p * 2 * Math.PI)) * 10;
         const pathD = `M 12 2 A 10 10 0 0 1 12 22 A ${rx} 10 0 0 ${sweep} 12 2 Z`;
+        const mirror = waxing ? '' : ' transform="translate(24 0) scale(-1 1)"';
 
         return `
           <svg viewBox="0 0 24 24" style="width:100%; height:100%; display:block;">
@@ -1544,41 +1623,36 @@
             </defs>
             <circle cx="12" cy="12" r="10" fill="url(#${uid}-base)" />
             <g clip-path="url(#${uid}-clip)">
-              <path d="${pathD}" fill="url(#${uid}-bright)" />
+              <path d="${pathD}"${mirror} fill="url(#${uid}-bright)" />
             </g>
             <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8" />
           </svg>
         `;
       };
 
+      /* ===== 天体計算 (外部ライブラリ不要) ===== */
+      const RAD = Math.PI / 180;
+      const sinD = (deg) => Math.sin(deg * RAD);
+      const cosD = (deg) => Math.cos(deg * RAD);
+
+      /* 南中時刻(その日の%)と南中・北中高度。NOAAの近似式 */
       const getSolarOrbitParams = (date) => {
-        const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0);
-        let noonPct = 50.0;
-        let maxAlt = 51.7;
-        let minAlt = -51.7;
+        const noon = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12) - OBSERVER.lon * 240000;
+        const d = noon / 86400000 + 2440587.5 - 2451545;
+        const g = 357.529 + 0.98560028 * d;
+        const q = 280.459 + 0.98564736 * d;
+        const lambda = q + 1.915 * sinD(g) + 0.020 * sinD(2 * g);
+        const eps = 23.439 - 0.00000036 * d;
+        const dec = Math.asin(sinD(eps) * sinD(lambda)) / RAD;
+        const ra = Math.atan2(cosD(eps) * sinD(lambda), cosD(lambda)) / RAD;
+        const eotMin = ((((q - ra) % 360) + 540) % 360 - 180) * 4;
+        const transit = new Date(noon - eotMin * 60000);
 
-        if (typeof Astronomy !== 'undefined' && DEFAULT_OBSERVER) {
-          try {
-            const noonSearch = Astronomy.SearchHourAngle('Sun', DEFAULT_OBSERVER, 0, midnight);
-            if (noonSearch && noonSearch.date) {
-              const nDate = noonSearch.date;
-              const noonMins = nDate.getHours() * 60 + nDate.getMinutes() + nDate.getSeconds() / 60;
-              noonPct = (noonMins / 1440) * 100;
-
-              const eqNoon = Astronomy.Equator('Sun', nDate, DEFAULT_OBSERVER, true, true);
-              const horNoon = Astronomy.Horizon(nDate, DEFAULT_OBSERVER, eqNoon.ra, eqNoon.dec, 'normal');
-              maxAlt = Math.max(10, horNoon.altitude);
-            }
-            const midnightSearch = Astronomy.SearchHourAngle('Sun', DEFAULT_OBSERVER, 12, midnight);
-            if (midnightSearch && midnightSearch.date) {
-              const mDate = midnightSearch.date;
-              const eqMid = Astronomy.Equator('Sun', mDate, DEFAULT_OBSERVER, true, true);
-              const horMid = Astronomy.Horizon(mDate, DEFAULT_OBSERVER, eqMid.ra, eqMid.dec, 'normal');
-              minAlt = horMid.altitude;
-            }
-          } catch {}
-        }
-        return { noonPct, maxAlt, minAlt };
+        return {
+          noonPct: ((transit.getHours() * 60 + transit.getMinutes() + transit.getSeconds() / 60) / 1440) * 100,
+          maxAlt: 90 - Math.abs(OBSERVER.lat - dec),
+          minAlt: Math.abs(OBSERVER.lat + dec) - 90
+        };
       };
 
       const computePureSineY = (xPct, noonPct, baselineY, peakY, bottomY) => {
@@ -1640,66 +1714,70 @@
         `;
       };
 
+      /* 朔望の時刻 (Jean Meeus "Astronomical Algorithms" 49章)
+         k: 整数=新月 / 整数+0.5=満月 */
+      const getMoonPhaseTime = (k) => {
+        const T = k / 1236.85;
+        const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+        const M = 2.5534 + 29.10535670 * k - 0.0000014 * T * T;
+        const Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T * T;
+        const F = 160.7108 + 390.67050284 * k - 0.0016118 * T * T;
+        const Om = 124.7746 - 1.56375588 * k + 0.0020672 * T * T;
+        const full = !Number.isInteger(k);
+
+        const corr =
+          (full ? -0.40614 : -0.40720) * sinD(Mp) +
+          (full ? 0.17302 : 0.17241) * E * sinD(M) +
+          (full ? 0.01614 : 0.01608) * sinD(2 * Mp) +
+          (full ? 0.01043 : 0.01039) * sinD(2 * F) +
+          (full ? 0.00734 : 0.00739) * E * sinD(Mp - M) -
+          (full ? 0.00515 : 0.00514) * E * sinD(Mp + M) +
+          (full ? 0.00209 : 0.00208) * E * E * sinD(2 * M) -
+          0.00111 * sinD(Mp - 2 * F) -
+          0.00057 * sinD(Mp + 2 * F) +
+          0.00056 * E * sinD(2 * Mp + M) -
+          0.00042 * sinD(3 * Mp) +
+          0.00042 * E * sinD(M + 2 * F) +
+          0.00038 * E * sinD(M - 2 * F) -
+          0.00024 * E * sinD(2 * Mp - M) -
+          0.00017 * sinD(Om);
+
+        const jde = 2451550.09766 + SYNODIC_MONTH * k + 0.00015437 * T * T + corr;
+        return new Date((jde - 2440587.5) * 86400000 - 69000); // 69秒 = ΔT
+      };
+
+      const approxLunation = (date) => Math.floor((date.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / SYNODIC_MONTH);
+
+      const getDebugValue = (id) => debugModeActive ? document.getElementById(id).value : '';
+
+      /* 表示月の前後を含む新月・満月の日付 */
       const getMonthPhaseMap = (year, month) => {
-        const cacheKey = `${year}-${month}`;
-        if (monthPhaseCache.has(cacheKey)) return monthPhaseCache.get(cacheKey);
-
         const map = new Map();
-        if (typeof Astronomy === 'undefined') return map;
-
-        const rangeStart = new Date(Date.UTC(year, month, 1) - 7 * 86400000);
-        const rangeEnd = new Date(Date.UTC(year, month + 1, 7));
-
-        let mq = Astronomy.SearchMoonQuarter(rangeStart);
-        while (mq && mq.time.date <= rangeEnd) {
-          const jstDate = mq.time.date;
-          const key = `${jstDate.getFullYear()}-${String(jstDate.getMonth() + 1).padStart(2, '0')}-${String(jstDate.getDate()).padStart(2, '0')}`;
-          
-          if (mq.quarter === 0) {
-            map.set(key, { type: 'NEW', illum: 0 });
-          } else if (mq.quarter === 2) {
-            map.set(key, { type: 'FULL', illum: 1 });
-          }
-
-          mq = Astronomy.NextMoonQuarter(mq);
+        const k0 = approxLunation(new Date(year, month, 1)) - 1;
+        for (let k = k0; k <= k0 + 3.5; k += 0.5) {
+          const d = getMoonPhaseTime(k);
+          map.set(formatDateKey(d.getFullYear(), d.getMonth(), d.getDate()),
+            Number.isInteger(k) ? { type: 'NEW', phase: 0 } : { type: 'FULL', phase: 0.5 });
         }
 
-        const dbgNewMoon = document.getElementById('dbg-newmoon-date');
-        const dbgFullMoon = document.getElementById('dbg-fullmoon-date');
-        if (debugModeActive) {
-          if (dbgNewMoon && dbgNewMoon.value) {
-            for (let [k, v] of map.entries()) {
-              if (v.type === 'NEW') map.delete(k);
-            }
-            map.set(dbgNewMoon.value, { type: 'NEW', illum: 0 });
-          }
-          if (dbgFullMoon && dbgFullMoon.value) {
-            for (let [k, v] of map.entries()) {
-              if (v.type === 'FULL') map.delete(k);
-            }
-            map.set(dbgFullMoon.value, { type: 'FULL', illum: 1 });
-          }
-        }
-
-        monthPhaseCache.set(cacheKey, map);
+        [['dbg-newmoon-date', 'NEW', 0], ['dbg-fullmoon-date', 'FULL', 0.5]].forEach(([id, type, phase]) => {
+          const value = getDebugValue(id);
+          if (!value) return;
+          map.forEach((v, key) => { if (v.type === type) map.delete(key); });
+          map.set(value, { type, phase });
+        });
         return map;
       };
 
+      /* 月齢: 正午時点の、直前の新月からの日数 */
       const getMoonAge = (d) => {
-        const dbgRangeAge = document.getElementById('dbg-range-age');
-        if (debugModeActive && dbgRangeAge && dbgRangeAge.value !== '0') {
-          return parseFloat(dbgRangeAge.value);
-        }
-        const refNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
-        const targetUTC = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0);
-        const diffDays = (targetUTC - refNewMoon) / 86400000;
-        let age = diffDays % SYNODIC_MONTH;
-        if (age < 0) age += SYNODIC_MONTH;
-        return age;
-      };
+        const override = getDebugValue('dbg-range-age');
+        if (override && override !== '0') return parseFloat(override);
 
-      const getMoonIllumination = (age) => {
-        return (1 - Math.cos((age / SYNODIC_MONTH) * 2 * Math.PI)) / 2;
+        const noon = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+        let k = approxLunation(noon) + 1;
+        while (getMoonPhaseTime(k) > noon) k--;
+        return (noon - getMoonPhaseTime(k)) / 86400000;
       };
 
       const getMoonPhaseName = (age) => {
@@ -1812,34 +1890,23 @@
         }
       };
 
-      const updateLiveClock = () => {
-        let now = new Date();
-        
-        if (debugModeActive) {
-          let targetYear = now.getFullYear();
-          let targetMonth = now.getMonth();
-          let targetDate = now.getDate();
-
-          if (dateInput && dateInput.value) {
-            const [y, m, d] = dateInput.value.split('-').map(Number);
-            targetYear = y;
-            targetMonth = m - 1;
-            targetDate = d;
-          }
-
-          let hours = now.getHours();
-          let minutes = now.getMinutes();
-          let seconds = now.getSeconds();
-
-          if (rangeTime && rangeTime.dataset.active === 'true') {
-            const totalMins = parseInt(rangeTime.value, 10);
-            hours = Math.floor(totalMins / 60);
-            minutes = totalMins % 60;
-            seconds = 0;
-          }
-
-          now = new Date(targetYear, targetMonth, targetDate, hours, minutes, seconds);
+      /* 現在時刻 (デバッグ指定を反映) */
+      const getNow = () => {
+        const now = new Date();
+        if (!debugModeActive) return now;
+        if (dateInput.value) {
+          const [y, m, d] = dateInput.value.split('-').map(Number);
+          now.setFullYear(y, m - 1, d);
         }
+        if (rangeTime.dataset.active === 'true') {
+          const mins = parseInt(rangeTime.value, 10);
+          now.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+        }
+        return now;
+      };
+
+      const updateLiveClock = () => {
+        const now = getNow();
 
         const yyyy = now.getFullYear();
         const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -1858,7 +1925,7 @@
         const dateKey = `${yyyy}-${mm}-${dd}`;
         const dayOfWeek = now.getDay();
         const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        let isHoliday = (holidaysCache && holidaysCache[dateKey]) || isWeekend;
+        let isHoliday = Boolean(holidaysCache[dateKey]) || isWeekend;
         
         const holidayDate = document.getElementById('dbg-holiday-date');
         if (debugModeActive && holidayDate && holidayDate.value) {
@@ -1874,12 +1941,10 @@
         lastDateKey = currentDateKey;
       };
 
-      setInterval(updateLiveClock, 1000);
-      updateLiveClock();
 
       const syncStateFromUrl = () => {
         const params = new URLSearchParams(window.location.search);
-        currentTheme = params.get('theme') === 'dark' ? 'dark' : 'light';
+        currentTheme = (params.get('theme') || localStorage.getItem('cb_theme')) === 'dark' ? 'dark' : 'light';
         applyTheme(currentTheme, false);
 
         viewMode = params.get('view') === 'year' ? 'YEAR' : 'MONTH';
@@ -1914,23 +1979,33 @@
           document.documentElement.removeAttribute('data-theme');
           headerThemeBtn.textContent = 'THEME: DARK';
         }
-        if (updateUrl) updateUrlParams();
+        if (updateUrl) {
+          localStorage.setItem('cb_theme', theme);
+          updateUrlParams();
+        }
+      };
+
+      const showHolidayStatus = (status) => {
+        apiStatusEl.textContent = `API: ${status}`;
+        const count = Object.keys(holidaysCache).length;
+        holidayCountEl.textContent = `HOLIDAYS: ${count || '--'}`;
       };
 
       const fetchHolidays = async () => {
-        if (holidaysCache) return holidaysCache;
         try {
           const res = await fetch('https://holidays-jp.github.io/api/v1/date.json');
           if (!res.ok) throw new Error();
           holidaysCache = await res.json();
-          apiStatusEl.textContent = 'API: OK';
-          holidayCountEl.textContent = `HOLIDAYS: ${Object.keys(holidaysCache).length}`;
-          return holidaysCache;
+          localStorage.setItem(HOLIDAY_STORAGE_KEY, JSON.stringify(holidaysCache));
+          showHolidayStatus('OK');
+          updateLiveClock();
+          render();
         } catch {
-          apiStatusEl.textContent = 'API: STANDALONE';
-          return {};
+          showHolidayStatus(Object.keys(holidaysCache).length ? 'CACHED' : 'STANDALONE');
         }
       };
+
+      const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
       const formatDateKey = (year, month, day) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1938,294 +2013,86 @@
       const buildLegendHtml = () => `
         <div class="legend-inline-bar">
           <span class="legend-inline-item">
-            <span class="legend-svg-static">${buildMoonSvgHtml('NEW')}</span>
+            <span class="legend-svg-static">${buildMoonSvgHtml(0)}</span>
             <span>NEW</span>
           </span>
           <span class="legend-inline-divider">/</span>
           <span class="legend-inline-item">
-            <span class="legend-svg-static">${buildMoonSvgHtml('FULL')}</span>
+            <span class="legend-svg-static">${buildMoonSvgHtml(0.5)}</span>
             <span>FULL</span>
           </span>
         </div>
       `;
 
-      const buildMainMonthMatrixHtml = (year, month, holidays) => {
-        const firstDay = new Date(year, month, 1);
-        const startDayIndex = getMondayFirstDayIndex(firstDay);
-        const prevMonthLastDate = new Date(year, month, 0).getDate();
-        const currentMonthLastDate = new Date(year, month + 1, 0).getDate();
-
-        let activeToday = new Date();
-        if (debugModeActive) {
-          let targetYear = activeToday.getFullYear();
-          let targetMonth = activeToday.getMonth();
-          let targetDate = activeToday.getDate();
-
-          if (dateInput && dateInput.value) {
-            const [y, m, d] = dateInput.value.split('-').map(Number);
-            targetYear = y;
-            targetMonth = m - 1;
-            targetDate = d;
-          }
-
-          let hours = activeToday.getHours();
-          let minutes = activeToday.getMinutes();
-          let seconds = activeToday.getSeconds();
-
-          if (rangeTime && rangeTime.dataset.active === 'true') {
-            const totalMins = parseInt(rangeTime.value, 10);
-            hours = Math.floor(totalMins / 60);
-            minutes = totalMins % 60;
-            seconds = 0;
-          }
-
-          activeToday = new Date(targetYear, targetMonth, targetDate, hours, minutes, seconds);
-        }
-
-        const todayDateOnly = new Date(activeToday.getFullYear(), activeToday.getMonth(), activeToday.getDate());
-        const isCurrentYearMonth = activeToday.getFullYear() === year && activeToday.getMonth() === month;
+      /* 6週42マス。isMain=true は中央の大カレンダー */
+      const buildMonthMatrixHtml = (year, month, isMain) => {
+        const startDayIndex = getMondayFirstDayIndex(new Date(year, month, 1));
+        const now = getNow();
+        const todayDateOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const phaseMap = getMonthPhaseMap(year, month);
 
-        let cellsHtml = `
-          <div class="matrix-th">MON</div>
-          <div class="matrix-th">TUE</div>
-          <div class="matrix-th">WED</div>
-          <div class="matrix-th">THU</div>
-          <div class="matrix-th">FRI</div>
-          <div class="matrix-th weekend">SAT</div>
-          <div class="matrix-th weekend">SUN</div>
-        `;
+        let cellsHtml = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+          .map((label, i) => `<div class="matrix-th${i >= 5 ? ' weekend' : ''}">${label}</div>`)
+          .join('');
 
-        for (let i = startDayIndex - 1; i >= 0; i--) {
-          const dayVal = prevMonthLastDate - i;
-          const prevMonth = month === 0 ? 11 : month - 1;
-          const prevYear = month === 0 ? year - 1 : year;
-          const dateKey = formatDateKey(prevYear, prevMonth, dayVal);
-          const holidayName = holidays ? holidays[dateKey] : null;
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const cellDate = new Date(year, month, 1 - startDayIndex + i);
+          const day = cellDate.getDate();
+          const dateKey = formatDateKey(cellDate.getFullYear(), cellDate.getMonth(), day);
+          const isOtherMonth = cellDate.getMonth() !== month;
+          const isToday = !isOtherMonth && cellDate.getTime() === todayDateOnly.getTime();
+          const isPast = !isOtherMonth && cellDate < todayDateOnly;
+          const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
           const moonEvent = phaseMap.get(dateKey);
 
-          const classNames = ['matrix-cell', 'other-month'];
-          if (holidayName) classNames.push('is-holiday');
-
-          let moonBadgeHtml = '';
-          if (moonEvent) {
-            moonBadgeHtml = `
-              <div class="moon-svg-pip">
-                ${buildMoonSvgHtml(moonEvent.illum)}
-              </div>
-            `;
+          let holidayName = holidaysCache[dateKey] || '';
+          if (getDebugValue('dbg-holiday-date') === dateKey) {
+            holidayName = getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
           }
-
-          cellsHtml += `
-            <div class="${classNames.join(' ')}"${holidayName ? ` title="${holidayName}"` : ''}>
-              <div class="cell-header">
-                <div class="day-num-wrap"><span class="day-num">${String(dayVal).padStart(2, '0')}</span></div>
-                <span class="cell-tag">PREV</span>
-              </div>
-              ${moonBadgeHtml}
-            </div>
-          `;
-        }
-
-        for (let day = 1; day <= currentMonthLastDate; day++) {
-          const dateKey = formatDateKey(year, month, day);
-          let holidayName = holidays ? holidays[dateKey] : null;
-
-          const holidayDate = document.getElementById('dbg-holiday-date');
-          const holidayNameInput = document.getElementById('dbg-holiday-name');
-          if (debugModeActive && holidayDate && holidayDate.value) {
-            if (holidayDate.value === dateKey) {
-              holidayName = (holidayNameInput && holidayNameInput.value) ? holidayNameInput.value : 'SPECIAL HOLIDAY';
-            }
-          }
-
-          const isToday = isCurrentYearMonth && activeToday.getDate() === day;
-          const cellDate = new Date(year, month, day);
-          const isPast = isCurrentYearMonth && cellDate < todayDateOnly;
-          const dayOfWeek = cellDate.getDay();
-          const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-          let moonEvent = phaseMap.get(dateKey);
+          const safeName = escapeHtml(holidayName);
 
           const classNames = ['matrix-cell'];
+          if (isOtherMonth) classNames.push('other-month');
           if (holidayName) classNames.push('is-holiday');
           if (isToday) {
             classNames.push('is-today');
-            if (holidayName || isWeekend) {
-              classNames.push('is-holiday-today');
-            }
+            if (holidayName || isWeekend) classNames.push('is-holiday-today');
           }
           if (isPast) classNames.push('is-past');
 
-          let cellTagLabel = 'ACT';
-          let cellTagContent = '';
-
-          if (isToday) {
-            const moonIllum = getMoonIllumination(getMoonAge(activeToday));
-            cellTagContent = `
-              <span style="width:20px; height:20px; display:inline-block; vertical-align:middle;">${buildMoonSvgHtml(moonIllum)}</span>
-            `;
-          } else if (isPast) {
-            cellTagLabel = 'LOG';
-            cellTagContent = cellTagLabel;
-          } else if (holidayName) {
-            cellTagLabel = 'HLD';
-            cellTagContent = cellTagLabel;
-          } else {
-            if (cellDate > todayDateOnly) {
-              cellTagLabel = 'QUE';
-            }
-            cellTagContent = cellTagLabel;
+          let tagHtml = '';
+          if (isMain) {
+            let tag;
+            if (isOtherMonth) tag = i < startDayIndex ? 'PREV' : 'NEXT';
+            else if (isToday) tag = `<span style="width:20px; height:20px; display:inline-block; vertical-align:middle;">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
+            else if (isPast) tag = 'LOG';
+            else tag = holidayName ? 'HLD' : 'QUE';
+            tagHtml = `<span class="cell-tag">${tag}</span>`;
           }
 
-          let moonBadgeHtml = '';
+          let moonHtml = '';
           if (moonEvent && !isToday) {
-            moonBadgeHtml = `
-              <div class="moon-svg-badge">
-                <div class="moon-svg-container">${buildMoonSvgHtml(moonEvent.illum)}</div>
-                <span>${moonEvent.type}</span>
-              </div>
-            `;
+            moonHtml = (isMain && !isOtherMonth)
+              ? `<div class="moon-svg-badge"><div class="moon-svg-container">${buildMoonSvgHtml(moonEvent.phase)}</div><span>${moonEvent.type}</span></div>`
+              : `<div class="moon-svg-pip">${buildMoonSvgHtml(moonEvent.phase)}</div>`;
           }
 
-          const solarBgHtml = isToday ? buildSolarSvgHtml(activeToday) : '';
-
           cellsHtml += `
-            <div class="${classNames.join(' ')}"${holidayName ? ` title="${holidayName}"` : ''}>
-              ${solarBgHtml}
-              <div class="cell-header">
-                <div class="day-num-wrap">
-                  <span class="day-num">${String(day).padStart(2, '0')}</span>
-                </div>
-                <span class="cell-tag">${cellTagContent}</span>
-              </div>
-              ${holidayName ? `<div class="holiday-title" title="${holidayName}">${holidayName}</div>` : ''}
-              ${moonBadgeHtml}
-            </div>
-          `;
-        }
-
-        const remainingCells = TOTAL_CELLS - (startDayIndex + currentMonthLastDate);
-        for (let day = 1; day <= remainingCells; day++) {
-          cellsHtml += `
-            <div class="matrix-cell other-month">
+            <div class="${classNames.join(' ')}"${holidayName ? ` title="${safeName}"` : ''}>
+              ${isMain && isToday ? buildSolarSvgHtml(now) : ''}
               <div class="cell-header">
                 <div class="day-num-wrap"><span class="day-num">${String(day).padStart(2, '0')}</span></div>
-                <span class="cell-tag">NEXT</span>
+                ${tagHtml}
               </div>
+              ${isMain && !isOtherMonth && holidayName ? `<div class="holiday-title">${safeName}</div>` : ''}
+              ${moonHtml}
             </div>
           `;
         }
         return cellsHtml;
       };
 
-      const buildSubMonthMatrixHtml = (year, month, holidays) => {
-        const firstDay = new Date(year, month, 1);
-        const startDayIndex = getMondayFirstDayIndex(firstDay);
-        const prevMonthLastDate = new Date(year, month, 0).getDate();
-        const currentMonthLastDate = new Date(year, month + 1, 0).getDate();
-
-        let activeToday = new Date();
-        const todayDateOnly = new Date(activeToday.getFullYear(), activeToday.getMonth(), activeToday.getDate());
-        const isCurrentYearMonth = activeToday.getFullYear() === year && activeToday.getMonth() === month;
-        const phaseMap = getMonthPhaseMap(year, month);
-
-        let cellsHtml = `
-          <div class="matrix-th">MON</div>
-          <div class="matrix-th">TUE</div>
-          <div class="matrix-th">WED</div>
-          <div class="matrix-th">THU</div>
-          <div class="matrix-th">FRI</div>
-          <div class="matrix-th weekend">SAT</div>
-          <div class="matrix-th weekend">SUN</div>
-        `;
-
-        for (let i = startDayIndex - 1; i >= 0; i--) {
-          const dayVal = prevMonthLastDate - i;
-          const prevMonth = month === 0 ? 11 : month - 1;
-          const prevYear = month === 0 ? year - 1 : year;
-          const dateKey = formatDateKey(prevYear, prevMonth, dayVal);
-          const holidayName = holidays ? holidays[dateKey] : null;
-          const moonEvent = phaseMap.get(dateKey);
-
-          const classNames = ['matrix-cell', 'other-month'];
-          if (holidayName) classNames.push('is-holiday');
-
-          let moonBadgeHtml = '';
-          if (moonEvent) {
-            moonBadgeHtml = `
-              <div class="moon-svg-pip">
-                ${buildMoonSvgHtml(moonEvent.illum)}
-              </div>
-            `;
-          }
-
-          cellsHtml += `
-            <div class="${classNames.join(' ')}"${holidayName ? ` title="${holidayName}"` : ''}>
-              <div class="cell-header">
-                <div class="day-num-wrap"><span class="day-num">${String(dayVal).padStart(2, '0')}</span></div>
-              </div>
-              ${moonBadgeHtml}
-            </div>
-          `;
-        }
-
-        for (let day = 1; day <= currentMonthLastDate; day++) {
-          const dateKey = formatDateKey(year, month, day);
-          let holidayName = holidays ? holidays[dateKey] : null;
-
-          const isToday = isCurrentYearMonth && activeToday.getDate() === day;
-          const cellDate = new Date(year, month, day);
-          const isPast = isCurrentYearMonth && cellDate < todayDateOnly;
-          const dayOfWeek = cellDate.getDay();
-          const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-          let moonEvent = phaseMap.get(dateKey);
-
-          const classNames = ['matrix-cell'];
-          if (holidayName) classNames.push('is-holiday');
-          if (isToday) {
-            classNames.push('is-today');
-            if (holidayName || isWeekend) {
-              classNames.push('is-holiday-today');
-            }
-          }
-          if (isPast) classNames.push('is-past');
-
-          let moonBadgeHtml = '';
-          if (moonEvent && !isToday) {
-            moonBadgeHtml = `
-              <div class="moon-svg-pip">
-                ${buildMoonSvgHtml(moonEvent.illum)}
-              </div>
-            `;
-          }
-
-          cellsHtml += `
-            <div class="${classNames.join(' ')}"${holidayName ? ` title="${holidayName}"` : ''}>
-              <div class="cell-header">
-                <div class="day-num-wrap">
-                  <span class="day-num">${String(day).padStart(2, '0')}</span>
-                </div>
-              </div>
-              ${moonBadgeHtml}
-            </div>
-          `;
-        }
-
-        const remainingCells = TOTAL_CELLS - (startDayIndex + currentMonthLastDate);
-        for (let day = 1; day <= remainingCells; day++) {
-          cellsHtml += `
-            <div class="matrix-cell other-month">
-              <div class="cell-header">
-                <div class="day-num-wrap"><span class="day-num">${String(day).padStart(2, '0')}</span></div>
-              </div>
-            </div>
-          `;
-        }
-        return cellsHtml;
-      };
-
-      const renderMonthView = async () => {
-        const holidays = await fetchHolidays();
+      const renderMonthView = () => {
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
         const prevMonthDate = new Date(year, month - 1, 1);
@@ -2249,7 +2116,7 @@
                   <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
                 </div>
                 <div class="sub-calendar-matrix">
-                  ${buildSubMonthMatrixHtml(prevMonthDate.getFullYear(), prevMonthDate.getMonth(), holidays)}
+                  ${buildMonthMatrixHtml(prevMonthDate.getFullYear(), prevMonthDate.getMonth(), false)}
                 </div>
               </div>
               <div class="tac-window">
@@ -2258,7 +2125,7 @@
                   <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
                 </div>
                 <div class="sub-calendar-matrix">
-                  ${buildSubMonthMatrixHtml(nextMonthDate.getFullYear(), nextMonthDate.getMonth(), holidays)}
+                  ${buildMonthMatrixHtml(nextMonthDate.getFullYear(), nextMonthDate.getMonth(), false)}
                 </div>
               </div>
               ${buildLegendHtml()}
@@ -2270,7 +2137,7 @@
                   <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
                 </div>
                 <div class="main-calendar-matrix">
-                  ${buildMainMonthMatrixHtml(year, month, holidays)}
+                  ${buildMonthMatrixHtml(year, month, true)}
                 </div>
               </div>
             </div>
@@ -2278,8 +2145,7 @@
         `;
       };
 
-      const renderYearView = async () => {
-        const holidays = await fetchHolidays();
+      const renderYearView = () => {
         const year = currentDate.getFullYear();
 
         displayDateEl.textContent = `${year}`;
@@ -2301,7 +2167,7 @@
                 <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
               </div>
               <div class="calendar-matrix">
-                ${buildSubMonthMatrixHtml(year, m, holidays)}
+                ${buildMonthMatrixHtml(year, m, false)}
               </div>
             </div>
           `;
@@ -2342,9 +2208,22 @@
       });
 
       todayBtn.addEventListener('click', () => {
-        currentDate = new Date();
+        currentDate = getNow();
         updateUrlParams();
         render();
+      });
+
+      /* 左右スワイプで前後へ移動 */
+      let swipeStart = null;
+      viewContainerEl.addEventListener('touchstart', (e) => {
+        swipeStart = e.touches.length === 1 ? e.touches[0] : null;
+      }, { passive: true });
+      viewContainerEl.addEventListener('touchend', (e) => {
+        if (!swipeStart) return;
+        const dx = e.changedTouches[0].clientX - swipeStart.clientX;
+        const dy = e.changedTouches[0].clientY - swipeStart.clientY;
+        swipeStart = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) (dx < 0 ? nextBtn : prevBtn).click();
       });
 
       toggleViewBtn.addEventListener('click', () => {
@@ -2363,7 +2242,11 @@
       });
 
       syncStateFromUrl();
+      updateLiveClock();
       render();
+      showHolidayStatus('CONNECTING...');
+      fetchHolidays();
+      setInterval(updateLiveClock, 1000);
     })();
   </script>
 </body>
