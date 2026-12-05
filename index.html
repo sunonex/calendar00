@@ -846,7 +846,7 @@
     :root[data-skin] .side-windows-column .tac-window-header { font-size: 0.95rem; }
     :root[data-skin] .side-windows-column .win-meta { font-size: 0.72rem; }
     :root[data-skin] .side-windows-column .event-list { font-size: 0.75rem; }
-    :root[data-skin] .side-windows-column .moon-svg-pip { width: 7px; height: 7px; top: 1px; right: 1px; bottom: auto; }
+    :root[data-skin] .side-windows-column .moon-svg-pip { width: 13px; height: 13px; top: 0; right: 0; bottom: auto; filter: drop-shadow(0 0 1px var(--ink)); }
     @media (max-width: 700px), (max-height: 500px) {
       :root[data-skin] .side-windows-column { min-width: 0; }
     }
@@ -908,11 +908,46 @@
     .vision-constellation circle.halo { fill: #9db4ff; opacity: 0.08; }
     .moon-vision > div, .moon-vision > dl { position: relative; z-index: 1; text-shadow: 0 0 8px #050812, 0 0 4px #050812; }
 
-    /* 横の列はサブなので、帯は黒のまま日付の面を薄いグレーに沈める */
-    :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) { background: var(--side-cell, #eeeeee); }
-    :root[data-skin="mono"][data-theme="dark"] { --side-cell: #141516; }
-    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) { background: repeating-linear-gradient(135deg, var(--side-cell, #eeeeee) 0 4px, var(--hair) 4px 5px) !important; }
-    :root[data-skin] .side-windows-column .matrix-cell.other-month { background: var(--side-cell, #eeeeee); opacity: 0.35; }
+    /* 横の列はサブ: 罫線と塗りをやめ、黒は月名のタブと細線1本だけにする */
+    :root[data-skin] .side-windows-column .tac-window-header { background: var(--ink); color: var(--pane); padding: 0 8px 0 0; align-items: stretch; }
+    :root[data-skin] .side-windows-column .tac-window-header > div:first-child { background: var(--pane); color: var(--ink); padding: 3px 12px 2px 8px; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%); }
+    :root[data-skin] .side-windows-column .tac-window-header .win-meta { align-self: center; color: color-mix(in srgb, var(--pane) 70%, var(--ink)); }
+    :root[data-skin] .side-windows-column .sub-calendar-matrix { gap: 0; background: var(--pane); border: 0; }
+    :root[data-skin] .side-windows-column .matrix-th { background: var(--pane) !important; color: var(--dim) !important; border: 0; font-weight: 400 !important; }
+    :root[data-skin] .side-windows-column .matrix-th.weekend { opacity: 0.6; }
+    :root[data-skin] .side-windows-column .matrix-cell { border: 0; }
+    :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) { background: var(--pane) !important; }
+    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { text-decoration: underline; text-underline-offset: 3px; }
+    :root[data-skin] .side-windows-column .matrix-cell.other-month { opacity: 0.3; }
+
+    /* 白いタブは罫線で囲まない (縁はウィンドウの影で出す) */
+    :root[data-skin] .side-windows-column .tac-window-header,
+    :root[data-skin] .main-window-column .tac-window-header { border: 0; }
+
+    /* メインも横の列と同じ形: 白い面、月名の黒い斜めタブ、細線 */
+    :root[data-skin] .main-window-column .tac-window-header { background: var(--ink); color: var(--pane); padding: 0 10px 0 0; align-items: stretch; }
+    :root[data-skin] .main-window-column .month-title { background: var(--pane); color: var(--ink); margin: 0; padding: 4px 30px 4px 12px; display: flex; align-items: baseline; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%); }
+    :root[data-skin] .main-window-column .quarter-badge { align-self: center; }
+    :root[data-skin] .main-window-column .work-summary { align-self: center; padding: 3px 0; }
+    :root[data-skin] .main-window-column .matrix-th { background: var(--pane) !important; color: var(--dim) !important; border: 0; font-weight: 400 !important; }
+    :root[data-skin] .main-window-column .matrix-th.weekend { color: color-mix(in srgb, var(--dim) 65%, var(--pane)) !important; opacity: 1; }
+    :root[data-skin] .main-calendar-matrix .matrix-cell.other-month { background: var(--pane) !important; opacity: 1; }
+    :root[data-skin] .main-calendar-matrix .matrix-cell.other-month > * { opacity: 0.3; }
+
+    /* 年月タブはボタン。押せることがわかるように、重ねると下線を出す */
+    .goto-month { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .goto-month:hover, .goto-month:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* 今月以外を表示中: メインのタイトルバーの黒を薄くし、TODAY ボタンを反転する */
+    :root[data-skin][data-off-period] .main-window-column .tac-window-header { background: color-mix(in srgb, var(--ink) 55%, var(--pane)); }
+    :root[data-skin][data-off-period] #today-btn { background: var(--on-solid); color: var(--solid); font-weight: 700; }
+    @media (max-width: 700px) { .today-word { display: none; } }
+
+    /* ヘッダー・フッターとの間に余白を取る (高さのない画面では詰める) */
+    @media (min-width: 701px) and (min-height: 701px) {
+      :root[data-skin] .screen-top-taskbar { margin-bottom: 22px; }
+      :root[data-skin] .tactical-viewport { margin-bottom: 24px; }
+    }
 
     /* ----- 期間の移動はヘッダー中央に置く ----- */
     .screen-top-taskbar { align-items: center; }
@@ -2127,7 +2162,7 @@
             <div class="side-windows-column">
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>${monthCode(prevMonthDate.getMonth())} ${prevMonthDate.getFullYear()}</div>
+                  <div><button type="button" class="goto-month" data-goto="${prevMonthDate.getFullYear()}-${prevMonthDate.getMonth()}">${monthCode(prevMonthDate.getMonth())} ${prevMonthDate.getFullYear()}</button></div>
                   ${buildDayCountHtml(prevMonthDate.getFullYear(), prevMonthDate.getMonth())}
                 </div>
                 <div class="sub-calendar-matrix">
@@ -2136,7 +2171,7 @@
               </div>
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>${monthCode(nextMonthDate.getMonth())} ${nextMonthDate.getFullYear()}</div>
+                  <div><button type="button" class="goto-month" data-goto="${nextMonthDate.getFullYear()}-${nextMonthDate.getMonth()}">${monthCode(nextMonthDate.getMonth())} ${nextMonthDate.getFullYear()}</button></div>
                   ${buildDayCountHtml(nextMonthDate.getFullYear(), nextMonthDate.getMonth())}
                 </div>
                 <div class="sub-calendar-matrix">
@@ -2201,7 +2236,27 @@
         } else {
           renderYearView();
         }
+        markOffPeriod();
       };
+
+      // 今月 (年表示では今年) 以外を見ているときは、帯の模様とずれ幅で知らせる
+      const markOffPeriod = () => {
+        const now = getNow();
+        const years = currentDate.getFullYear() - now.getFullYear();
+        const offset = viewMode === 'MONTH' ? years * 12 + currentDate.getMonth() - now.getMonth() : years;
+        document.documentElement.toggleAttribute('data-off-period', offset !== 0);
+        todayBtn.innerHTML = offset === 0 ? 'TODAY' : `${offset > 0 ? '+' : ''}${offset}${viewMode === 'MONTH' ? 'M' : 'Y'}<span class="today-word"> → TODAY</span>`;
+      };
+
+      // 横のカレンダーの年月をクリックすると、その月をメインに出す
+      viewContainerEl.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-goto]');
+        if (!button) return;
+        const [y, m] = button.dataset.goto.split('-').map(Number);
+        currentDate = new Date(y, m, 1);
+        updateUrlParams();
+        render();
+      });
 
       prevBtn.addEventListener('click', () => {
         if (viewMode === 'MONTH') currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
@@ -2280,8 +2335,84 @@
         </svg>`;
       };
 
-      /* 星座の線画 (試作。いまは射手座だけ)。キーは SIGNS の番号 */
+      /* 星座の線画。キーは SIGNS の番号 */
       const FIGURES = {
+        0: `
+          <path d="M62 92 C74 80 104 80 124 88 C136 93 142 104 138 118 C132 134 108 138 88 134 C70 132 58 124 56 110 C55 102 57 96 62 92"/>
+          <path d="M124 88 C128 76 136 66 146 62 M138 112 C148 100 156 90 164 86 L172 88 C176 82 172 72 164 66 C158 60 152 60 146 62"/>
+          <path d="M150 66 C140 48 112 50 112 70 C112 86 132 88 136 76 C139 68 130 62 125 68 C122 73 127 77 130 74"/>
+          <path d="M146 66 C136 56 120 56 118 70 M158 72 L161 73 M170 86 L167 82"/>
+          <path d="M72 130 L66 150 L68 172 L64 176 L73 176 L73 151 L82 133 M92 135 L94 154 L90 172 L86 176 L95 176 L101 154 L102 135"/>
+          <path d="M118 134 L122 152 L120 172 L117 176 L126 176 L128 152 L128 131 M134 124 L146 140 L140 156 L135 158 L143 162 L154 140 L139 112"/>
+          <path d="M57 100 C46 98 42 108 48 114 C52 118 56 114 56 110"/>
+          <path d="M76 96 C80 92 86 94 86 98 M96 94 C100 90 107 92 107 97 M82 112 C86 108 93 110 93 115 M108 112 C112 108 119 110 119 115 M66 112 C70 108 76 110 76 115"/>`,
+        1: `
+          <path d="M44 94 C60 78 92 84 106 74 C122 64 140 72 146 86 C156 90 164 100 170 112 C174 122 168 130 160 128 C152 128 146 122 142 114 C138 128 130 136 120 138 C98 142 76 136 64 132 C50 132 40 118 44 94"/>
+          <path d="M146 90 C156 80 170 82 174 70 C176 64 174 58 170 54 C170 68 160 70 150 76 C146 79 143 82 142 85"/>
+          <path d="M140 86 C132 78 134 66 142 60 C138 70 140 76 148 80 M148 94 C152 92 156 94 156 98 L148 94 M156 104 L159 105 M166 122 L169 118"/>
+          <path d="M44 94 C32 98 28 114 32 134 C34 142 30 150 24 154 C36 156 42 146 40 134 C38 118 38 106 46 102"/>
+          <path d="M54 130 L42 148 L48 168 L44 174 L54 173 L55 167 L52 149 L68 133 M76 135 L76 152 L66 168 L60 170 L68 176 L86 154 L90 138"/>
+          <path d="M118 138 L122 154 L116 172 L112 176 L122 176 L132 155 L132 134 M138 122 L154 142 L148 158 L142 162 L151 165 L163 142 L148 122"/>
+          <path d="M104 78 C96 96 98 116 108 138"/>`,
+        2: `
+          <circle cx="70" cy="42" r="12"/><circle cx="130" cy="42" r="12"/>
+          <path d="M58 40 C60 26 80 26 82 40 M118 40 C120 26 140 26 142 40 M72 42 L76 42 M124 42 L128 42"/>
+          <path d="M64 53 L62 60 C52 64 50 72 52 84 L56 112 L52 142 L84 142 L80 112 L84 84 C86 70 84 64 76 60 L76 53"/>
+          <path d="M136 53 L138 60 C148 64 150 72 148 84 L144 112 L148 142 L116 142 L120 112 L116 84 C114 70 116 64 124 60 L124 53"/>
+          <path d="M56 112 L80 112 M120 112 L144 112 M62 60 L80 88 M138 60 L120 88 M64 114 L62 140 M72 114 L74 140 M136 114 L138 140 M128 114 L126 140"/>
+          <path d="M82 68 C92 80 100 82 100 82 C100 82 108 80 118 68 M83 78 C92 90 108 90 117 78"/>
+          <path d="M53 68 C42 82 38 96 36 110 M54 82 C48 92 46 100 43 112 M147 68 C158 78 160 92 158 104 M146 82 C152 90 152 98 150 106"/>
+          <path d="M36 24 L36 176 M36 24 L31 36 M36 24 L41 36"/>
+          <path d="M156 106 C150 124 156 142 170 146 C166 130 170 114 164 104 Z M158 110 L164 142"/>
+          <path d="M60 142 L58 176 L52 178 L66 178 L68 142 M72 142 L76 176 L70 178 L84 178 L80 142 M128 142 L124 176 L116 178 L130 178 L132 142 M136 142 L142 176 L136 178 L150 178 L144 142"/>`,
+        3: `
+          <path d="M54 112 C54 90 74 80 100 80 C126 80 146 90 146 112 C140 128 122 136 100 136 C78 136 60 128 54 112"/>
+          <path d="M62 108 C76 96 124 96 138 108 M88 82 L84 68 M112 82 L116 68"/><circle cx="83" cy="64" r="4"/><circle cx="117" cy="64" r="4"/>
+          <path d="M64 94 C48 88 38 76 42 62 M58 102 C38 94 26 78 32 60"/>
+          <path d="M32 60 C22 46 32 28 52 26 C44 34 44 40 50 44 C56 36 62 34 66 36 C68 50 56 64 42 62 C38 62 34 61 32 60"/>
+          <path d="M136 94 C152 88 162 76 158 62 M142 102 C162 94 174 78 168 60"/>
+          <path d="M168 60 C178 46 168 28 148 26 C156 34 156 40 150 44 C144 36 138 34 134 36 C132 50 144 64 158 62 C162 62 166 61 168 60"/>
+          <path d="M55 114 L34 114 L20 132 M60 122 L42 128 L32 150 M68 129 L56 142 L52 164 M80 134 L74 148 L76 168"/>
+          <path d="M145 114 L166 114 L180 132 M140 122 L158 128 L168 150 M132 129 L144 142 L148 164 M120 134 L126 148 L124 168"/>
+          <path d="M88 134 C92 128 108 128 112 134"/>`,
+        4: `
+          <path d="M120 60 C138 48 160 56 164 74 L176 88 C180 96 174 100 168 99 C170 108 162 114 152 110"/>
+          <path d="M150 74 L156 75 M168 92 L175 91 M160 100 L169 99 M142 64 C140 54 150 52 152 60"/>
+          <path d="M120 60 C104 56 96 68 102 76 C90 78 90 92 100 96 C92 104 98 118 110 116 C110 128 124 134 132 124 C142 132 156 124 152 110 C160 96 150 88 146 82 C150 66 136 54 120 60"/>
+          <path d="M122 70 C112 76 112 86 118 90 C110 96 114 108 124 108 M134 112 C142 112 146 106 146 100"/>
+          <path d="M102 92 C84 94 66 88 52 94 C40 100 38 118 46 130 M62 130 C74 134 94 130 112 118"/>
+          <path d="M46 130 L34 150 L42 170 L36 176 L52 176 L52 168 L46 151 L62 130 M70 132 L68 152 L76 170 L70 176 L86 176 L84 168 L78 151 L86 130"/>
+          <path d="M112 120 L108 148 L110 168 L104 176 L120 176 L120 150 L128 126 M138 126 L150 146 L170 150 L172 158 L182 152 L172 140 L156 136 L148 120"/>
+          <path d="M48 100 C30 96 20 80 28 66 C34 56 46 58 44 48 M28 66 C22 52 30 40 44 48 C46 40 40 36 36 38"/>`,
+        5: `
+          <path d="M92 44 C92 28 114 28 114 44 L117 50 L113 51 C113 58 108 61 103 60"/>
+          <path d="M92 44 C90 54 94 58 98 60 M92 38 C80 36 76 50 84 58 M96 33 C102 30 110 32 113 37 M106 45 L110 45"/>
+          <path d="M98 60 L97 66 C86 70 84 80 88 94 L90 106 C80 130 72 154 64 178 L138 178 C130 154 122 130 114 106 L116 90 C120 76 116 68 106 66 L105 60"/>
+          <path d="M90 106 C98 110 108 110 114 106 M97 66 C100 74 106 74 108 67 M92 112 C88 134 84 156 80 176 M102 112 L102 176 M110 112 C114 134 118 156 122 176"/>
+          <path d="M114 72 C128 80 136 92 146 96 M112 86 C124 96 134 106 148 104 L152 98 L146 96"/>
+          <path d="M146 108 L158 56 M158 56 C154 48 156 40 160 34 C164 42 164 50 158 56 M157 62 C150 60 146 52 147 46 C154 48 158 54 157 62 M158 62 C164 62 170 56 171 50 C164 50 159 55 158 62 M155 70 C148 68 144 62 144 56 C151 57 155 62 155 70 M155 70 C162 70 167 66 169 60 C162 60 157 64 155 70"/>
+          <path d="M90 74 C78 84 74 98 76 114 M89 88 C84 96 83 104 83 114"/>
+          <path d="M90 70 C70 44 44 36 24 40 C34 48 36 54 30 58 C42 62 44 68 40 74 C52 76 56 82 54 90 C66 88 76 90 86 86"/>
+          <path d="M40 48 C58 52 72 62 86 74 M46 64 C62 66 74 74 86 80"/>`,
+        6: `
+          <path d="M100 36 L100 164 M94 56 L94 160 M106 56 L106 160"/>
+          <path d="M100 22 C106 30 106 36 100 40 C94 36 94 30 100 22"/><circle cx="100" cy="52" r="8"/>
+          <path d="M92 52 C72 44 52 58 34 52 C30 50 30 46 34 44 M108 52 C128 44 148 58 166 52 C170 50 170 46 166 44"/>
+          <path d="M34 52 L14 116 M34 52 L54 116 M34 52 L34 116 M166 52 L146 116 M166 52 L186 116 M166 52 L166 116"/>
+          <path d="M10 116 L58 116 C54 132 44 138 34 138 C24 138 14 132 10 116 Z M142 116 L190 116 C186 132 176 138 166 138 C156 138 146 132 142 116 Z"/>
+          <path d="M16 124 L52 124 M148 124 L184 124"/>
+          <path d="M94 160 C86 168 74 168 68 178 L132 178 C126 168 114 168 106 160"/>
+          <path d="M94 80 L106 80 M94 140 L106 140"/>`,
+        7: `
+          <path d="M70 118 C68 102 82 94 94 98 C106 102 108 118 100 126 C90 136 74 132 70 118"/>
+          <path d="M76 100 C78 90 92 88 96 99 M80 104 L82 108 M92 104 L90 108"/>
+          <path d="M100 122 C110 124 118 134 114 142 C108 148 100 144 96 132 M114 140 C124 146 130 154 124 162 C116 166 108 158 108 146 M124 160 C136 164 146 164 148 154 C146 146 134 146 128 150"/>
+          <path d="M148 154 C160 150 168 138 164 128 C156 122 148 130 148 142 M164 128 C170 116 168 104 160 98 C152 98 150 108 154 122"/>
+          <path d="M160 98 C158 88 150 84 144 86 C138 92 142 102 154 104 M144 86 C136 80 128 80 122 90 C132 86 136 90 140 94"/>
+          <path d="M74 104 C60 96 48 84 52 68 M82 98 C72 92 64 80 66 66"/>
+          <path d="M52 68 C38 58 38 38 52 28 C50 40 52 44 58 46 C62 38 66 36 72 36 C78 48 76 62 66 66 C60 70 55 69 52 68"/>
+          <path d="M70 122 C56 122 42 114 32 100 C20 96 12 84 14 72 C20 80 24 80 28 78 C28 70 34 68 40 70 C44 82 40 94 32 100"/>
+          <path d="M72 114 L52 128 L48 146 M78 126 L66 140 L66 160 M90 130 L84 144 L90 164 M100 108 L120 104 L132 112 M102 116 L120 118 L130 130"/>`,
         8: `
           <path d="M112 108 C100 112 86 110 72 106 C56 101 42 106 38 120 C36 129 39 136 44 140"/>
           <path d="M62 138 C78 146 98 146 114 138"/>
@@ -2308,10 +2439,38 @@
           <path d="M160 22 L130 65 L160 110" stroke-width="0.6"/>
           <path d="M130 65 L188 65 M188 65 L181 61 M188 65 L181 69 M134 65 L129 61 M134 65 L129 69 M138 65 L133 61 M138 65 L133 69"/>
           <path d="M114 70 C96 62 80 72 62 66 C70 76 72 82 62 90 C80 88 88 96 104 86 C108 84 110 82 112 82"/>
-          <path d="M108 72 C96 72 86 80 72 76 M108 78 C100 82 92 88 80 86" stroke-width="0.6"/>`
+          <path d="M108 72 C96 72 86 80 72 76 M108 78 C100 82 92 88 80 86" stroke-width="0.6"/>`,
+        9: `
+          <path d="M62 62 C56 58 48 60 42 68 L24 90 C20 96 24 102 32 101 L48 94 C54 96 60 96 66 92"/>
+          <path d="M62 62 C72 58 80 62 84 70 C92 82 104 86 118 88"/>
+          <path d="M62 62 C62 40 84 24 112 30 C94 32 80 44 74 62 M70 60 C76 44 94 38 112 46 C98 46 86 52 80 66"/>
+          <path d="M80 68 C90 62 100 66 102 74 C94 78 86 76 82 72 M48 76 L54 76 M28 94 L33 93"/>
+          <path d="M40 98 C38 110 40 120 46 126 C48 116 50 108 50 96 M46 100 C46 108 47 112 48 114"/>
+          <path d="M66 92 C64 106 66 118 72 128"/>
+          <path d="M72 128 L52 134 L36 128 L30 134 L24 132 L26 140 L34 142 L40 136 L54 144 L78 140"/>
+          <path d="M84 140 L70 154 L52 152 L48 158 L41 157 L44 165 L52 165 L57 160 L76 164 L96 144"/>
+          <path d="M72 128 C74 136 78 140 84 140 C90 143 93 144 96 144"/>
+          <path d="M118 88 C140 92 156 108 156 128 C156 142 164 146 172 138 C180 128 178 112 170 102"/>
+          <path d="M96 144 C112 160 142 172 166 164 C188 154 192 128 184 108"/>
+          <path d="M170 102 C160 98 148 88 148 72 C160 82 170 84 178 80 C184 72 190 68 198 68 C190 80 190 96 184 108 C180 104 175 102 170 102 M178 80 L177 103"/>
+          <path d="M104 96 C108 106 106 118 100 126 M110 112 C114 108 122 110 121 117 M124 122 C128 118 136 120 135 127 M114 132 C118 128 126 130 125 137 M130 142 C134 138 142 140 141 147 M144 132 C148 128 154 131 153 136"/>`,
+        10: `
+          <path d="M70 40 C70 24 92 24 92 40 L95 46 L91 47 C91 54 86 57 81 56 M70 40 C68 50 72 54 76 56 M84 41 L88 41 M71 34 C78 28 86 28 91 33"/>
+          <path d="M76 56 L75 62 C62 66 60 78 64 92 L70 112 L56 142 L66 178 L58 180 L76 180 L68 142 L84 122 L96 146 L124 150 L122 176 L116 180 L132 178 L134 140 L106 134 L96 112 L96 88 C98 74 94 64 84 62 L83 56"/>
+          <path d="M70 112 L96 112 M76 66 L92 92 M70 114 L68 134 M86 114 L98 136"/>
+          <path d="M92 68 C104 66 116 62 126 54 M94 82 C108 80 122 72 132 62"/>
+          <path d="M64 72 C74 86 94 98 116 94 C124 90 132 82 136 76 M66 90 C80 102 100 112 124 102 C132 96 140 86 143 80"/>
+          <path d="M126 54 C124 42 134 32 148 34 L158 28 L172 44 L164 52 C168 66 158 80 142 80 C130 78 126 66 126 54 Z M158 28 L162 24 L178 42 L172 44 M130 46 C142 50 154 62 158 76"/>
+          <path d="M172 46 C186 62 168 82 178 102 C188 120 166 134 174 154 C178 164 170 172 172 180 M166 52 C176 68 158 86 166 106 C174 124 152 138 160 158 C164 168 156 174 158 180 M170 50 C182 66 162 84 172 104 C180 122 158 136 167 156"/>`,
+        11: `
+          <path d="M24 52 C40 30 76 28 100 46 C80 66 44 70 24 52 Z M100 46 L120 30 C116 42 116 52 122 64 Z"/>
+          <circle cx="40" cy="46" r="3"/><path d="M52 36 C58 46 58 56 52 64 M62 44 C66 48 66 52 62 56 M74 42 C78 46 78 52 74 56 M60 33 C70 22 84 24 88 38 M62 64 C70 74 80 72 84 60"/>
+          <path d="M154 176 C132 160 130 124 148 100 C168 120 172 156 154 176 Z M148 100 L132 80 C144 84 154 84 166 78 Z"/>
+          <circle cx="154" cy="160" r="3"/><path d="M138 148 C148 142 158 142 166 148 M146 138 C150 134 154 134 158 138 M144 126 C148 122 154 122 158 126 M135 140 C124 130 126 116 140 112 M166 138 C176 130 174 118 162 116"/>
+          <path d="M24 52 C14 80 20 120 42 142 C70 168 112 180 154 176"/>
+          <path d="M42 142 C38 148 30 150 28 144 C28 136 38 136 42 142 C48 140 54 144 52 150 C46 156 42 148 42 142 M40 144 L34 158 M44 144 L46 160"/>`
       };
-      const buildFigureSvg = (index) => FIGURES[index]
-        ? `<svg class="vision-figure" viewBox="0 0 200 200" aria-hidden="true">${FIGURES[index]}</svg>` : '';
+      const buildFigureSvg = (index) => `<svg class="vision-figure" viewBox="0 0 200 200" aria-hidden="true">${FIGURES[index]}</svg>`;
 
       /* その朔望の瞬間に月がいる星座と、滞在期間・ボイド区間 */
       const getMoonEventDetail = (type, date) => {
