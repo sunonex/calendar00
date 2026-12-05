@@ -6,8 +6,7 @@
   <title>CB TACTICAL TERMINAL</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
-  <!-- PWA Manifest (単一ファイル内包版) -->
-  <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22CB%20Tactical%20Operation%20Terminal%22%2C%22short_name%22%3A%22CB-Tactical%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2306090d%22%2C%22theme_color%22%3A%22%231a222a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%2796%27%20fill%3D%27%231a222a%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%2796%27%20fill%3D%27none%27%20stroke%3D%27%2300cc66%27%20stroke-width%3D%2748%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%2724%27%20fill%3D%27%23ffffff%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%5D%7D">
+  <!-- PWA の manifest は、公開先の URL に合わせて JS で作る -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
@@ -1061,6 +1060,19 @@
         <input type="time" id="cfg-work-end" class="os-input">
       </div>
 
+      <div class="os-win-row">
+        <label for="cfg-lat">LATITUDE (北緯+)</label>
+        <input type="number" id="cfg-lat" class="os-input" min="-90" max="90" step="0.0001">
+      </div>
+      <div class="os-win-row">
+        <label for="cfg-lon">LONGITUDE (東経+)</label>
+        <input type="number" id="cfg-lon" class="os-input" min="-180" max="180" step="0.0001">
+      </div>
+      <div class="os-buttons">
+        <button id="cfg-locate-btn" class="tac-btn os-wide" type="button">現在地を使う</button>
+      </div>
+      <div id="cfg-locate-note" class="os-note" aria-live="polite">日の出・日の入りの計算に使います。時刻は端末のタイムゾーンで表示します。</div>
+
       <hr class="os-rule">
       <div class="os-win-row">
         <label>THEME_SLOT (1-5)</label>
@@ -1090,6 +1102,20 @@
     if (ENV_LABEL) Object.assign(document.getElementById('env-badge'), { textContent: ENV_LABEL, hidden: false });
     // 画面を作る側と拡大ウィンドウで共有する値。cards は指標カードの中身、getToday は当日の情報
     const app = { cards: {}, getToday: null };
+    // PWA: data: の中では相対 URL を解決できないので、絶対 URL で作る (ファイル直開きではインストールできない)
+    if (location.protocol.startsWith('http')) {
+      const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231a222a'/%3E%3Ccircle cx='256' cy='256' r='96' fill='none' stroke='%2300cc66' stroke-width='48'/%3E%3Ccircle cx='256' cy='256' r='24' fill='%23ffffff'/%3E%3C/svg%3E";
+      const page = location.origin + location.pathname;
+      const manifest = {
+        name: 'CB Tactical Operation Terminal', short_name: 'CB-Tactical',
+        id: page, start_url: page, scope: new URL('.', page).href, display: 'standalone',
+        background_color: '#06090d', theme_color: '#1a222a',
+        icons: [{ src: icon.replaceAll(' ', '%20'), sizes: 'any', type: 'image/svg+xml' }]
+      };
+      document.head.append(Object.assign(document.createElement('link'),
+        { rel: 'manifest', href: `data:application/manifest+json,${encodeURIComponent(JSON.stringify(manifest))}` }));
+    }
+
     // バージョン表記はファイルの更新日時 (GitHub Pages では公開日時) から自動で作る
     {
       const d = new Date(document.lastModified);
@@ -1103,7 +1129,8 @@
       const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const SYNODIC_MONTH = 29.530588853;
 
-      const OBSERVER = { lat: 38.2682, lon: 140.8694 }; // 仙台
+      const DEFAULT_OBSERVER = { lat: 38.2682, lon: 140.8694 }; // 仙台
+      const OBSERVER = { ...DEFAULT_OBSERVER }; // [CFG] で変更できる
 
       let currentDate = new Date();
       let viewMode = 'MONTH';
@@ -1325,6 +1352,11 @@
           input.value = DEFAULT_WORK_HOURS[edge];
           input.dispatchEvent(new Event('input'));
         });
+        Object.assign(OBSERVER, DEFAULT_OBSERVER);
+        localStorage.removeItem('cb_observer');
+        showObserver();
+        updateLiveClock();
+        render();
         applyConfigValues(defaultConfig, true);
         cfgThemeName.value = '';
         logMessage('Config reset to default.');
@@ -1486,7 +1518,8 @@
         const transit = new Date(noon - eotMin * 60000);
 
         const cosH = (sinD(-0.833) - sinD(OBSERVER.lat) * sinD(dec)) / (cosD(OBSERVER.lat) * cosD(dec));
-        const halfDayMs = (Math.acos(cosH) / RAD) * 240000;
+        // 白夜・極夜の地点では範囲外になるので丸める
+        const halfDayMs = (Math.acos(Math.max(-1, Math.min(1, cosH))) / RAD) * 240000;
 
         return {
           rise: new Date(transit.getTime() - halfDayMs),
@@ -1534,6 +1567,32 @@
           localStorage.setItem('cb_work_hours', JSON.stringify(workHours));
           updateLiveClock();
         });
+      });
+
+      /* 観測地点: ブラウザに保存する。範囲外や空欄は無視する */
+      const LIMITS = { lat: 90, lon: 180 };
+      const isCoordinate = (key, value) => Number.isFinite(value) && Math.abs(value) <= LIMITS[key];
+      const savedObserver = loadJson('cb_observer', {});
+      Object.keys(LIMITS).forEach((key) => { if (isCoordinate(key, savedObserver[key])) OBSERVER[key] = savedObserver[key]; });
+      const showObserver = () => Object.keys(LIMITS).forEach((key) => { $(`cfg-${key}`).value = OBSERVER[key]; });
+      const setObserver = (values) => {
+        Object.entries(values).forEach(([key, value]) => { if (isCoordinate(key, value)) OBSERVER[key] = value; });
+        localStorage.setItem('cb_observer', JSON.stringify(OBSERVER));
+        showObserver();
+        updateLiveClock();
+        render();
+      };
+      showObserver();
+      Object.keys(LIMITS).forEach((key) => {
+        $(`cfg-${key}`).addEventListener('change', (e) => setObserver({ [key]: e.target.value === '' ? NaN : Number(e.target.value) }));
+      });
+      $('cfg-locate-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) { $('cfg-locate-note').textContent = 'このブラウザでは取得できません'; return; }
+        $('cfg-locate-note').textContent = '取得中...';
+        navigator.geolocation.getCurrentPosition(({ coords }) => {
+          setObserver({ lat: Number(coords.latitude.toFixed(4)), lon: Number(coords.longitude.toFixed(4)) });
+          $('cfg-locate-note').textContent = '現在地を設定しました';
+        }, () => { $('cfg-locate-note').textContent = '取得できませんでした'; }, { timeout: 10000 });
       });
 
       const buildSolarSvgHtml = (now) => {
@@ -2046,15 +2105,21 @@
         document.querySelector('.status-indicator').classList.toggle('is-offline', status !== 'OK');
       };
 
+      let holidaysFetchedOn = ''; // 取得に成功した日
       const fetchHolidays = async () => {
         try {
           const res = await fetch('https://holidays-jp.github.io/api/v1/date.json');
           if (!res.ok) throw new Error();
-          holidaysCache = await res.json();
+          const data = await res.json();
+          const changed = JSON.stringify(data) !== JSON.stringify(holidaysCache);
+          holidaysCache = data;
           localStorage.setItem(HOLIDAY_STORAGE_KEY, JSON.stringify(holidaysCache));
+          holidaysFetchedOn = new Date().toDateString();
           showHolidayStatus('OK');
-          updateLiveClock();
-          render();
+          if (changed) {
+            updateLiveClock();
+            render();
+          }
         } catch {
           showHolidayStatus(Object.keys(holidaysCache).length ? 'CACHED' : 'STANDALONE');
         }
@@ -2489,6 +2554,9 @@
       render();
       showHolidayStatus('CONNECTING...');
       fetchHolidays();
+      // 開きっぱなしでも1日1回は取り直す。失敗した日は1時間ごとと、ネットワーク復帰時に再試行
+      setInterval(() => { if (holidaysFetchedOn !== new Date().toDateString()) fetchHolidays(); }, 3600000);
+      window.addEventListener('online', fetchHolidays);
       setInterval(() => updateLiveClock(false), 1000);
     })();
 
