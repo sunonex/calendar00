@@ -1188,6 +1188,8 @@
     // 実行環境の目印: ファイル直開きは LOCAL、GitHub Pages は表示なし、それ以外は DEV
     const ENV_LABEL = location.protocol === 'file:' ? 'LOCAL' : location.hostname.endsWith('.github.io') ? '' : 'DEV';
     if (ENV_LABEL) Object.assign(document.getElementById('env-badge'), { textContent: ENV_LABEL, hidden: false });
+    // 画面を作る側と拡大ウィンドウで共有する値。cards は指標カードの中身、getToday は当日の情報
+    const app = { cards: {}, getToday: null };
     (() => {
       const TOTAL_CELLS = 42;
       const MONTH_NAMES = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
@@ -1268,7 +1270,10 @@
           </div>
         </div>`).join('');
 
+      TELEMETRY_CARDS.forEach(([id, title]) => { app.cards[id] = { title }; });
+
       const setCard = (id, percent, [units, current], fields) => {
+        Object.assign(app.cards[id], fields, { percent });
         const card = $(`card-${id}`);
         card.style.setProperty('--pct', `${percent.toFixed(2)}%`);
         card.querySelector('.gauge-fill-circle').style.strokeDashoffset = (100 - percent).toFixed(2);
@@ -1907,6 +1912,7 @@
         const isValid = Boolean(start && end && start < end);
         const isOff = isOffDay(now);
         card.classList.toggle('is-off', isOff);
+        app.cards.work.isOff = isOff;
 
         if (isOff) {
           let next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -1953,7 +1959,7 @@
         const daysInYear = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400000;
         const { weekNo, totalWeeks } = getISOWeekDetails(now);
         setCard('year', yearPct, [12, m], { title: `YEAR Y${y}`, sub: `W${pad(weekNo)}/${totalWeeks} · ${daysInYear - dayOfYear}D LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear}` });
-        $('card-year').dataset.week = `W${pad(weekNo)}`;
+        app.cards.year.week = `W${pad(weekNo)}`;
         updateWorkCard(now);
         $('timeline-now').style.left = `${yearPct}%`;
 
@@ -1961,7 +1967,8 @@
         let k = approxLunation(now) - 1;
         while (getMoonPhaseTime(k) < now) k += 0.5;
         const nextDays = Math.round((new Date(getMoonPhaseTime(k)).setHours(0, 0, 0, 0) - new Date(y, m, d)) / 86400000);
-        $('card-moon').title = getMoonPhaseName(moonAge);
+        app.cards.moon.phaseName = getMoonPhaseName(moonAge);
+        $('card-moon').title = app.cards.moon.phaseName;
         setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: (() => {
           const v = getVoidPeriods(now.getTime(), now.getTime() + 4 * 24 * HOUR)[0];
           return v.start <= now ? `VOID → ${formatMoment(v.end, now)}` : `VOID ${formatMoment(v.start, now)}`;
@@ -2204,7 +2211,7 @@
             const diff = Math.round((cellDate - todayDateOnly) / 86400000);
             if (isToday) {
               // 欠けた月は新月と見分けにくいので、次の新月・満月までの日数を添える
-              const next = moonEvent ? `${moonEvent.type} TODAY` : document.querySelector('#card-moon [data-f="head"]').textContent;
+              const next = moonEvent ? `${moonEvent.type} TODAY` : app.cards.moon.head;
               tag = `<span class="today-next">${next}</span><span class="today-moon" ${moonAttrs}>${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
             }
             else if (isOtherMonth) tag = '';
@@ -2705,6 +2712,22 @@
         render();
       });
 
+      app.getToday = () => {
+        const now = getNow();
+        const isOff = isOffDay(now);
+        const { start, end } = workHours;
+        return {
+          day: String(now.getDate()).padStart(2, '0'),
+          time: formatTime(now),
+          weekday: WEEKDAYS[now.getDay()],
+          holiday: getHolidayName(formatDateKey(now.getFullYear(), now.getMonth(), now.getDate())),
+          // 勤務がない日や、時刻が両方とも空のときは hasWork=false
+          hasWork: !isOff && Boolean(start || end),
+          workStart: start,
+          workEnd: end
+        };
+      };
+
       syncStateFromUrl();
       updateLiveClock();
       render();
@@ -2733,33 +2756,34 @@
         el.textContent = text;
         return el;
       };
-      const read = (id, name) => document.querySelector(`#card-${id} [data-f="${name}"]`).textContent;
       const fillToday = (width, height) => {
         // 日付を変えるとマスは描き直されるので、毎回取り直す
         const cell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (!win || !cell) { closeWindow(); return; }
-        win.querySelector('.today-window-tab').textContent = cell.querySelector('.day-num').textContent.trim();
-        win.querySelector('.today-window-clock').textContent = document.getElementById('live-date-time').textContent.split(' ')[1];
-        win.querySelector('.today-window-date').textContent = document.getElementById('live-day').textContent;
+        const today = app.getToday();
+        const { day, moon, year } = app.cards;
+        win.querySelector('.today-window-tab').textContent = today.day;
+        win.querySelector('.today-window-clock').textContent = today.time;
+        win.querySelector('.today-window-date').textContent = today.weekday;
         const body = win.querySelector('.today-window-body');
         body.replaceChildren();
         const list = make(body, 'dl', 'today-info');
         // 当日セルと同じ月のアイコンを、月齢を添えて右上に出す
         const moonIcon = cell.querySelector('.today-moon .moon-icon');
         if (moonIcon) {
-          const moon = make(body, 'div', 'today-window-moon');
-          moon.appendChild(moonIcon.cloneNode(true));
-          make(moon, 'span', '', `AGE ${read('moon', 'value')}`);
+          const badge = make(body, 'div', 'today-window-moon');
+          badge.appendChild(moonIcon.cloneNode(true));
+          make(badge, 'span', '', `AGE ${moon.value}`);
         }
         [
-          // 祝日名はマスの title に入っている (祝日の日だけ行を足す)
-          ...(cell.title ? [['HOLIDAY', cell.title]] : []),
-          ['SUN', read('day', 'sub')],
-          ['WORK', cell.querySelector('.work-line') ? [...document.querySelectorAll('#cfg-work-start, #cfg-work-end')].map((i) => i.value || '--:--').join(' - ') : 'OFF'],
-          ['MOON', `${read('moon', 'value')} ${document.getElementById('card-moon').title}`],
-          ['NEXT', read('moon', 'head')],
-          ['VOID', read('moon', 'sub').replace('VOID ', '')],
-          ['WEEK', `${document.getElementById('card-year').dataset.week} / DAY ${read('year', 'head')}`]
+          // 祝日の日だけ行を足す
+          ...(today.holiday ? [['HOLIDAY', today.holiday]] : []),
+          ['SUN', day.sub],
+          ['WORK', today.hasWork ? `${today.workStart || '--:--'} - ${today.workEnd || '--:--'}` : 'OFF'],
+          ['MOON', `${moon.value} ${moon.phaseName}`],
+          ['NEXT', moon.head],
+          ['VOID', moon.sub.replace('VOID ', '')],
+          ['WEEK', `${year.week} / DAY ${year.head}`]
         ].forEach(([label, text]) => {
           make(list, 'dt', '', label);
           make(list, 'dd', label === 'HOLIDAY' ? 'is-holiday-name' : '', text);
@@ -2768,9 +2792,9 @@
         const solar = cell.querySelector('.solar-telemetry-bg');
         if (solar) plot.appendChild(solar.cloneNode(true));
         // 勤務時間の範囲: 帯を敷き、両端の時刻と WORK を書く (図と違って文字は引き伸ばされない)
-        const [from, to] = ['start', 'end'].map((edge) => document.getElementById(`cfg-work-${edge}`).value);
+        const { workStart: from, workEnd: to } = today;
         const percent = (time) => (Number(time.slice(0, 2)) * 60 + Number(time.slice(3))) / 14.4;
-        if (cell.querySelector('.work-line') && from && to && from < to) {
+        if (today.hasWork && from && to && from < to) {
           const range = make(plot, 'div', 'today-window-work');
           range.style.left = `${percent(from)}%`;
           range.style.width = `${percent(to) - percent(from)}%`;
@@ -2790,27 +2814,26 @@
       // 指標カードの拡大: タブに名前、バーに点滅する数値、本体にカードの中身を大きく出す
       const fillCard = (card) => () => {
         if (!win) return;
-        const text = (name) => card.querySelector(`[data-f="${name}"]`)?.textContent ?? '';
-        win.querySelector('.today-window-tab').textContent = text('title');
+        const data = app.cards[card.id.replace('card-', '')];
+        win.querySelector('.today-window-tab').textContent = data.title;
         const readout = win.querySelector('.today-window-clock');
         readout.classList.add('is-neon');
-        readout.textContent = text('head');
+        readout.textContent = data.head;
         const body = win.querySelector('.today-window-body');
         body.replaceChildren();
         const copy = card.cloneNode(true);
         copy.removeAttribute('id');
         copy.removeAttribute('style');
-        copy.style.setProperty('--pct', card.style.getPropertyValue('--pct'));
-        copy.className = `telemetry-card is-copy${card.classList.contains('is-off') ? ' is-off' : ''}`;
+        copy.style.setProperty('--pct', `${data.percent.toFixed(2)}%`);
+        copy.className = `telemetry-card is-copy${data.isOff ? ' is-off' : ''}`;
         copy.querySelector('.gauge-header').remove();
         const fill = copy.querySelector('.gauge-fill-circle');
         if (fill) {
-          // 円周は100なので、弧の長さ = 100 - dashoffset
-          const length = 100 - parseFloat(fill.style.strokeDashoffset || 100);
+          // 円周は100なので、弧の長さ = 進み具合(%)
           const grow = fill.cloneNode();
           grow.setAttribute('class', 'gauge-fill-circle gauge-grow');
           grow.removeAttribute('style');
-          grow.style.setProperty('--len', length);
+          grow.style.setProperty('--len', data.percent.toFixed(2));
           // 毎秒作り直すので、開いてからの経過時間ぶん先送りする (終われば伸びきったまま)
           grow.style.animationDelay = `-${Math.round(performance.now() - openedAt)}ms`;
           fill.after(grow);
