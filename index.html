@@ -22,6 +22,7 @@
       --solar-progress-fill: rgba(15, 23, 42, 0.035);
       --solar-curve-stroke: rgba(15, 23, 42, 0.16);
       --solar-base-line: rgba(15, 23, 42, 0.08);
+      --solar-night-fill: rgba(0, 0, 0, 0.08);
       --solar-shadow-core: rgba(15, 23, 42, 0.22);
       --solar-shadow-ambient: rgba(15, 23, 42, 0.10);
 
@@ -45,6 +46,7 @@
       --solar-progress-fill: rgba(255, 255, 255, 0.035);
       --solar-curve-stroke: rgba(255, 255, 255, 0.20);
       --solar-base-line: rgba(255, 255, 255, 0.10);
+      --solar-night-fill: rgba(0, 0, 0, 0.35);
       --solar-shadow-core: rgba(255, 255, 255, 0.35);
       --solar-shadow-ambient: rgba(255, 255, 255, 0.15);
     }
@@ -765,7 +767,7 @@
 
     .matrix-cell .day-num { font-weight: 300 !important; }
     .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
-      border: 2px solid var(--solid); background: linear-gradient(var(--solid), var(--solid)) top / 100% 7px no-repeat var(--pane); }
+      border: 2px solid var(--solid); background: var(--pane); }
     .main-calendar-matrix .matrix-cell.is-today .day-num { font-weight: 700 !important; }
     .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { color: var(--pane) !important; }
     .main-calendar-matrix .holiday-title { background: var(--solid); color: var(--on-solid); }
@@ -983,6 +985,7 @@
     <div class="taskbar-left">
       <span title="塗り: 祝日データ取得済み / 枠のみ: 未取得" class="status-indicator"></span>
       <span>CB-TACTICAL</span>
+      <span id="env-badge" class="clock-day-tag" title="実行環境" hidden></span>
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
         <button id="header-skin-btn" class="header-btn" type="button" hidden></button>
@@ -1109,6 +1112,9 @@
   </div>
 
   <script>
+    // 実行環境の目印: ファイル直開きは LOCAL、GitHub Pages は表示なし、それ以外は DEV
+    const ENV_LABEL = location.protocol === 'file:' ? 'LOCAL' : location.hostname.endsWith('.github.io') ? '' : 'DEV';
+    if (ENV_LABEL) Object.assign(document.getElementById('env-badge'), { textContent: ENV_LABEL, hidden: false });
     (() => {
       const TOTAL_CELLS = 42;
       const MONTH_NAMES = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
@@ -1569,6 +1575,7 @@
             </defs>
 
             <rect class="solar-prog-rect" x="0" y="0" width="${nowPct.toFixed(2)}" height="100" fill="var(--solar-progress-fill)" />
+            <rect x="0" y="${baselineY}" width="100" height="${100 - baselineY}" fill="var(--solar-night-fill)" />
             <line x1="0" y1="${baselineY}" x2="100" y2="${baselineY}" stroke="var(--solar-base-line)" stroke-width="0.7" />
             <path class="solar-orbit-path" d="${pathD}" fill="none" stroke="var(--solar-curve-stroke)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
             
@@ -1876,7 +1883,7 @@
         liveDateTimeEl.textContent = `${yyyy}.${mm}.${dd} ${hh}:${min}`;
         liveDayEl.textContent = day;
 
-        document.title = `${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
+        document.title = `${ENV_LABEL ? `[${ENV_LABEL}] ` : ''}${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
 
         updateTelemetryMetrics(now);
 
