@@ -653,6 +653,38 @@
     .os-win-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 560px; overflow-y: auto; }
     .os-win-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .os-win-row label { color: var(--text-sub); font-weight: 600; }
+    /* デバッグ/設定ウィンドウの部品 */
+    .os-ctl { display: flex; align-items: center; gap: 6px; width: 180px; }
+    .os-ctl input { flex: 1; min-width: 0; }
+    .os-val { font-weight: 700; width: 44px; text-align: right; }
+    .os-input { background: var(--bg-screen); border: 1px solid var(--window-border); color: var(--text-main); padding: 3px 6px; font-family: inherit; font-size: 0.72rem; width: 180px; }
+    .os-logs { width: 100%; height: 50px; resize: none; }
+    .os-json { width: 100%; height: 180px; min-height: 100px; resize: vertical; margin-top: 6px; flex-shrink: 0; }
+    .tac-btn.os-wide { flex: 1; text-align: center; }
+    .tac-btn.os-danger { color: #ff7766; }
+    .gauge-unit { font-size: 0.55em; color: var(--accent-gray); margin: 0 2px; }
+    #cfg-rows { display: flex; flex-direction: column; gap: 8px; }
+
+    /* テーマ固有の部品は、既定では隠す */
+    .timeline, .side-windows-column .event-window { display: none; }
+
+    #debug-window { left: calc(50% - 220px); }
+    #config-window { left: calc(50% + 15px); }
+    .os-note { font-size: 0.65rem; color: var(--accent-gray); line-height: 1.3; }
+    .os-stack { display: flex; flex-direction: column; gap: 4px; }
+    .os-label { color: var(--text-sub); }
+    .os-rule { border: 0; border-top: 1px solid var(--window-border); margin: 4px 0; }
+    .os-buttons { display: flex; gap: 6px; }
+    .footer-tools { display: flex; gap: 10px; }
+    #build-version-tag { opacity: 0.8; font-weight: 600; }
+    .week-row { display: flex; align-items: baseline; gap: 2px; font-weight: 700; color: var(--accent-gray); }
+    .week-mark { font-size: 0.6em; margin-right: 2px; }
+    .week-slash { font-size: 0.65em; }
+    .week-total { font-size: 0.65em; color: var(--text-sub); }
+    .week-label { font-size: 0.5em; margin-left: 4px; }
+    .moon-icon { width: 100%; height: 100%; display: block; }
+    .today-moon { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
+
     /* セルやカードの実際の幅に合わせて縮める */
     .main-calendar-matrix, .sub-calendar-matrix, .year-month-window .calendar-matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); }
     .chrono-telemetry-panel > .telemetry-card { container-type: inline-size; min-width: 0; }
@@ -717,7 +749,7 @@
       #card-day { grid-column: 1 / -1; }
       .gauge-svg-container { width: 34px; height: 34px; }
       .gauge-value-main, .week-fraction-main { font-size: 1.1rem; }
-      .gauge-sub-label, #week-rate-percent, #card-moon .gauge-header-right { display: none; }
+      .gauge-sub-label, #card-week .gauge-header-right, #card-moon .gauge-header-right { display: none; }
       #card-month .gauge-header-right, #card-year .gauge-header-right { font-size: 0.62rem; }
       #card-month .gauge-header > span:first-child, #card-year .gauge-header > span:first-child { flex-shrink: 0; }
 
@@ -785,21 +817,6 @@
       .target-date-group, .nav-actions { width: auto; gap: 10px; }
       .nav-actions .tac-btn { flex: none; }
     }
-    /* デバッグ/設定ウィンドウの部品 */
-    .os-ctl { display: flex; align-items: center; gap: 6px; width: 180px; }
-    .os-ctl input { flex: 1; min-width: 0; }
-    .os-val { font-weight: 700; width: 44px; text-align: right; }
-    .os-input { background: var(--bg-screen); border: 1px solid var(--window-border); color: var(--text-main); padding: 3px 6px; font-family: inherit; font-size: 0.72rem; width: 180px; }
-    .os-logs { width: 100%; height: 50px; resize: none; }
-    .os-json { width: 100%; height: 180px; min-height: 100px; resize: vertical; margin-top: 6px; flex-shrink: 0; }
-    .tac-btn.os-wide { flex: 1; text-align: center; }
-    .tac-btn.os-danger { color: #ff7766; }
-    .gauge-unit { font-size: 0.55em; color: var(--accent-gray); margin: 0 2px; }
-    #cfg-rows { display: flex; flex-direction: column; gap: 8px; }
-
-    /* テーマ固有の部品は、既定では隠す */
-    .timeline, .side-windows-column .event-window { display: none; }
-
     /* ============================================================
        テーマの追加方法: 下の形でブロックを足し、JSの SKINS に名前を加える
        ============================================================ */
@@ -896,6 +913,13 @@
 </head>
 <body>
 
+  <svg id="moon-defs" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <radialGradient id="moon-dark" cx="35%" cy="35%" r="75%"><stop offset="0%" stop-color="#4a5568"/><stop offset="100%" stop-color="#1a202c"/></radialGradient>
+      <radialGradient id="moon-lit" cx="35%" cy="35%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></radialGradient>
+    </defs>
+  </svg>
+
   <header class="screen-top-taskbar">
     <div class="taskbar-left">
       <span class="status-indicator"></span>
@@ -913,105 +937,7 @@
     </div>
   </header>
 
-  <section class="chrono-telemetry-panel">
-    <!-- 1. DAY_PROGRESS -->
-    <div id="card-day" class="telemetry-card">
-      <div class="gauge-svg-container">
-        <svg class="gauge-svg" viewBox="0 0 36 36">
-          <circle class="gauge-bg-circle" cx="18" cy="18" r="15.9155"/>
-          <circle id="gauge-day-circle" class="gauge-fill-circle" cx="18" cy="18" r="15.9155"/>
-        </svg>
-      </div>
-      <div class="gauge-info">
-        <div class="gauge-header">
-          <span>DAY</span>
-          <span id="gauge-day-rem" class="gauge-header-right">-04:55 REMAIN</span>
-        </div>
-        <div class="gauge-value-main"><span id="gauge-day-val">79.5</span><span class="gauge-unit">%</span></div>
-        <div class="gauge-sub-label">DIURNAL</div>
-      </div>
-    </div>
-
-    <!-- 2. MONTH_PROGRESS -->
-    <div id="card-month" class="telemetry-card">
-      <div class="gauge-svg-container">
-        <svg class="gauge-svg" viewBox="0 0 36 36">
-          <circle class="gauge-bg-circle" cx="18" cy="18" r="15.9155"/>
-          <circle id="gauge-month-circle" class="gauge-fill-circle" cx="18" cy="18" r="15.9155"/>
-        </svg>
-      </div>
-      <div class="gauge-info">
-        <div class="gauge-header">
-          <span>MONTH</span>
-          <span id="gauge-month-days" class="gauge-header-right">17/31 DAYS</span>
-        </div>
-        <div class="gauge-value-main"><span id="gauge-month-val">54.2</span><span class="gauge-unit">%</span></div>
-        <div class="gauge-sub-label">CALENDAR CYCLE</div>
-      </div>
-    </div>
-
-    <!-- 3. YEAR_PROGRESS -->
-    <div id="card-year" class="telemetry-card">
-      <div class="gauge-svg-container">
-        <svg class="gauge-svg" viewBox="0 0 36 36">
-          <circle class="gauge-bg-circle" cx="18" cy="18" r="15.9155"/>
-          <circle id="gauge-year-circle" class="gauge-fill-circle" cx="18" cy="18" r="15.9155"/>
-        </svg>
-      </div>
-      <div class="gauge-info">
-        <div class="gauge-header">
-          <span>YEAR</span>
-          <span id="gauge-year-days" class="gauge-header-right">229/365 DAYS</span>
-        </div>
-        <div class="gauge-value-main"><span id="gauge-year-val">62.7</span><span class="gauge-unit">%</span></div>
-        <div class="gauge-sub-label">ANNUAL ORBIT</div>
-      </div>
-    </div>
-
-    <!-- 4. WEEK_CYCLE -->
-    <div id="card-week" class="telemetry-card">
-      <div class="gauge-svg-container">
-        <svg class="gauge-svg" viewBox="0 0 36 36">
-          <circle class="gauge-bg-circle" cx="18" cy="18" r="15.9155"/>
-          <circle id="gauge-week-circle" class="gauge-fill-circle" cx="18" cy="18" r="15.9155"/>
-        </svg>
-      </div>
-      <div class="gauge-info">
-        <div class="gauge-header">
-          <span>WEEK // ISO</span>
-          <span id="week-rate-percent" class="gauge-header-right">64.2%</span>
-        </div>
-        <div style="display: flex; align-items: baseline; gap: 2px;">
-          <span style="font-size: 0.6em; font-weight: 700; color: var(--accent-gray); margin-right: 2px;">W-</span>
-          <span id="week-current-val" class="week-fraction-main">34</span>
-          <span style="font-size: 0.65em; color: var(--accent-gray); font-weight: 700;">/</span>
-          <span id="week-total-val" style="font-size: 0.65em; color: var(--text-sub); font-weight: 700;">53</span>
-          <span style="font-size: 0.5em; font-weight: 700; color: var(--accent-gray); margin-left: 4px;">WEEKS</span>
-        </div>
-        <div class="gauge-sub-label">ISO 8601</div>
-      </div>
-    </div>
-
-    <!-- 5. LUNAR_PHASE -->
-    <div id="card-moon" class="telemetry-card">
-      <div class="gauge-svg-container">
-        <svg class="gauge-svg" viewBox="0 0 36 36">
-          <circle class="gauge-bg-circle" cx="18" cy="18" r="15.9155"/>
-          <circle id="gauge-moon-circle" class="gauge-fill-circle" cx="18" cy="18" r="15.9155"/>
-        </svg>
-      </div>
-      <div class="gauge-info">
-        <div class="gauge-header">
-          <span>LUNAR</span>
-          <span class="gauge-header-right">29.5D</span>
-        </div>
-        <div class="gauge-value-main">
-          <span class="gauge-unit">AGE</span>
-          <span id="gauge-moon-age">4.2</span>
-        </div>
-        <div class="gauge-sub-label" id="gauge-moon-name">WAXING CRESCENT</div>
-      </div>
-    </div>
+  <section class="chrono-telemetry-panel" id="telemetry-panel">
   </section>
 
   <section id="control-bar" class="screen-control-bar">
@@ -1036,13 +962,13 @@
   <footer class="screen-bottom-taskbar">
     <div class="footer-left-status">
       <span id="api-status">API: CONNECTING...</span>
-      <span id="build-version-tag" style="opacity: 0.8; font-weight: 600;">ver.20260817222833000</span>
+      <span id="build-version-tag">ver.20260817222833000</span>
     </div>
     <div class="timeline" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span><i id="timeline-now"></i></div>
     <div class="footer-right-status">
       <div id="grid-status">LAYOUT: 3-WINDOW</div>
       <div id="holiday-count">HOLIDAYS: --</div>
-      <div style="display:flex; gap:10px;">
+      <div class="footer-tools">
         <button id="config-trigger" class="debug-toggle-btn" type="button">[CFG]</button>
         <button id="debug-trigger" class="debug-toggle-btn" type="button">[DBG]</button>
       </div>
@@ -1050,7 +976,7 @@
   </footer>
 
   <!-- Debug OS Window -->
-  <div id="debug-window" class="os-floating-window" style="left: calc(50% - 220px);">
+  <div id="debug-window" class="os-floating-window">
     <div id="debug-header" class="os-win-header">
       <span>[SYSTEM_DIAGNOSTICS]</span>
       <button id="debug-close" class="os-win-close" type="button">X</button>
@@ -1090,9 +1016,9 @@
         <label>OVERRIDE_FULL_MOON</label>
         <input type="date" id="dbg-fullmoon-date" class="os-input">
       </div>
-      <div style="font-size: 0.65rem; color: var(--accent-gray); line-height: 1.3;">※ 新月・満月指定は当日以外の日に有効です。</div>
-      <div style="display:flex; flex-direction:column; gap:4px;">
-        <label style="color:var(--text-sub);">LOGS</label>
+      <div class="os-note">※ 新月・満月指定は当日以外の日に有効です。</div>
+      <div class="os-stack">
+        <label class="os-label">LOGS</label>
         <textarea id="dbg-logs" class="os-input os-logs" readonly></textarea>
       </div>
       <button id="dbg-reset-btn" class="tac-btn os-wide" type="button">RESET</button>
@@ -1100,7 +1026,7 @@
   </div>
 
   <!-- Config OS Window -->
-  <div id="config-window" class="os-floating-window" style="left: calc(50% + 15px);">
+  <div id="config-window" class="os-floating-window">
     <div id="config-header" class="os-win-header">
       <span>[LIVE_STYLING]</span>
       <button id="config-close" class="os-win-close" type="button">X</button>
@@ -1108,28 +1034,21 @@
     <div class="os-win-body">
       <div id="cfg-rows"></div>
 
-      <hr style="border:0; border-top:1px solid var(--window-border); margin:4px 0;">
-      
-      <!-- 4. テーマ保存・復元 -->
+      <hr class="os-rule">
       <div class="os-win-row">
         <label>THEME_SLOT (1-5)</label>
         <select id="cfg-slot-select" class="os-input">
-          <option value="0">SLOT 1: [EMPTY]</option>
-          <option value="1">SLOT 2: [EMPTY]</option>
-          <option value="2">SLOT 3: [EMPTY]</option>
-          <option value="3">SLOT 4: [EMPTY]</option>
-          <option value="4">SLOT 5: [EMPTY]</option>
         </select>
       </div>
       <div class="os-win-row">
         <label>NAME</label>
         <input type="text" id="cfg-theme-name" placeholder="Theme 01" class="os-input">
       </div>
-      <div style="display:flex; gap:6px;">
+      <div class="os-buttons">
         <button id="cfg-save-btn" class="tac-btn os-wide" type="button">SAVE</button>
         <button id="cfg-load-btn" class="tac-btn os-wide" type="button">LOAD</button>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div class="os-buttons">
         <button id="cfg-export-btn" class="tac-btn os-wide" type="button">EXPORT</button>
         <button id="cfg-import-btn" class="tac-btn os-wide" type="button">IMPORT</button>
       </div>
@@ -1158,6 +1077,7 @@
 
       const systemLogs = [];
 
+      /* ========== ログ ========== */
       const logMessage = (msg) => {
         const timeStr = new Date().toTimeString().split(' ')[0];
         systemLogs.push(`[${timeStr}] ${msg}`);
@@ -1174,7 +1094,6 @@
       const liveDateTimeEl = $('live-date-time');
       const liveDayEl = $('live-day');
       const displayDateEl = $('display-date');
-      const modeTextEl = $('mode-text');
       const viewContainerEl = $('view-container');
       const apiStatusEl = $('api-status');
       const gridStatusEl = $('grid-status');
@@ -1197,61 +1116,55 @@
       const configClose = $('config-close');
       const configHeader = $('config-header');
 
-      const gaugeDayCircle = $('gauge-day-circle');
-      const gaugeDayVal = $('gauge-day-val');
-      const gaugeDayRem = $('gauge-day-rem');
-      const gaugeMonthCircle = $('gauge-month-circle');
-      const gaugeMonthVal = $('gauge-month-val');
-      const gaugeMonthDays = $('gauge-month-days');
-      const gaugeYearCircle = $('gauge-year-circle');
-      const gaugeYearVal = $('gauge-year-val');
-      const gaugeYearDays = $('gauge-year-days');
-      
-      const gaugeWeekCircle = $('gauge-week-circle');
-      const weekCurrentVal = $('week-current-val');
-      const weekTotalVal = $('week-total-val');
-      const weekRatePercent = $('week-rate-percent');
+      /* ===== 指標カード: id, 見出し, 右肩, 値のHTML, 補足 ===== */
+      const percentValue = '<div class="gauge-value-main"><span data-f="value"></span><span class="gauge-unit">%</span></div>';
+      const TELEMETRY_CARDS = [
+        ['day', 'DAY', '', percentValue, 'DIURNAL'],
+        ['month', 'MONTH', '', percentValue, 'CALENDAR CYCLE'],
+        ['year', 'YEAR', '', percentValue, 'ANNUAL ORBIT'],
+        ['week', 'WEEK // ISO', '', '<div class="week-row"><span class="week-mark">W-</span><span data-f="value" class="week-fraction-main"></span><span class="week-slash">/</span><span data-f="total" class="week-total"></span><span class="week-label">WEEKS</span></div>', 'ISO 8601'],
+        ['moon', 'LUNAR', '29.5D', '<div class="gauge-value-main"><span class="gauge-unit">AGE</span> <span data-f="value"></span></div>', '']
+      ];
+      const circle = (name) => `<circle class="${name}" cx="18" cy="18" r="15.9155"/>`;
 
-      const gaugeMoonCircle = $('gauge-moon-circle');
-      const gaugeMoonAge = $('gauge-moon-age');
-      const gaugeMoonName = $('gauge-moon-name');
+      $('telemetry-panel').innerHTML = TELEMETRY_CARDS.map(([id, title, head, valueHtml, sub]) => `
+        <div id="card-${id}" class="telemetry-card">
+          <div class="gauge-svg-container">
+            <svg class="gauge-svg" viewBox="0 0 36 36">${circle('gauge-bg-circle')}${circle('gauge-fill-circle')}</svg>
+          </div>
+          <div class="gauge-info">
+            <div class="gauge-header"><span>${title}</span><span class="gauge-header-right" data-f="head">${head}</span></div>
+            ${valueHtml}
+            <div class="gauge-sub-label" data-f="sub">${sub}</div>
+          </div>
+        </div>`).join('');
 
-      const cardDay = $('card-day');
-      const cardMonth = $('card-month');
-      const cardYear = $('card-year');
-      const cardWeek = $('card-week');
-      const cardMoon = $('card-moon');
+      const setCard = (id, percent, fields) => {
+        const card = $(`card-${id}`);
+        card.style.setProperty('--card-progress', `${percent.toFixed(1)}%`);
+        card.querySelector('.gauge-fill-circle').style.strokeDashoffset = (100 - percent).toFixed(2);
+        Object.entries(fields).forEach(([name, text]) => { card.querySelector(`[data-f="${name}"]`).textContent = text; });
+      };
 
-      /* ホログラムポップアップ */
+      /* マウス操作時のみ、カードを拡大表示 */
       const cards = document.querySelectorAll('.telemetry-card');
-      cards.forEach((card, index, list) => {
+      cards.forEach((card, index) => {
         let popup = null;
         card.addEventListener('mouseenter', () => {
           if (popup || !window.matchMedia('(hover: hover)').matches) return;
-          card.classList.add('is-dimmed');
           const rect = card.getBoundingClientRect();
           popup = card.cloneNode(true);
-          popup.classList.remove('is-dimmed');
           popup.classList.add('hologram-popup-overlay');
-          
-          let translateX = '-50%';
-          if (index === 0) {
-            translateX = '-10%';
-          } else if (index === list.length - 1) {
-            translateX = '-90%';
-          }
-          popup.style.setProperty('--translate-x', translateX);
-
+          popup.style.setProperty('--translate-x', index === 0 ? '-10%' : index === cards.length - 1 ? '-90%' : '-50%');
           popup.style.left = `${rect.left + rect.width / 2}px`;
           popup.style.top = `${rect.bottom}px`;
+          card.classList.add('is-dimmed');
           document.body.appendChild(popup);
         });
         card.addEventListener('mouseleave', () => {
           card.classList.remove('is-dimmed');
-          if (popup) {
-            popup.remove();
-            popup = null;
-          }
+          popup?.remove();
+          popup = null;
         });
       });
 
@@ -1326,7 +1239,7 @@
         const themes = loadJson('cb_theme_slots', []);
         for (let i = 0; i < 5; i++) {
           const slotData = themes[i];
-          const opt = cfgSlotSelect.options[i];
+          const opt = cfgSlotSelect.options[i] || cfgSlotSelect.appendChild(new Option('', i));
           if (slotData) {
             opt.textContent = `SLOT ${i + 1}: ${slotData.name}`;
           } else {
@@ -1392,6 +1305,7 @@
       applyConfigValues({ ...defaultConfig, ...loadJson('cb_current_config', {}) }, false);
       updateSlotDropdownLabels();
 
+      /* ========== デバッグ/設定ウィンドウ ========== */
       const makeDraggable = (winEl, headerEl) => {
         let offset = null;
         headerEl.addEventListener('pointerdown', (e) => {
@@ -1524,73 +1438,27 @@
         }
       };
 
+      /* phase: 0=新月, 0.25=上弦, 0.5=満月, 0.75=下弦。グラデーションは body の #moon-defs */
       const buildMoonSvgHtml = (phase) => {
-        const isNewMoon = phase === 0;
-        const isFullMoon = phase === 0.5;
+        const disc = (fill) => `<circle cx="12" cy="12" r="10" fill="${fill}" />`;
+        const ring = (color) => `<circle cx="12" cy="12" r="10" fill="none" stroke="${color}" stroke-width="0.8" />`;
+        let body;
 
-        const uid = 'm_' + Math.random().toString(36).substring(2, 9);
-
-        if (isNewMoon) {
-          return `
-            <svg viewBox="0 0 24 24" style="width:100%; height:100%; display:block;">
-              <defs>
-                <radialGradient id="${uid}-dark" cx="35%" cy="35%" r="75%">
-                  <stop offset="0%" stop-color="#4a5568" />
-                  <stop offset="100%" stop-color="#1a202c" />
-                </radialGradient>
-              </defs>
-              <circle cx="12" cy="12" r="10" fill="url(#${uid}-dark)" />
-              <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" />
-            </svg>
-          `;
+        if (phase === 0) {
+          body = disc('url(#moon-dark)') + ring('rgba(255,255,255,0.15)');
+        } else if (phase === 0.5) {
+          body = disc('url(#moon-lit)') + ring('rgba(0,0,0,0.2)');
+        } else {
+          // 満ちる側を描き、欠ける側は左右反転
+          const waxing = phase < 0.5;
+          const p = waxing ? phase : 1 - phase;
+          const rx = Math.abs(Math.cos(p * 2 * Math.PI)) * 10;
+          const mirror = waxing ? '' : ' transform="translate(24 0) scale(-1 1)"';
+          body = disc('url(#moon-dark)')
+            + `<path d="M 12 2 A 10 10 0 0 1 12 22 A ${rx} 10 0 0 ${p > 0.25 ? 1 : 0} 12 2 Z"${mirror} fill="url(#moon-lit)" />`
+            + ring('rgba(0,0,0,0.25)');
         }
-
-        if (isFullMoon) {
-          return `
-            <svg viewBox="0 0 24 24" style="width:100%; height:100%; display:block;">
-              <defs>
-                <radialGradient id="${uid}-lit" cx="35%" cy="35%" r="75%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="70%" stop-color="#e2e8f0" />
-                  <stop offset="100%" stop-color="#94a3b8" />
-                </radialGradient>
-              </defs>
-              <circle cx="12" cy="12" r="10" fill="url(#${uid}-lit)" />
-              <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" />
-            </svg>
-          `;
-        }
-
-        const waxing = phase < 0.5;
-        const p = waxing ? phase : 1 - phase;
-        const sweep = p > 0.25 ? 1 : 0;
-        const rx = Math.abs(Math.cos(p * 2 * Math.PI)) * 10;
-        const pathD = `M 12 2 A 10 10 0 0 1 12 22 A ${rx} 10 0 0 ${sweep} 12 2 Z`;
-        const mirror = waxing ? '' : ' transform="translate(24 0) scale(-1 1)"';
-
-        return `
-          <svg viewBox="0 0 24 24" style="width:100%; height:100%; display:block;">
-            <defs>
-              <radialGradient id="${uid}-base" cx="35%" cy="35%" r="75%">
-                <stop offset="0%" stop-color="#4a5568" />
-                <stop offset="100%" stop-color="#1a202c" />
-              </radialGradient>
-              <radialGradient id="${uid}-bright" cx="35%" cy="35%" r="75%">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="70%" stop-color="#e2e8f0" />
-                <stop offset="100%" stop-color="#94a3b8" />
-              </radialGradient>
-              <clipPath id="${uid}-clip">
-                <circle cx="12" cy="12" r="10" />
-              </clipPath>
-            </defs>
-            <circle cx="12" cy="12" r="10" fill="url(#${uid}-base)" />
-            <g clip-path="url(#${uid}-clip)">
-              <path d="${pathD}"${mirror} fill="url(#${uid}-bright)" />
-            </g>
-            <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8" />
-          </svg>
-        `;
+        return `<svg class="moon-icon" viewBox="0 0 24 24">${body}</svg>`;
       };
 
       /* ===== 天体計算 (外部ライブラリ不要) ===== */
@@ -1744,85 +1612,56 @@
       };
 
       const getMoonPhaseName = (age) => {
-        if (age < 1.0 || age > 28.5) return { name: 'NEW MOON' };
-        if (age < 6.5) return { name: 'WAXING CRESCENT' };
-        if (age < 8.5) return { name: 'FIRST QUARTER' };
-        if (age < 13.5) return { name: 'WAXING GIBBOUS' };
-        if (age < 16.0) return { name: 'FULL MOON' };
-        if (age < 21.5) return { name: 'WANING GIBBOUS' };
-        if (age < 23.5) return { name: 'LAST QUARTER' };
-        return { name: 'WANING CRESCENT' };
+        if (age < 1.0 || age > 28.5) return 'NEW MOON';
+        if (age < 6.5) return 'WAXING CRESCENT';
+        if (age < 8.5) return 'FIRST QUARTER';
+        if (age < 13.5) return 'WAXING GIBBOUS';
+        if (age < 16.0) return 'FULL MOON';
+        if (age < 21.5) return 'WANING GIBBOUS';
+        if (age < 23.5) return 'LAST QUARTER';
+        return 'WANING CRESCENT';
       };
 
       const getISOWeekDetails = (d) => {
-        const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-        const dayNum = target.getUTCDay() || 7;
-        target.setUTCDate(target.getUTCDate() + 4 - dayNum);
-        const isoYear = target.getUTCFullYear();
-        const yearStart = new Date(Date.UTC(isoYear, 0, 1));
-        const weekNo = Math.ceil((((target - yearStart) / 86400000) + 1) / 7);
-        const dec28 = new Date(Date.UTC(isoYear, 11, 28));
-        const dec28Day = dec28.getUTCDay() || 7;
-        dec28.setUTCDate(dec28.getUTCDate() + 4 - dec28Day);
-        const totalWeeks = Math.ceil((((dec28 - new Date(Date.UTC(dec28.getUTCFullYear(), 0, 1))) / 86400000) + 1) / 7);
-        return { weekNo, totalWeeks };
+        // その週の木曜日が属する年が ISO 週の年。12/28 は常に最終週
+        const weekOf = (utc) => {
+          const thursday = new Date(utc);
+          thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+          const isoYear = thursday.getUTCFullYear();
+          return { isoYear, weekNo: Math.ceil(((thursday - Date.UTC(isoYear, 0, 1)) / 86400000 + 1) / 7) };
+        };
+        const { isoYear, weekNo } = weekOf(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        return { weekNo, totalWeeks: weekOf(Date.UTC(isoYear, 11, 28)).weekNo };
       };
 
       const updateTelemetryMetrics = (now) => {
-        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const endOfDay = startOfDay + 86400000;
-        const nowTime = now.getTime();
-        const dayPct = Math.min(100, Math.max(0, ((nowTime - startOfDay) / 86400000) * 100));
-        
-        gaugeDayCircle.style.strokeDashoffset = (100 - dayPct).toFixed(2);
-        gaugeDayVal.textContent = dayPct.toFixed(1);
-        cardDay.style.setProperty('--card-progress', `${dayPct.toFixed(1)}%`);
-
-        const remSecTotal = Math.max(0, Math.floor((endOfDay - nowTime) / 1000));
-        const remH = String(Math.floor(remSecTotal / 3600)).padStart(2, '0');
-        const remM = String(Math.floor((remSecTotal % 3600) / 60)).padStart(2, '0');
-        gaugeDayRem.textContent = `-${remH}:${remM} REMAIN`;
-
         const y = now.getFullYear();
         const m = now.getMonth();
-        const startOfMonth = new Date(y, m, 1).getTime();
-        const endOfMonth = new Date(y, m + 1, 1).getTime();
-        const monthPct = Math.min(100, Math.max(0, ((nowTime - startOfMonth) / (endOfMonth - startOfMonth)) * 100));
-        const totalDaysInMonth = new Date(y, m + 1, 0).getDate();
-        
-        gaugeMonthCircle.style.strokeDashoffset = (100 - monthPct).toFixed(2);
-        gaugeMonthVal.textContent = monthPct.toFixed(1);
-        cardMonth.style.setProperty('--card-progress', `${monthPct.toFixed(1)}%`);
-        gaugeMonthDays.textContent = `${String(now.getDate()).padStart(2, '0')}/${totalDaysInMonth} DAYS`;
+        const d = now.getDate();
+        const pad = (n, width = 2) => String(n).padStart(width, '0');
+        const clamp = (v) => Math.min(100, Math.max(0, v));
+        const progress = (start, end) => clamp(((now - start) / (end - start)) * 100);
 
-        const startOfYear = new Date(y, 0, 1).getTime();
-        const endOfYear = new Date(y + 1, 0, 1).getTime();
-        const yearPct = Math.min(100, Math.max(0, ((nowTime - startOfYear) / (endOfYear - startOfYear)) * 100));
-        const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
-        const totalDaysInYear = isLeap ? 366 : 365;
-        const dayOfYear = Math.floor((nowTime - startOfYear) / 86400000) + 1;
-        
-        gaugeYearCircle.style.strokeDashoffset = (100 - yearPct).toFixed(2);
-        gaugeYearVal.textContent = yearPct.toFixed(1);
+        const dayEnd = new Date(y, m, d + 1);
+        const dayPct = progress(new Date(y, m, d), dayEnd);
+        const remMin = Math.max(0, Math.floor((dayEnd - now) / 60000));
+        setCard('day', dayPct, { value: dayPct.toFixed(1), head: `-${pad(Math.floor(remMin / 60))}:${pad(remMin % 60)} REMAIN` });
+
+        const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
+        setCard('month', monthPct, { value: monthPct.toFixed(1), head: `${pad(d)}/${new Date(y, m + 1, 0).getDate()} DAYS` });
+
+        const yearPct = progress(new Date(y, 0, 1), new Date(y + 1, 0, 1));
+        const dayOfYear = (Date.UTC(y, m, d) - Date.UTC(y, 0, 0)) / 86400000;
+        const daysInYear = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400000;
+        setCard('year', yearPct, { value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear} DAYS` });
         $('timeline-now').style.left = `${yearPct}%`;
-        cardYear.style.setProperty('--card-progress', `${yearPct.toFixed(1)}%`);
-        gaugeYearDays.textContent = `${String(dayOfYear).padStart(3, '0')}/${totalDaysInYear} DAYS`;
 
         const { weekNo, totalWeeks } = getISOWeekDetails(now);
-        const weekRate = Math.min(100, Math.max(0, (weekNo / totalWeeks) * 100));
-        gaugeWeekCircle.style.strokeDashoffset = (100 - weekRate).toFixed(2);
-        weekRatePercent.textContent = `${weekRate.toFixed(1)}%`;
-        cardWeek.style.setProperty('--card-progress', `${weekRate.toFixed(1)}%`);
-        weekCurrentVal.textContent = String(weekNo).padStart(2, '0');
-        weekTotalVal.textContent = String(totalWeeks).padStart(2, '0');
+        const weekPct = clamp((weekNo / totalWeeks) * 100);
+        setCard('week', weekPct, { value: pad(weekNo), total: pad(totalWeeks), head: `${weekPct.toFixed(1)}%` });
 
         const moonAge = getMoonAge(now);
-        const moonPhaseInfo = getMoonPhaseName(moonAge);
-        const moonPct = (moonAge / SYNODIC_MONTH) * 100;
-        gaugeMoonCircle.style.strokeDashoffset = (100 - moonPct).toFixed(2);
-        gaugeMoonAge.textContent = moonAge.toFixed(1);
-        cardMoon.style.setProperty('--card-progress', `${moonPct.toFixed(1)}%`);
-        gaugeMoonName.textContent = moonPhaseInfo.name;
+        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, { value: moonAge.toFixed(1), sub: getMoonPhaseName(moonAge) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
@@ -1832,6 +1671,7 @@
       };
 
       /* 現在時刻 (デバッグ指定を反映) */
+      /* ========== 時計 ========== */
       const getNow = () => {
         const now = new Date();
         if (!debugModeActive) return now;
@@ -1885,7 +1725,6 @@
         lastDateKey = currentDateKey;
       };
 
-
       const SKINS = ['classic', 'mono'];
       let currentSkin = 'classic';
 
@@ -1931,6 +1770,7 @@
         window.history.pushState(null, '', `${window.location.pathname}?${params.toString()}`);
       };
 
+      /* ========== テーマ ========== */
       const applyTheme = (theme, updateUrl = true) => {
         currentTheme = theme;
         if (theme === 'dark') {
@@ -1971,6 +1811,7 @@
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
       const formatDateKey = (year, month, day) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
+      /* ========== 画面の組み立て ========== */
       const buildLegendHtml = () => `
         <div class="legend-inline-bar">
           <span class="legend-inline-item">
@@ -2025,7 +1866,7 @@
           if (isMain) {
             let tag;
             if (isOtherMonth) tag = i < startDayIndex ? 'PREV' : 'NEXT';
-            else if (isToday) tag = `<span style="width:20px; height:20px; display:inline-block; vertical-align:middle;">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
+            else if (isToday) tag = `<span class="today-moon">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
             else if (isPast) tag = 'LOG';
             else tag = holidayName ? 'HLD' : 'QUE';
             tagHtml = `<span class="cell-tag">${tag}</span>`;
