@@ -521,10 +521,9 @@
     .footer-tools { display: flex; gap: 10px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
     .week-row { display: flex; align-items: baseline; gap: 2px; font-weight: 700; color: var(--accent-gray); }
-    .week-mark { font-size: 0.6em; margin-right: 2px; }
+    .week-mark { font-size: 1.1em; color: var(--text-main); font-weight: 400; margin-right: -2px; }
     .week-slash { font-size: 0.65em; }
     .week-total { font-size: 0.65em; color: var(--text-sub); }
-    .week-label { font-size: 0.5em; margin-left: 4px; }
     .moon-icon { width: 100%; height: 100%; display: block; }
     .today-moon { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
 
@@ -830,6 +829,9 @@
     /* 年間の目盛りにも四半期の区切りを太く */
     .timeline span:nth-child(3n + 1) { border-left-width: 3px; }
 
+    /* 現在位置の線は、月の文字に重ねない */
+    :root[data-skin] .timeline i { top: auto; height: 9px; }
+
     /* ----- 期間の移動はヘッダー中央に置く ----- */
     .screen-top-taskbar { align-items: center; }
     .taskbar-left { flex: 1; }
@@ -897,7 +899,7 @@
       <span id="api-status">API: CONNECTING...</span>
       <span id="build-version-tag">ver.20260817222833000</span>
     </div>
-    <div class="timeline" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span><i id="timeline-now"></i></div>
+    <div class="timeline" aria-hidden="true"><span>M01</span><span>M02</span><span>M03</span><span>M04</span><span>M05</span><span>M06</span><span>M07</span><span>M08</span><span>M09</span><span>M10</span><span>M11</span><span>M12</span><i id="timeline-now"></i></div>
     <div class="footer-right-status">
       <div id="next-holiday"></div>
       <div class="footer-tools">
@@ -1052,7 +1054,7 @@
         ['day', 'DAY', '', percentValue, ''],
         ['month', 'MONTH', '', percentValue, ''],
         ['year', 'YEAR', '', percentValue, ''],
-        ['week', 'WEEK // ISO', '', '<div class="week-row"><span class="week-mark">W-</span><span data-f="value" class="week-fraction-main"></span><span class="week-slash">/</span><span data-f="total" class="week-total"></span><span class="week-label">WEEKS</span></div>', ''],
+        ['week', 'WEEK', '', '<div class="week-row"><span class="week-mark">W</span><span data-f="value" class="week-fraction-main"></span><span class="week-slash">/</span><span data-f="total" class="week-total"></span></div>', ''],
         ['moon', 'LUNAR', '', '<div class="gauge-value-main"><span class="gauge-unit">AGE</span> <span data-f="value"></span></div>', '']
       ];
       const circle = (name) => `<circle class="${name}" cx="18" cy="18" r="15.9155"/>`;
@@ -1064,7 +1066,7 @@
             <svg class="gauge-svg" viewBox="0 0 36 36">${circle('gauge-bg-circle')}${circle('gauge-fill-circle')}</svg>
           </div>
           <div class="gauge-info">
-            <div class="gauge-header"><span>${title}</span><span class="gauge-header-right" data-f="head">${head}</span></div>
+            <div class="gauge-header"><span data-f="title">${title}</span><span class="gauge-header-right" data-f="head">${head}</span></div>
             ${valueHtml}
             <div class="gauge-sub-label" data-f="sub">${sub}</div>
           </div>
@@ -1562,16 +1564,16 @@
         const remMin = Math.max(0, Math.floor((dayEnd - now) / 60000));
         const sun = getSolarOrbitParams(now);
         const hm = (t) => `${pad(t.getHours())}:${pad(t.getMinutes())}`;
-        setCard('day', dayPct, [24, now.getHours()], { sub: `↑${hm(sun.rise)} ↓${hm(sun.set)}`, value: dayPct.toFixed(1), head: `-${pad(Math.floor(remMin / 60))}:${pad(remMin % 60)} REMAIN` });
+        setCard('day', dayPct, [24, now.getHours()], { title: `DAY D${pad(d)}`, sub: `↑${hm(sun.rise)} ↓${hm(sun.set)}`, value: dayPct.toFixed(1), head: `-${pad(Math.floor(remMin / 60))}:${pad(remMin % 60)}` });
 
         const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
         const daysInMonth = new Date(y, m + 1, 0).getDate();
-        setCard('month', monthPct, [daysInMonth, d - 1], { sub: `${daysInMonth - d} DAYS LEFT`, value: monthPct.toFixed(1), head: `${pad(d)}/${daysInMonth} DAYS` });
+        setCard('month', monthPct, [daysInMonth, d - 1], { title: `MONTH ${monthCode(m)}`, sub: `${daysInMonth - d} DAYS LEFT`, value: monthPct.toFixed(1), head: `${pad(d)}/${daysInMonth}` });
 
         const yearPct = progress(new Date(y, 0, 1), new Date(y + 1, 0, 1));
         const dayOfYear = (Date.UTC(y, m, d) - Date.UTC(y, 0, 0)) / 86400000;
         const daysInYear = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400000;
-        setCard('year', yearPct, [12, m], { sub: `${daysInYear - dayOfYear} DAYS LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear} DAYS` });
+        setCard('year', yearPct, [12, m], { title: `YEAR Y${y}`, sub: `${daysInYear - dayOfYear} DAYS LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear}` });
         $('timeline-now').style.left = `${yearPct}%`;
 
         const { weekNo, totalWeeks } = getISOWeekDetails(now);
@@ -1737,6 +1739,8 @@
       const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
+      /* 表記は「英字+数字」で統一: Y年 M月 W週 D日 Q四半期 */
+      const monthCode = (month) => `M${String(month + 1).padStart(2, '0')}`;
       const formatDateKey = (year, month, day) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
       /* ========== 画面の組み立て ========== */
@@ -1841,7 +1845,7 @@
         const fiscalYear = String(month < FISCAL_START_MONTH ? year - 1 : year).slice(-2);
         const cells = [1, 2, 3, 4].map((q) => `<i class="${q === quarter ? 'now' : ''}"></i>`).join('');
         return `<div class="quarter-badge">
-          <div>Q${quarter}<span>FY${fiscalYear} Q${fiscal}</span></div>
+          <div>Q${quarter}<span>FY${fiscalYear}-Q${fiscal}</span></div>
           <div class="quarter-cells" aria-hidden="true">${cells}</div>
         </div>`;
       };
@@ -1871,7 +1875,7 @@
         const prevMonthDate = new Date(year, month - 1, 1);
         const nextMonthDate = new Date(year, month + 1, 1);
 
-        displayDateEl.textContent = `${year}.${String(month + 1).padStart(2, '0')}`;
+        displayDateEl.textContent = `Y${year} ${monthCode(month)}`;
         toggleViewBtn.textContent = 'YEAR';
 
 
@@ -1880,7 +1884,7 @@
             <div class="side-windows-column">
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>${prevMonthDate.getFullYear()}.${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}</div>
+                  <div>${monthCode(prevMonthDate.getMonth())} ${prevMonthDate.getFullYear()}</div>
                   ${buildDayCountHtml(prevMonthDate.getFullYear(), prevMonthDate.getMonth())}
                 </div>
                 <div class="sub-calendar-matrix">
@@ -1889,7 +1893,7 @@
               </div>
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>${nextMonthDate.getFullYear()}.${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}</div>
+                  <div>${monthCode(nextMonthDate.getMonth())} ${nextMonthDate.getFullYear()}</div>
                   ${buildDayCountHtml(nextMonthDate.getFullYear(), nextMonthDate.getMonth())}
                 </div>
                 <div class="sub-calendar-matrix">
@@ -1901,7 +1905,7 @@
             <div class="main-window-column">
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <h2 class="month-title">${String(month + 1).padStart(2, '0')}<span>/ ${MONTH_NAMES[month]} ${year}</span></h2>
+                  <h2 class="month-title">${monthCode(month)}<span>/ ${MONTH_NAMES[month]} ${year}</span></h2>
                   ${buildQuarterHtml(year, month)}
                   ${buildWorkSummaryHtml(year, month)}
                 </div>
@@ -1917,17 +1921,16 @@
       const renderYearView = () => {
         const year = currentDate.getFullYear();
 
-        displayDateEl.textContent = `${year}`;
+        displayDateEl.textContent = `Y${year}`;
         toggleViewBtn.textContent = 'MONTH';
 
 
         let yearCardsHtml = '<div class="year-grid-view">';
         for (let m = 0; m < 12; m++) {
-          const monthLabel = String(m + 1).padStart(2, '0');
           yearCardsHtml += `
             <div class="tac-window year-month-window" data-month="${m}">
               <div class="tac-window-header">
-                <div>${year}.${monthLabel}</div>
+                <div>${monthCode(m)}</div>
                 ${buildDayCountHtml(year, m)}
               </div>
               <div class="calendar-matrix">
