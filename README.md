@@ -41,7 +41,8 @@ Gemini でサンプルを作り、Claude Code で作り込んでいます。
 - FHD 前後の画面と 4K に合わせたレイアウト
 - ファイルを直接開くと `LOCAL`、GitHub Pages 以外のサーバーでは `DEV` の目印を表示
 - スマホ対応(左右スワイプで前後に移動)
-- `[CFG]` で表示の調整と保存、始業・終業の時刻の変更(初期値は 9:00〜18:00。ブラウザに保存し、テーマの保存枠には含まれない)
+- `[CFG]` で表示の調整と保存、始業・終業の時刻と観測地点の変更(初期値は 9:00〜18:00、仙台。ブラウザに保存し、テーマの保存枠には含まれない)
+- Web サーバー(GitHub Pages など)で開くと、対応するブラウザではアプリとしてインストールできる(オフライン用のキャッシュはなし)
 - `[DBG]` で日付や時刻などの上書き(`AUTO` テーマや拡大画面にも反映)
 
 期間の表記は「英字 + 数字」です(`Y`=年、`M`=月、`W`=週、`D`=日、`Q`=四半期)。
@@ -55,7 +56,7 @@ Gemini でサンプルを作り、Claude Code で作り込んでいます。
 次の2つだけ、ネットワークから読み込みます。
 
 - [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono)(JetBrains Mono)
-- [holidays-jp API](https://holidays-jp.github.io/)(祝日データ。取得後はブラウザに保存)
+- [holidays-jp API](https://holidays-jp.github.io/)(祝日データ。取得後はブラウザに保存し、開いたままでも1日1回取り直す)
 
 月の満ち欠けと太陽の計算は、ファイル内で行っています。
 
@@ -65,7 +66,7 @@ Gemini でサンプルを作り、Claude Code で作り込んでいます。
 
 | 変えたいもの | 場所 |
 | --- | --- |
-| 日の出・日の入りの観測地点 | `OBSERVER`(緯度・経度。時刻は端末のタイムゾーンで表示) |
+| 観測地点の初期値 | `DEFAULT_OBSERVER`(緯度・経度) |
 | 年度の開始月 | `FISCAL_START_MONTH` |
 | `AUTO` テーマの色と変化の時間 | `AUTO_COLORS`、`TWILIGHT_MS` |
 | 勤務時間の初期値 | `DEFAULT_WORK_HOURS` |
