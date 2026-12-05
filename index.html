@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-skin="mono">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -13,58 +13,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --accent: #00cc66;
-
-      /* 背景キャンバス */
-      --bg-screen: #e6ebf0;
       --bg-dot: rgba(50, 75, 100, 0.12);
-      --bg-window: #ffffff;
-      --window-border: rgba(15, 23, 42, 0.08);
 
-      /* Apple風 多層アンビエントシャドウ */
+      /* 影の濃さ (テーマの --window-shadow が参照) */
       --shadow-alpha: 0.08;
-      --window-shadow: 
-        0 1px 3px rgba(15, 23, 42, calc(var(--shadow-alpha) * 0.5)),
-        0 8px 16px -4px rgba(15, 23, 42, var(--shadow-alpha)),
-        0 24px 38px -8px rgba(15, 23, 42, calc(var(--shadow-alpha) * 1.25));
-
-      --bar-header: #1a222a;
-      --bar-header-text: #f0f4f8;
-      --bar-footer: #28333e;
-      --bar-footer-text: #d2dce6;
-      --border-dark: #222d36;
-      --border-light: #dbe4ec;
-      --th-bg: #232d36;
-      --th-text: #ffffff;
-      --th-weekend-bg: #161e24;
-      --th-weekend-text: #ff9988;
-      --text-main: #0f1418;
-      --text-sub: #4b5863;
-      --accent-gray: #627482;
-      --holiday-fill: #fff3e6;
-      --holiday-text: #b33900;
-      --today-badge-bg: #161e24;
-      --today-badge-text: #ffffff;
-      --today-holiday-badge-bg: #b33900;
-      
-      --past-badge-text: #7c8d9c;
-
-      --other-month-bg: #f8fafc;
-      --grid-line: #dce5ee;
-      --sub-th-bg: #232d36;
-      --gauge-track: #e2eaf0;
-      --gauge-fill: #232d36;
-      --gauge-accent: #00aa55;
-      --telemetry-bg: #ffffff;
-      --telemetry-border: rgba(15, 23, 42, 0.08);
-      --telemetry-accent: #00aa55;
-      --moon-badge-bg: rgba(15, 23, 42, 0.06);
-      --moon-badge-text: #11161b;
-
-      --today-progress-fill: rgba(15, 23, 42, 0.045);
-
-      --control-bar-past: linear-gradient(90deg, #d8e2ec 0%, #ffffff 100%);
-      --control-bar-future: linear-gradient(90deg, #ffffff 0%, #d8e2ec 100%);
 
       /* ソーラーテレメトリ */
       --solar-progress-fill: rgba(15, 23, 42, 0.035);
@@ -73,14 +25,11 @@
       --solar-shadow-core: rgba(15, 23, 42, 0.22);
       --solar-shadow-ambient: rgba(15, 23, 42, 0.10);
 
-      --today-cell-border: rgba(15, 23, 42, 0.16);
-
       /* 動的レイアウト・サイズ制御用変数 */
       --viewport-width-vw: 82vw;
       --viewport-max-width: 1400px;
       --header-height-multiplier: 1.0;
       --telemetry-height-multiplier: 1.0;
-      --control-bar-height-multiplier: 1.0;
       --footer-height-multiplier: 1.0;
       --today-float-offset: 0.45em;
       --side-column-width: 22.5%;
@@ -91,60 +40,13 @@
     }
 
     [data-theme="dark"] {
-      --bg-screen: #06090d;
       --bg-dot: rgba(180, 205, 230, 0.08);
-      --bg-window: #10161d;
-      --window-border: rgba(255, 255, 255, 0.08);
-      --window-shadow: 
-        0 1px 3px rgba(0, 0, 0, calc(var(--shadow-alpha) * 3.5)),
-        0 10px 24px -4px rgba(0, 0, 0, calc(var(--shadow-alpha) * 4.5)),
-        0 28px 48px -8px rgba(0, 0, 0, calc(var(--shadow-alpha) * 5.5));
-
-      --bar-header: #141c24;
-      --bar-header-text: #edf2f6;
-      --bar-footer: #121820;
-      --bar-footer-text: #a8bcca;
-      --border-dark: #3a4754;
-      --border-light: #1b242e;
-      --th-bg: #182028;
-      --th-text: #ccd6dd;
-      --th-weekend-bg: #0f161c;
-      --th-weekend-text: #ff7766;
-      --text-main: #edf2f6;
-      --text-sub: #90a3b2;
-      --accent-gray: #6d8191;
-      --holiday-fill: #241406;
-      --holiday-text: #ff8c3b;
-      --today-badge-bg: #edf2f6;
-      --today-badge-text: #06090d;
-      --today-holiday-badge-bg: #b33900;
-
-      --past-badge-text: #617382;
-
-      --other-month-bg: #0c1117;
-      --grid-line: #18222b;
-      --sub-th-bg: #182028;
-      --gauge-track: #151e27;
-      --gauge-fill: var(--accent);
-      --gauge-accent: #00ff88;
-      --telemetry-bg: #10161d;
-      --telemetry-border: rgba(255, 255, 255, 0.08);
-      --telemetry-accent: var(--accent);
-      --moon-badge-bg: rgba(255, 255, 255, 0.08);
-      --moon-badge-text: #edf2f6;
-
-      --control-bar-past: linear-gradient(90deg, #18222b 0%, #10161d 100%);
-      --control-bar-future: linear-gradient(90deg, #10161d 0%, #18222b 100%);
-
-      --today-progress-fill: rgba(255, 255, 255, 0.055);
 
       --solar-progress-fill: rgba(255, 255, 255, 0.035);
       --solar-curve-stroke: rgba(255, 255, 255, 0.20);
       --solar-base-line: rgba(255, 255, 255, 0.10);
       --solar-shadow-core: rgba(255, 255, 255, 0.35);
       --solar-shadow-ambient: rgba(255, 255, 255, 0.15);
-
-      --today-cell-border: rgba(255, 255, 255, 0.22);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -196,8 +98,8 @@
         0 0, 
         100% 0, 
         100% 100%, 
-        calc(100% - 240px) 100%, 
-        calc(100% - 264px) calc(26px * var(--header-height-multiplier)), 
+        calc(100% - 270px) 100%, 
+        calc(100% - 294px) calc(26px * var(--header-height-multiplier)), 
         0 calc(26px * var(--header-height-multiplier))
       );
       display: flex;
@@ -252,7 +154,7 @@
     }
 
     .taskbar-clock-section {
-      width: 240px;
+      width: 270px;
       height: calc(52px * var(--header-height-multiplier));
       min-height: 28px;
       display: flex;
@@ -345,21 +247,6 @@
       animation: shadowBreathPulse 1.8s infinite ease-in-out !important;
     }
 
-    .telemetry-card::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      width: var(--card-progress, 0%);
-      background: var(--today-progress-fill);
-      z-index: 1;
-      pointer-events: none;
-      transition: width 0.3s ease;
-    }
-    .telemetry-card::before {
-      content: ''; position: absolute; top: 0; left: 0; width: 26px; height: 3.5px;
-      background: var(--telemetry-accent);
-      z-index: 3;
-    }
     .telemetry-card > * { position: relative; z-index: 2; }
 
     .gauge-svg-container { width: 54px; height: 54px; flex-shrink: 0; }
@@ -381,43 +268,8 @@
     .gauge-sub-label { font-size: 0.72rem; color: var(--text-sub); font-weight: 500; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .week-fraction-main { font-size: 1.4rem; font-weight: 700; color: var(--text-main); }
 
-    /* 3. CONTROL BAR */
-    .screen-control-bar {
-      width: var(--viewport-width-vw);
-      max-width: var(--viewport-max-width);
-      margin: 0 auto 14px auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-window);
-      border: 1px solid var(--window-border);
-      box-shadow: var(--window-shadow);
-      padding: calc(12px * var(--control-bar-height-multiplier)) 22px;
-      transition: background 0.15s ease;
-      flex-shrink: 0;
-    }
-    .screen-control-bar.is-past { background: var(--control-bar-past); }
-    .screen-control-bar.is-future { background: var(--control-bar-future); }
 
-    .target-date-group { display: flex; align-items: center; gap: 14px; }
-    .target-date { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
-    .mode-switch-btn {
-      background: transparent;
-      border: 1px solid var(--window-border);
-      color: var(--text-sub);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .mode-switch-btn:hover { background: var(--bar-header); color: #ffffff; }
-    .mode-switch-btn .mode-tag { color: var(--accent); font-size: 0.8rem; }
     
-    .nav-actions { display: flex; gap: 8px; align-items: center; }
     .tac-btn {
       background: var(--bg-window);
       border: 1px solid var(--window-border);
@@ -461,7 +313,6 @@
       letter-spacing: 0.3px;
       flex-shrink: 0;
     }
-    .tac-win-btn { width: 10px; height: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.15); display: inline-block; }
 
     /* 月表示 */
     .month-multi-windows { display: flex; gap: 18px; width: 100%; height: 100%; min-height: 0; align-items: stretch; }
@@ -550,14 +401,6 @@
     .moon-svg-container { width: 20px; height: 20px; flex-shrink: 0; }
     .moon-svg-pip { position: absolute; bottom: 4px; right: 4px; width: 14px; height: 14px; pointer-events: none; z-index: 4; }
 
-    .legend-inline-bar {
-      display: inline-flex; align-items: center; justify-content: center; gap: 16px;
-      padding: 8px 12px; background: var(--bg-window); border: 1px solid var(--window-border); box-shadow: var(--window-shadow);
-      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px; color: var(--text-main); user-select: none; width: 100%; flex-shrink: 0;
-    }
-    .legend-inline-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-svg-static { width: 16px; height: 16px; display: inline-block; flex-shrink: 0; }
-    .legend-inline-divider { color: var(--accent-gray); opacity: 0.6; }
 
     .matrix-cell.is-holiday { background: var(--holiday-fill) !important; }
     .matrix-cell.is-holiday .day-num { color: var(--holiday-text) !important; }
@@ -716,7 +559,7 @@
 
     /* 中間の幅: 左右の余白を詰める */
     @media (min-width: 701px) and (max-width: 1100px) and (min-height: 501px) {
-      .chrono-telemetry-panel, .screen-control-bar, .tactical-viewport { width: calc(100% - 24px); }
+      .chrono-telemetry-panel, .tactical-viewport { width: calc(100% - 24px); }
       .chrono-telemetry-panel { gap: 8px; }
       .telemetry-card { padding-left: 10px; padding-right: 10px; }
       .month-multi-windows { gap: 10px; }
@@ -742,7 +585,7 @@
       .screen-top-taskbar { flex-wrap: wrap; }
       .taskbar-clock-section { margin-left: auto; }
 
-      .chrono-telemetry-panel, .screen-control-bar, .tactical-viewport { width: calc(100% - 16px); max-width: none; }
+      .chrono-telemetry-panel, .tactical-viewport { width: calc(100% - 16px); max-width: none; }
 
       .chrono-telemetry-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
       .telemetry-card { padding: 8px; gap: 8px; cursor: default; }
@@ -753,13 +596,6 @@
       #card-month .gauge-header-right, #card-year .gauge-header-right { font-size: 0.62rem; }
       #card-month .gauge-header > span:first-child, #card-year .gauge-header > span:first-child { flex-shrink: 0; }
 
-      /* 操作バーはスクロールしても上に残す */
-      .screen-control-bar { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; gap: 8px; padding: 8px 10px; margin-bottom: 8px; }
-      .target-date-group { width: 100%; justify-content: space-between; }
-      .target-date { font-size: 1.25rem; }
-      .nav-actions { width: 100%; }
-      .nav-actions .tac-btn { flex: 1; min-height: 40px; }
-      .mode-switch-btn { min-height: 36px; }
 
       .tactical-viewport { flex: none; margin-bottom: 16px; touch-action: pan-y pinch-zoom; }
       #view-container, .month-multi-windows { height: auto; }
@@ -791,7 +627,7 @@
       .year-month-window .moon-svg-pip { width: 8px; height: 8px; right: 1px; bottom: 1px; }
 
       .screen-bottom-taskbar { height: auto; margin-top: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); font-size: 0.7rem; }
-      #build-version-tag, #grid-status { display: none; }
+      #build-version-tag { display: none; }
       .footer-right-status { gap: 10px; }
       .debug-toggle-btn { padding: 6px 4px; }
 
@@ -813,20 +649,29 @@
       .chrono-telemetry-panel { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
       #card-day { grid-column: auto; }
       .gauge-svg-container, .chrono-telemetry-panel .gauge-header-right { display: none; }
-      .screen-control-bar { flex-wrap: nowrap; }
-      .target-date-group, .nav-actions { width: auto; gap: 10px; }
-      .nav-actions .tac-btn { flex: none; }
     }
+    /* 左右の余白 (全テーマ共通) */
+    .taskbar-left { padding-left: 32px; }
+    .taskbar-clock-section { padding-right: 32px; }
+    .screen-bottom-taskbar { padding-left: 32px; padding-right: 32px; }
+    .chrono-telemetry-panel, .tactical-viewport { width: min(var(--viewport-width-vw), 100% - 96px); }
+    @media (max-width: 700px), (max-height: 500px) {
+      .taskbar-left { padding-left: 16px; }
+      .taskbar-clock-section { padding-right: 16px; }
+      .screen-bottom-taskbar { padding-left: 16px; padding-right: 16px; }
+      .chrono-telemetry-panel, .tactical-viewport { width: calc(100% - 32px); }
+    }
+
     /* ============================================================
        テーマの追加方法: 下の形でブロックを足し、JSの SKINS に名前を加える
        ============================================================ */
     :root[data-skin="mono"] {
 /* ===== MONO MONITOR スキン ===== */
     & {
-      --paper: #f7f7f7; --pane: #ffffff; --bar: #dedede; --line: #8c8c8c; --hair: #d2d2d2;
-      --ink: #1c1c1c; --dim: #6a6a6a; --room: #14161a;
+      --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --line: #8c8c8c; --hair: #d2d2d2;
+      --ink: #1c1c1c; --dim: #6a6a6a;
     }
-    &[data-theme="dark"] { --paper: #0e0f10; --pane: #141516; --bar: #26282a; --line: #6c6f72; --hair: #2c2e30; --ink: #e6e6e6; --dim: #94979a; --room: #000000; }
+    &[data-theme="dark"] { --paper: #0e0f10; --pane: #141516; --bar: #26282a; --line: #6c6f72; --hair: #2c2e30; --ink: #e6e6e6; --dim: #94979a; }
     & {
       --accent: var(--ink); --telemetry-accent: var(--ink); --bg-screen: var(--paper); --bg-window: var(--pane); --window-border: var(--line);
       --window-shadow: 2px 3px 8px rgba(0,0,0,0.16);
@@ -835,40 +680,32 @@
       --text-main: var(--ink); --text-sub: var(--dim); --accent-gray: var(--dim); --past-badge-text: var(--line);
       --holiday-fill: var(--pane); --holiday-text: var(--ink);
       --today-badge-bg: var(--ink); --today-badge-text: var(--pane); --today-holiday-badge-bg: var(--ink);
-      --other-month-bg: var(--paper); --grid-line: var(--hair);
+      --other-month-bg: var(--bar); --grid-line: var(--hair);
       --gauge-track: var(--hair); --gauge-fill: var(--ink); --telemetry-bg: var(--pane); --telemetry-border: var(--line);
-      --moon-badge-bg: transparent; --moon-badge-text: var(--ink); --today-progress-fill: rgba(128,128,128,0.10);
-      --control-bar-past: var(--pane); --control-bar-future: var(--pane); --today-cell-border: var(--ink);
+      --moon-badge-bg: transparent; --moon-badge-text: var(--ink); --today-progress-fill: rgba(128,128,128,0.10); --today-cell-border: var(--ink);
     }
 
-    /* 暗い部屋に置かれた発光モニター */
-    body { background: var(--paper); border: 10px solid var(--room); box-shadow: inset 0 0 0 1px var(--line), inset 0 0 60px rgba(128,128,128,0.18); font-weight: 400; }
+    /* 発光モニター */
+    body { background: var(--paper); font-weight: 400; }
 
-    .screen-top-taskbar { clip-path: none; height: 34px; min-height: 34px; background: var(--paper); border-bottom: 3px double var(--line); align-items: center; margin-bottom: 10px; }
+    .screen-top-taskbar { clip-path: none; height: calc(44px * var(--header-height-multiplier)); min-height: 34px; background: var(--paper); border-bottom: 3px double var(--line); align-items: center; margin-bottom: 10px; }
     .taskbar-left { height: auto; color: var(--ink); font-size: 0.75rem; letter-spacing: 2px; }
     .status-indicator { background: var(--ink); box-shadow: none; }
     .header-btn { background: var(--bar); border-color: var(--line); color: var(--ink); border-radius: 4px 4px 0 0; }
-    .header-btn:hover, .tac-btn:hover, .mode-switch-btn:hover { background: var(--ink); color: var(--pane); border-color: var(--ink); }
+    .header-btn:hover, .tac-btn:hover { background: var(--ink); color: var(--pane); border-color: var(--ink); }
     .taskbar-clock-section { width: auto; height: auto; }
     .clock-display { color: var(--ink); font-weight: 300; }
     .clock-day-tag { color: var(--pane); background: var(--ink); border: 0; }
 
     /* 指標 = タイトルバー付き小ウィンドウ */
     .telemetry-card { clip-path: none; padding-top: calc(12px * var(--telemetry-height-multiplier) + 14px); }
-    .telemetry-card::before { width: 100%; height: 14px; border-bottom: 1px solid var(--line);
-      background: linear-gradient(var(--ink), var(--ink)) right 5px center / 6px 6px no-repeat,
-                  repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 22px) 6px center / 62px 3px no-repeat var(--bar); }
     .gauge-fill-circle { stroke-linecap: butt; stroke-width: 4; }
     .gauge-bg-circle { stroke-width: 4; stroke-dasharray: 1 1.5; stroke: var(--line); }
     .gauge-value-main, .week-fraction-main { font-weight: 300; }
-    .screen-control-bar { padding-top: 6px; padding-bottom: 6px; box-shadow: none; }
-    .target-date { font-weight: 200; letter-spacing: 3px; }
-    .tac-btn, .mode-switch-btn { box-shadow: none; border-color: var(--line); font-weight: 500; font-size: 0.75rem; }
-    .mode-switch-btn .mode-tag { color: var(--dim); }
+    .tac-btn { box-shadow: none; border-color: var(--line); font-weight: 500; font-size: 0.75rem; }
 
     .tactical-viewport { margin-bottom: 12px; }
     .tac-window-header { background: var(--bar); border-bottom: 1px solid var(--line); padding: 2px 8px; font-size: 0.7rem; font-weight: 500; letter-spacing: 2px; }
-    .tac-win-btn { border-color: var(--line); background: var(--pane); }
     .matrix-th { font-weight: 500 !important; letter-spacing: 1px; }
     .matrix-cell .day-num { font-weight: 200 !important; }
     .sub-calendar-matrix .day-num, .year-month-window .day-num { font-weight: 400 !important; }
@@ -895,7 +732,6 @@
     .screen-bottom-taskbar { border-top: 3px double var(--line); height: 36px; font-size: 0.68rem; font-weight: 400; gap: 18px; }
     .footer-left-status { color: var(--ink); font-weight: 500; }
     .debug-toggle-btn:hover { color: var(--ink); }
-    .legend-inline-bar { display: none; }
     .side-windows-column .event-window { display: flex; }
     .timeline { flex: 1; position: relative; height: 22px; display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 1px solid var(--line);
       background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 6px) bottom / 100% 5px no-repeat; }
@@ -904,10 +740,114 @@
 
     @media (max-width: 1100px) { .timeline { display: none; } }
     @media (max-width: 700px), (max-height: 500px) {
-      body { border-width: 4px; }
       .screen-top-taskbar { height: auto; }
       .side-windows-column .event-window { max-height: none; }
     }
+
+    /* ----- メリハリ: 枠まわりは黒ベタ、内容は白地 ----- */
+    & { --solid: #0b0b0b; --on-solid: #ffffff; --on-solid-dim: #a8a8a8; --line: #4a4a4a; }
+    &[data-theme="dark"] { --solid: #e4e4e4; --on-solid: #0b0b0b; --on-solid-dim: #555555; --line: #8a8d90; }
+
+    .screen-top-taskbar, .screen-bottom-taskbar { background: var(--solid); color: var(--on-solid); border: 0; }
+    .taskbar-left, .clock-display, .footer-left-status, .footer-right-status, .debug-toggle-btn, .debug-toggle-btn:hover { color: var(--on-solid); }
+    .status-indicator { background: var(--on-solid); }
+    .header-btn { background: transparent; color: var(--on-solid); border-color: var(--on-solid-dim); }
+    .header-btn:hover { background: var(--on-solid); color: var(--solid); }
+    .clock-day-tag { background: var(--on-solid); color: var(--solid); }
+    .timeline { border-color: var(--on-solid-dim); background-image: repeating-linear-gradient(90deg, var(--on-solid-dim) 0 1px, transparent 1px 6px); }
+    .timeline span { border-color: var(--on-solid-dim); color: var(--on-solid-dim); }
+    .timeline i { background: var(--on-solid); width: 3px; }
+
+    .tac-window, .telemetry-card { border-color: var(--solid); }
+    .tac-window-header, .os-win-header { background: var(--solid); color: var(--on-solid); border-color: var(--solid); }
+    .matrix-th, .matrix-th.weekend { background: var(--solid) !important; color: var(--on-solid) !important; }
+    .matrix-th.weekend { color: var(--on-solid-dim) !important; }
+    .tac-btn { border-color: var(--solid); }
+
+    .matrix-cell .day-num { font-weight: 300 !important; }
+    .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
+      border: 2px solid var(--solid); background: linear-gradient(var(--solid), var(--solid)) top / 100% 7px no-repeat var(--pane); }
+    .main-calendar-matrix .matrix-cell.is-today .day-num { font-weight: 700 !important; }
+    .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { color: var(--pane) !important; }
+    .main-calendar-matrix .holiday-title { background: var(--solid); color: var(--on-solid); }
+
+
+    /* ----- 縁は罫線ではなくドロップシャドウで表現する ----- */
+    & { --window-shadow:
+          0 1px 3px rgba(15, 23, 42, calc(var(--shadow-alpha) * 1.2)),
+          0 8px 16px -4px rgba(15, 23, 42, calc(var(--shadow-alpha) * 1.8)),
+          0 24px 38px -8px rgba(15, 23, 42, calc(var(--shadow-alpha) * 2)); }
+    &[data-theme="dark"] { --pane: #1a1c1e; --window-shadow:
+          0 1px 3px rgba(0, 0, 0, calc(var(--shadow-alpha) * 6)),
+          0 10px 24px -4px rgba(0, 0, 0, calc(var(--shadow-alpha) * 7)),
+          0 28px 48px -8px rgba(0, 0, 0, calc(var(--shadow-alpha) * 8)); }
+    .tac-window, .telemetry-card, .os-floating-window { border: 0; box-shadow: var(--window-shadow); }
+    .tac-window-header, .os-win-header, .telemetry-card::before { border: 0; }
+    .tac-btn { border-color: transparent; box-shadow: var(--window-shadow); }
+    .moon-svg-badge { border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+    .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
+      border: 0; box-shadow: 0 0 6px rgba(0, 0, 0, 0.2), 14px 18px 32px rgba(0, 0, 0, 0.28), 32px 42px 72px rgba(0, 0, 0, 0.3); }
+
+    /* ----- 意味を持つ部品 ----- */
+    .telemetry-card > .unit-bar { position: absolute; top: 0; left: 0; right: 0; height: 6px; display: flex; gap: 1px; }
+    .unit-bar i { flex: 1; background: var(--hair); }
+    .unit-bar i.done { background: var(--dim); }
+    .unit-bar i.now { background: var(--ink); }
+    .telemetry-card { padding-top: calc(12px * var(--telemetry-height-multiplier) + 6px); }
+    .win-meta { font-size: 0.62rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; opacity: 0.7; }
+    .tac-window-header { gap: 6px; overflow: hidden; }
+    .status-indicator.is-offline { background: transparent; border: 1px solid var(--on-solid); }
+    }
+
+    /* 上のカードの影が、カレンダーの上に落ちないようにする */
+    .tactical-viewport { position: relative; z-index: 1; }
+    .screen-top-taskbar, .screen-bottom-taskbar { position: relative; z-index: 2; }
+
+    /* 今月のタイトルは大きく */
+    .month-title { font-size: 2rem; font-weight: 700; letter-spacing: 0; line-height: 1.2; white-space: nowrap; }
+    .month-title span { font-size: 0.5em; font-weight: 400; letter-spacing: 3px; margin-left: 10px; }
+    @media (max-width: 700px), (max-height: 500px) {
+      .month-title { font-size: 1.6rem; }
+      .month-title span { letter-spacing: 1px; margin-left: 6px; }
+    }
+
+    /* 稼働日と休日 */
+    .main-window-column .tac-window-header { flex-wrap: wrap; row-gap: 4px; }
+    .work-summary { display: flex; flex-direction: column; gap: 3px; width: min(260px, 100%); margin-left: auto; letter-spacing: 0; }
+    .work-numbers { display: flex; justify-content: flex-end; gap: 14px; font-size: 0.7rem; font-weight: 400; line-height: 1; }
+    .work-numbers b { font-size: 1.4rem; font-weight: 700; margin-left: 4px; }
+    .work-strip { display: flex; align-items: flex-end; gap: 2px; height: 14px; padding-bottom: 4px; box-sizing: content-box; }
+    .work-strip i { flex: 1; position: relative; height: 100%; background: currentColor; }
+    .work-strip i.off { height: 5px; opacity: 0.45; }
+    .work-strip i.today::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: currentColor; }
+
+    /* 四半期 */
+    .quarter-badge { display: flex; flex-direction: column; gap: 4px; margin-left: 10px; letter-spacing: 0; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+    .quarter-badge span { font-size: 0.8em; font-weight: 400; opacity: 0.7; margin-left: 10px; }
+    .quarter-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; height: 5px; }
+    .quarter-cells i { background: currentColor; opacity: 0.3; }
+    .quarter-cells i.now { opacity: 1; }
+    /* 年間の目盛りにも四半期の区切りを太く */
+    .timeline span:nth-child(3n + 1) { border-left-width: 3px; }
+
+    /* ----- 期間の移動はヘッダー中央に置く ----- */
+    .screen-top-taskbar { align-items: center; }
+    .taskbar-left { flex: 1; }
+    .screen-top-taskbar > .taskbar-clock-section { flex: 1; width: auto; }
+    .header-nav { display: flex; align-items: center; gap: 6px; }
+    .header-nav .header-btn { min-width: 30px; height: 26px; white-space: nowrap; }
+    .target-date { min-width: 9ch; text-align: center; font-size: 1.15rem; font-weight: 600; letter-spacing: 2px; }
+    .chrono-telemetry-panel { margin-top: 4px; }
+
+    @media (max-width: 1000px), (max-height: 500px) {
+      :root[data-skin] .screen-top-taskbar { flex-wrap: wrap; height: auto; row-gap: 6px; padding-bottom: 8px; padding-top: 6px; }
+      .header-nav { order: 3; width: 100%; justify-content: center; padding: 0 16px; }
+    }
+    /* スマホでは操作ごとヘッダーを上部に固定 */
+    @media (max-width: 700px), (max-height: 500px) {
+      .screen-top-taskbar { position: sticky; top: 0; z-index: 20; }
+      .header-nav .header-btn { flex: 1; height: 36px; }
+      .header-nav .target-date { flex: 0 0 auto; }
     }
   </style>
 </head>
@@ -922,13 +862,20 @@
 
   <header class="screen-top-taskbar">
     <div class="taskbar-left">
-      <span class="status-indicator"></span>
+      <span title="塗り: 祝日データ取得済み / 枠のみ: 未取得" class="status-indicator"></span>
       <span>CB-TACTICAL</span>
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
-        <button id="header-skin-btn" class="header-btn" type="button">SKIN: CLASSIC</button>
+        <button id="header-skin-btn" class="header-btn" type="button" hidden></button>
       </div>
     </div>
+    <nav class="header-nav" aria-label="表示期間">
+      <button id="prev-btn" class="header-btn" type="button" aria-label="前へ">&lt;</button>
+      <div class="target-date" id="display-date">----.--</div>
+      <button id="next-btn" class="header-btn" type="button" aria-label="次へ">&gt;</button>
+      <button id="today-btn" class="header-btn" type="button">TODAY</button>
+      <button id="toggle-view-btn" class="header-btn" type="button" title="月表示と年表示を切替"></button>
+    </nav>
     <div class="taskbar-clock-section">
       <div class="clock-display">
         <span id="live-date-time">----.--.-- --:--</span>
@@ -940,20 +887,6 @@
   <section class="chrono-telemetry-panel" id="telemetry-panel">
   </section>
 
-  <section id="control-bar" class="screen-control-bar">
-    <div class="target-date-group">
-      <div class="target-date" id="display-date">----.--</div>
-      <button id="toggle-view-btn" class="mode-switch-btn" type="button" title="SWITCH VIEW MODE">
-        <span id="mode-text">MONTH</span>
-        <span class="mode-tag">[YEAR]</span>
-      </button>
-    </div>
-    <div class="nav-actions">
-      <button id="prev-btn" class="tac-btn" type="button">&lt; PREV</button>
-      <button id="today-btn" class="tac-btn" type="button">TODAY</button>
-      <button id="next-btn" class="tac-btn" type="button">NEXT &gt;</button>
-    </div>
-  </section>
 
   <main class="tactical-viewport">
     <div id="view-container"></div>
@@ -966,8 +899,7 @@
     </div>
     <div class="timeline" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span><i id="timeline-now"></i></div>
     <div class="footer-right-status">
-      <div id="grid-status">LAYOUT: 3-WINDOW</div>
-      <div id="holiday-count">HOLIDAYS: --</div>
+      <div id="next-holiday"></div>
       <div class="footer-tools">
         <button id="config-trigger" class="debug-toggle-btn" type="button">[CFG]</button>
         <button id="debug-trigger" class="debug-toggle-btn" type="button">[DBG]</button>
@@ -1060,6 +992,7 @@
   <script>
     (() => {
       const TOTAL_CELLS = 42;
+      const MONTH_NAMES = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
       const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const SYNODIC_MONTH = 29.530588853;
 
@@ -1096,15 +1029,12 @@
       const displayDateEl = $('display-date');
       const viewContainerEl = $('view-container');
       const apiStatusEl = $('api-status');
-      const gridStatusEl = $('grid-status');
-      const holidayCountEl = $('holiday-count');
       const prevBtn = $('prev-btn');
       const nextBtn = $('next-btn');
       const todayBtn = $('today-btn');
       const toggleViewBtn = $('toggle-view-btn');
       const headerThemeBtn = $('header-theme-btn');
       const dynamicFaviconEl = $('dynamic-favicon');
-      const controlBarEl = $('control-bar');
       
       const debugTrigger = $('debug-trigger');
       const debugWindow = $('debug-window');
@@ -1119,16 +1049,17 @@
       /* ===== 指標カード: id, 見出し, 右肩, 値のHTML, 補足 ===== */
       const percentValue = '<div class="gauge-value-main"><span data-f="value"></span><span class="gauge-unit">%</span></div>';
       const TELEMETRY_CARDS = [
-        ['day', 'DAY', '', percentValue, 'DIURNAL'],
-        ['month', 'MONTH', '', percentValue, 'CALENDAR CYCLE'],
-        ['year', 'YEAR', '', percentValue, 'ANNUAL ORBIT'],
-        ['week', 'WEEK // ISO', '', '<div class="week-row"><span class="week-mark">W-</span><span data-f="value" class="week-fraction-main"></span><span class="week-slash">/</span><span data-f="total" class="week-total"></span><span class="week-label">WEEKS</span></div>', 'ISO 8601'],
-        ['moon', 'LUNAR', '29.5D', '<div class="gauge-value-main"><span class="gauge-unit">AGE</span> <span data-f="value"></span></div>', '']
+        ['day', 'DAY', '', percentValue, ''],
+        ['month', 'MONTH', '', percentValue, ''],
+        ['year', 'YEAR', '', percentValue, ''],
+        ['week', 'WEEK // ISO', '', '<div class="week-row"><span class="week-mark">W-</span><span data-f="value" class="week-fraction-main"></span><span class="week-slash">/</span><span data-f="total" class="week-total"></span><span class="week-label">WEEKS</span></div>', ''],
+        ['moon', 'LUNAR', '', '<div class="gauge-value-main"><span class="gauge-unit">AGE</span> <span data-f="value"></span></div>', '']
       ];
       const circle = (name) => `<circle class="${name}" cx="18" cy="18" r="15.9155"/>`;
 
       $('telemetry-panel').innerHTML = TELEMETRY_CARDS.map(([id, title, head, valueHtml, sub]) => `
         <div id="card-${id}" class="telemetry-card">
+          <div class="unit-bar" aria-hidden="true"></div>
           <div class="gauge-svg-container">
             <svg class="gauge-svg" viewBox="0 0 36 36">${circle('gauge-bg-circle')}${circle('gauge-fill-circle')}</svg>
           </div>
@@ -1139,10 +1070,14 @@
           </div>
         </div>`).join('');
 
-      const setCard = (id, percent, fields) => {
+      const setCard = (id, percent, [units, current], fields) => {
         const card = $(`card-${id}`);
-        card.style.setProperty('--card-progress', `${percent.toFixed(1)}%`);
         card.querySelector('.gauge-fill-circle').style.strokeDashoffset = (100 - percent).toFixed(2);
+        const bar = card.querySelector('.unit-bar');
+        if (bar.dataset.key !== `${units}:${current}`) {
+          bar.dataset.key = `${units}:${current}`;
+          bar.innerHTML = Array.from({ length: units }, (_, i) => `<i class="${i < current ? 'done' : i === current ? 'now' : ''}"></i>`).join('');
+        }
         Object.entries(fields).forEach(([name, text]) => { card.querySelector(`[data-f="${name}"]`).textContent = text; });
       };
 
@@ -1195,7 +1130,6 @@
         ['fontWeight', 'CELL_DAY_FONT_WEIGHT', '--cell-day-font-weight', 100, 900, 100, 400, ''],
         ['headerScale', 'HEADER_HEIGHT', '--header-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
         ['telemetryScale', 'TELEMETRY_HEIGHT', '--telemetry-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
-        ['ctrlScale', 'CONTROL_BAR_HEIGHT', '--control-bar-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
         ['footerScale', 'FOOTER_HEIGHT', '--footer-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
         ['shadowAlpha', 'SHADOW_INTENSITY', '--shadow-alpha', 0, 0.5, 0.01, 0.08, ''],
         ['offset', 'TODAY_FLOAT_OFFSET', '--today-float-offset', 0, 1.5, 0.05, 0.45, 'em']
@@ -1413,30 +1347,6 @@
         dynamicFaviconEl.href = `data:image/svg+xml,${svgString}`;
       };
 
-      const updateControlBarState = () => {
-        const now = new Date();
-        const curY = currentDate.getFullYear();
-        const curM = currentDate.getMonth();
-        const todayY = now.getFullYear();
-        const todayM = now.getMonth();
-
-        controlBarEl.classList.remove('is-past', 'is-future');
-        if (viewMode === 'MONTH') {
-          const monthDiff = (curY - todayY) * 12 + (curM - todayM);
-          if (monthDiff < 0) {
-            controlBarEl.classList.add('is-past');
-          } else if (monthDiff > 0) {
-            controlBarEl.classList.add('is-future');
-          }
-        } else {
-          const yearDiff = curY - todayY;
-          if (yearDiff < 0) {
-            controlBarEl.classList.add('is-past');
-          } else if (yearDiff > 0) {
-            controlBarEl.classList.add('is-future');
-          }
-        }
-      };
 
       /* phase: 0=新月, 0.25=上弦, 0.5=満月, 0.75=下弦。グラデーションは body の #moon-defs */
       const buildMoonSvgHtml = (phase) => {
@@ -1479,7 +1389,12 @@
         const eotMin = ((((q - ra) % 360) + 540) % 360 - 180) * 4;
         const transit = new Date(noon - eotMin * 60000);
 
+        const cosH = (sinD(-0.833) - sinD(OBSERVER.lat) * sinD(dec)) / (cosD(OBSERVER.lat) * cosD(dec));
+        const halfDayMs = (Math.acos(cosH) / RAD) * 240000;
+
         return {
+          rise: new Date(transit.getTime() - halfDayMs),
+          set: new Date(transit.getTime() + halfDayMs),
           noonPct: ((transit.getHours() * 60 + transit.getMinutes() + transit.getSeconds() / 60) / 1440) * 100,
           maxAlt: 90 - Math.abs(OBSERVER.lat - dec),
           minAlt: Math.abs(OBSERVER.lat + dec) - 90
@@ -1645,23 +1560,31 @@
         const dayEnd = new Date(y, m, d + 1);
         const dayPct = progress(new Date(y, m, d), dayEnd);
         const remMin = Math.max(0, Math.floor((dayEnd - now) / 60000));
-        setCard('day', dayPct, { value: dayPct.toFixed(1), head: `-${pad(Math.floor(remMin / 60))}:${pad(remMin % 60)} REMAIN` });
+        const sun = getSolarOrbitParams(now);
+        const hm = (t) => `${pad(t.getHours())}:${pad(t.getMinutes())}`;
+        setCard('day', dayPct, [24, now.getHours()], { sub: `↑${hm(sun.rise)} ↓${hm(sun.set)}`, value: dayPct.toFixed(1), head: `-${pad(Math.floor(remMin / 60))}:${pad(remMin % 60)} REMAIN` });
 
         const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
-        setCard('month', monthPct, { value: monthPct.toFixed(1), head: `${pad(d)}/${new Date(y, m + 1, 0).getDate()} DAYS` });
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        setCard('month', monthPct, [daysInMonth, d - 1], { sub: `${daysInMonth - d} DAYS LEFT`, value: monthPct.toFixed(1), head: `${pad(d)}/${daysInMonth} DAYS` });
 
         const yearPct = progress(new Date(y, 0, 1), new Date(y + 1, 0, 1));
         const dayOfYear = (Date.UTC(y, m, d) - Date.UTC(y, 0, 0)) / 86400000;
         const daysInYear = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400000;
-        setCard('year', yearPct, { value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear} DAYS` });
+        setCard('year', yearPct, [12, m], { sub: `${daysInYear - dayOfYear} DAYS LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear} DAYS` });
         $('timeline-now').style.left = `${yearPct}%`;
 
         const { weekNo, totalWeeks } = getISOWeekDetails(now);
         const weekPct = clamp((weekNo / totalWeeks) * 100);
-        setCard('week', weekPct, { value: pad(weekNo), total: pad(totalWeeks), head: `${weekPct.toFixed(1)}%` });
+        const weekday = getMondayFirstDayIndex(now);
+        const md = (t) => `${pad(t.getMonth() + 1)}.${pad(t.getDate())}`;
+        setCard('week', weekPct, [7, weekday], { sub: `${md(new Date(y, m, d - weekday))} - ${md(new Date(y, m, d - weekday + 6))}`, value: pad(weekNo), total: pad(totalWeeks), head: `${weekPct.toFixed(1)}%` });
 
         const moonAge = getMoonAge(now);
-        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, { value: moonAge.toFixed(1), sub: getMoonPhaseName(moonAge) });
+        let k = approxLunation(now) - 1;
+        while (getMoonPhaseTime(k) < now) k += 0.5;
+        const nextDays = Math.round((new Date(getMoonPhaseTime(k)).setHours(0, 0, 0, 0) - new Date(y, m, d)) / 86400000);
+        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1), sub: getMoonPhaseName(moonAge) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
@@ -1715,6 +1638,11 @@
 
         updateDynamicFavicon(isHoliday, now);
 
+        const next = Object.keys(holidaysCache).sort().find((key) => key > dateKey);
+        $('next-holiday').textContent = next
+          ? `NEXT HOLIDAY ${next.slice(5).replace('-', '.')} ${holidaysCache[next]} (${Math.round((Date.parse(next) - Date.parse(dateKey)) / 86400000)}D)`
+          : '';
+
         const currentDateKey = dateKey;
         if (lastDateKey !== null && lastDateKey !== currentDateKey) {
           // 当月を見ていたなら、月替わりに追従する
@@ -1725,8 +1653,9 @@
         lastDateKey = currentDateKey;
       };
 
-      const SKINS = ['classic', 'mono'];
-      let currentSkin = 'classic';
+      const SKINS = ['mono'];
+      let currentSkin = SKINS[0];
+      $('header-skin-btn').hidden = SKINS.length < 2;
 
       const applySkin = (skin) => {
         currentSkin = SKINS.includes(skin) ? skin : SKINS[0];
@@ -1788,8 +1717,7 @@
 
       const showHolidayStatus = (status) => {
         apiStatusEl.textContent = `API: ${status}`;
-        const count = Object.keys(holidaysCache).length;
-        holidayCountEl.textContent = `HOLIDAYS: ${count || '--'}`;
+        document.querySelector('.status-indicator').classList.toggle('is-offline', status !== 'OK');
       };
 
       const fetchHolidays = async () => {
@@ -1812,21 +1740,6 @@
       const formatDateKey = (year, month, day) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
       /* ========== 画面の組み立て ========== */
-      const buildLegendHtml = () => `
-        <div class="legend-inline-bar">
-          <span class="legend-inline-item">
-            <span class="legend-svg-static">${buildMoonSvgHtml(0)}</span>
-            <span>NEW</span>
-          </span>
-          <span class="legend-inline-divider">/</span>
-          <span class="legend-inline-item">
-            <span class="legend-svg-static">${buildMoonSvgHtml(0.5)}</span>
-            <span>FULL</span>
-          </span>
-        </div>
-      `;
-
-      /* 6週42マス。isMain=true は中央の大カレンダー */
       const buildMonthMatrixHtml = (year, month, isMain) => {
         const startDayIndex = getMondayFirstDayIndex(new Date(year, month, 1));
         const now = getNow();
@@ -1865,10 +1778,10 @@
           let tagHtml = '';
           if (isMain) {
             let tag;
-            if (isOtherMonth) tag = i < startDayIndex ? 'PREV' : 'NEXT';
-            else if (isToday) tag = `<span class="today-moon">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
-            else if (isPast) tag = 'LOG';
-            else tag = holidayName ? 'HLD' : 'QUE';
+            const diff = Math.round((cellDate - todayDateOnly) / 86400000);
+            if (isToday) tag = `<span class="today-moon">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
+            else if (isOtherMonth) tag = '';
+            else tag = `${diff > 0 ? '+' : ''}${diff}D`;
             tagHtml = `<span class="cell-tag">${tag}</span>`;
           }
 
@@ -1908,8 +1821,47 @@
           });
         }
         return `<div class="tac-window event-window">
-          <div class="tac-window-header"><div>EVENT LOG</div><span class="tac-win-btn"></span></div>
+          <div class="tac-window-header"><div>EVENT LOG</div><div class="win-meta">${(rows.match(/event-row/g) || []).length} ITEMS</div></div>
           <div class="event-list">${rows}</div>
+        </div>`;
+      };
+
+      /* その月の各日が休み(土日・祝日)かどうか */
+      const getOffDays = (year, month) => Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, i) => {
+        const weekday = new Date(year, month, i + 1).getDay();
+        return weekday === 0 || weekday === 6 || Boolean(holidaysCache[formatDateKey(year, month, i + 1)]);
+      });
+
+      const FISCAL_START_MONTH = 3; // 年度の開始月 (0=1月, 3=4月)
+
+      /* 四半期: 暦年と年度の両方。4マスは暦年内の位置 */
+      const buildQuarterHtml = (year, month) => {
+        const quarter = Math.floor(month / 3) + 1;
+        const fiscal = Math.floor(((month - FISCAL_START_MONTH + 12) % 12) / 3) + 1;
+        const fiscalYear = String(month < FISCAL_START_MONTH ? year - 1 : year).slice(-2);
+        const cells = [1, 2, 3, 4].map((q) => `<i class="${q === quarter ? 'now' : ''}"></i>`).join('');
+        return `<div class="quarter-badge">
+          <div>Q${quarter}<span>FY${fiscalYear} Q${fiscal}</span></div>
+          <div class="quarter-cells" aria-hidden="true">${cells}</div>
+        </div>`;
+      };
+
+      const buildDayCountHtml = (year, month) => {
+        const days = getOffDays(year, month);
+        const off = days.filter(Boolean).length;
+        return `<div class="win-meta" title="稼働日 / 休日">WORK ${days.length - off} / OFF ${off}</div>`;
+      };
+
+      /* 今月用: 大きな数字と、1日=1本の帯 (高い=稼働日 / 低い=休日 / 下線=今日) */
+      const buildWorkSummaryHtml = (year, month) => {
+        const days = getOffDays(year, month);
+        const off = days.filter(Boolean).length;
+        const now = getNow();
+        const today = now.getFullYear() === year && now.getMonth() === month ? now.getDate() : 0;
+        const ticks = days.map((isOff, i) => `<i class="${isOff ? 'off' : ''}${i + 1 === today ? ' today' : ''}"></i>`).join('');
+        return `<div class="work-summary" title="高い帯=稼働日 / 低い帯=休日(土日・祝日)">
+          <div class="work-numbers"><span>WORK<b>${days.length - off}</b></span><span>OFF<b>${off}</b></span></div>
+          <div class="work-strip" aria-hidden="true">${ticks}</div>
         </div>`;
       };
 
@@ -1920,13 +1872,8 @@
         const nextMonthDate = new Date(year, month + 1, 1);
 
         displayDateEl.textContent = `${year}.${String(month + 1).padStart(2, '0')}`;
-        toggleViewBtn.innerHTML = `
-          <span>MONTH</span>
-          <span class="mode-tag">[YEAR]</span>
-        `;
-        gridStatusEl.textContent = 'LAYOUT: 3-WINDOW';
+        toggleViewBtn.textContent = 'YEAR';
 
-        updateControlBarState();
 
         viewContainerEl.innerHTML = `
           <div class="month-multi-windows">
@@ -1934,7 +1881,7 @@
               <div class="tac-window">
                 <div class="tac-window-header">
                   <div>${prevMonthDate.getFullYear()}.${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}</div>
-                  <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
+                  ${buildDayCountHtml(prevMonthDate.getFullYear(), prevMonthDate.getMonth())}
                 </div>
                 <div class="sub-calendar-matrix">
                   ${buildMonthMatrixHtml(prevMonthDate.getFullYear(), prevMonthDate.getMonth(), false)}
@@ -1943,20 +1890,20 @@
               <div class="tac-window">
                 <div class="tac-window-header">
                   <div>${nextMonthDate.getFullYear()}.${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}</div>
-                  <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
+                  ${buildDayCountHtml(nextMonthDate.getFullYear(), nextMonthDate.getMonth())}
                 </div>
                 <div class="sub-calendar-matrix">
                   ${buildMonthMatrixHtml(nextMonthDate.getFullYear(), nextMonthDate.getMonth(), false)}
                 </div>
               </div>
-              ${buildLegendHtml()}
               ${buildEventWindowHtml(year, month)}
             </div>
             <div class="main-window-column">
               <div class="tac-window">
                 <div class="tac-window-header">
-                  <div>${year}.${String(month + 1).padStart(2, '0')}</div>
-                  <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
+                  <h2 class="month-title">${String(month + 1).padStart(2, '0')}<span>/ ${MONTH_NAMES[month]} ${year}</span></h2>
+                  ${buildQuarterHtml(year, month)}
+                  ${buildWorkSummaryHtml(year, month)}
                 </div>
                 <div class="main-calendar-matrix">
                   ${buildMonthMatrixHtml(year, month, true)}
@@ -1971,13 +1918,8 @@
         const year = currentDate.getFullYear();
 
         displayDateEl.textContent = `${year}`;
-        toggleViewBtn.innerHTML = `
-          <span>YEAR</span>
-          <span class="mode-tag">[MONTH]</span>
-        `;
-        gridStatusEl.textContent = 'LAYOUT: 12-MONTH';
+        toggleViewBtn.textContent = 'MONTH';
 
-        updateControlBarState();
 
         let yearCardsHtml = '<div class="year-grid-view">';
         for (let m = 0; m < 12; m++) {
@@ -1986,7 +1928,7 @@
             <div class="tac-window year-month-window" data-month="${m}">
               <div class="tac-window-header">
                 <div>${year}.${monthLabel}</div>
-                <div class="tac-window-controls"><span class="tac-win-btn"></span></div>
+                ${buildDayCountHtml(year, m)}
               </div>
               <div class="calendar-matrix">
                 ${buildMonthMatrixHtml(year, m, false)}
