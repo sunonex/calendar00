@@ -715,7 +715,6 @@
 
     /* 祝日は薄いグレーのベタ塗り */
     .matrix-cell.is-holiday, .matrix-cell.is-holiday.is-today { background: color-mix(in srgb, var(--ink) 7%, var(--pane)) !important; }
-    .matrix-cell.is-holiday .day-num { font-weight: 600 !important; }
     .matrix-cell.is-holiday.is-today .day-num { color: var(--pane) !important; }
     .main-calendar-matrix .holiday-title { background: var(--ink); color: var(--pane); padding: 1px 4px; align-self: flex-start; font-weight: 500; }
 
@@ -899,7 +898,7 @@
     :root[data-skin] .main-calendar-matrix .matrix-cell:not(.is-today) .day-num,
     :root[data-skin] .year-month-window .matrix-cell:not(.is-today) .day-num { color: var(--num-main) !important; }
     :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
-    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 700 !important; }
+    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 400 !important; }
 
     /* 背景の星座 */
     .vision-figure { position: absolute; left: 50%; top: 50%; width: min(96vmin, 860px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; fill: none; stroke: #b8c8ff; stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.22; animation: figureIn 0.6s 0.1s ease backwards; }
