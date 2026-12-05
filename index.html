@@ -832,6 +832,69 @@
     /* 現在位置の線は、月の文字に重ねない */
     :root[data-skin] .timeline i { top: auto; height: 9px; }
 
+    /* ボイドタイム: マス下端の帯 (左端=0時、右端=24時) */
+    .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: 5; }
+    .void-bar i { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--dim) 2px 4px); }
+    .main-calendar-matrix .matrix-cell.is-today > .void-bar { transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset))); }
+    .main-calendar-matrix .moon-svg-badge { bottom: 9px; }
+
+    /* 前月・翌月は読める大きさを確保する */
+    :root[data-skin] .side-windows-column { min-width: 260px; }
+    :root[data-skin] .side-windows-column .matrix-cell { padding: 1px 3px; align-items: center; justify-content: center; }
+    :root[data-skin] .side-windows-column .matrix-cell .day-num { font-size: min(calc(var(--sub-cell-day-font-size) * 1.3), 58cqi); font-weight: 500 !important; }
+    :root[data-skin] .side-windows-column .matrix-th { font-size: 0.78rem; letter-spacing: 0; }
+    :root[data-skin] .side-windows-column .tac-window-header { font-size: 0.95rem; }
+    :root[data-skin] .side-windows-column .win-meta { font-size: 0.72rem; }
+    :root[data-skin] .side-windows-column .event-list { font-size: 0.75rem; }
+    :root[data-skin] .side-windows-column .moon-svg-pip { width: 7px; height: 7px; top: 1px; right: 1px; bottom: auto; }
+    @media (max-width: 700px), (max-height: 500px) {
+      :root[data-skin] .side-windows-column { min-width: 0; }
+    }
+
+    [data-moon] { cursor: pointer; }
+    :root[data-skin] [data-moon] { pointer-events: auto; transition: filter 0.15s; }
+    :root[data-skin] [data-moon]:hover, :root[data-skin] [data-moon]:focus-visible { filter: drop-shadow(0 0 5px rgba(120, 145, 200, 0.9)); outline: none; }
+
+    /* ボイドの帯は控えめに */
+    :root[data-skin] .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { height: 3px; }
+    :root[data-skin] .void-bar i { background: var(--dim); opacity: 0.35; }
+
+    /* クリックで浮かび上がる月 */
+    .moon-vision { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      color: #e8eefc; cursor: pointer; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, rgba(52, 66, 104, 0.92), rgba(5, 8, 18, 0.96) 62%);
+      animation: visionIn 0.2s ease both; }
+    .moon-vision i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; animation: twinkle 4s ease-in-out infinite; }
+    .vision-orb { position: relative; width: min(42vmin, 260px); aspect-ratio: 1; border-radius: 50%; animation: orbRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .vision-orb::before, .vision-orb::after { content: ''; position: absolute; inset: -9%; border-radius: 50%; border: 1px solid rgba(200, 215, 255, 0.35); animation: ripple 4.5s ease-out infinite; }
+    .vision-orb::after { animation-delay: 2.25s; }
+    .moon-vision.is-full .vision-orb { box-shadow: 0 0 40px 8px rgba(225, 235, 255, 0.55), 0 0 140px 50px rgba(150, 175, 240, 0.35); }
+    .moon-vision.is-new .vision-orb { box-shadow: 0 0 24px 2px rgba(170, 190, 255, 0.55), 0 0 110px 30px rgba(90, 110, 200, 0.3); }
+    .vision-orb .moon-icon { transform: scale(1.2); }
+    .vision-name { margin-top: 18px; font-size: 1.5rem; font-weight: 200; letter-spacing: 0.6em; padding-left: 0.6em; text-shadow: 0 0 18px rgba(180, 200, 255, 0.9); animation: textIn 0.35s 0.05s ease both; }
+    .vision-orb { width: min(30vmin, 200px) !important; }
+    .vision-sign { font-size: 1.05rem; letter-spacing: 0.3em; text-align: center; animation: textIn 0.35s 0.1s ease both; }
+    .vision-sign span { margin-left: 0.8em; opacity: 0.75; letter-spacing: 0.1em; }
+    .vision-span { position: relative; width: min(420px, 86vw); height: 6px; background: rgba(200, 215, 255, 0.3); animation: textIn 0.35s 0.12s ease both; }
+    .vision-span .void { right: 0; top: 0; width: auto; height: 100%; border-radius: 0; opacity: 1; animation: none; background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
+    .vision-span .moment { top: -5px; width: 2px; height: 16px; border-radius: 0; opacity: 1; animation: none; }
+    .vision-list { display: grid; grid-template-columns: auto auto; gap: 6px 18px; font-size: 0.85rem; white-space: nowrap; animation: textIn 0.35s 0.14s ease both; }
+    .vision-list dt { opacity: 0.65; letter-spacing: 0.15em; text-align: right; }
+    @keyframes visionIn { from { opacity: 0; } }
+    @keyframes orbRise { from { opacity: 0; transform: translateY(40px) scale(0.85); filter: blur(18px); } }
+    @keyframes textIn { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
+    @keyframes ripple { from { transform: scale(0.95); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+    @keyframes twinkle { 50% { opacity: 0.8; } }
+    @media (prefers-reduced-motion: reduce) { .moon-vision, .moon-vision * , .moon-vision *::before, .moon-vision *::after { animation: none !important; } .moon-vision i { opacity: 0.5; } }
+
+    /* 文字の濃さの階層: 真っ黒は帯と当日だけ。メイン > 横のカレンダー */
+    :root[data-skin] { --num-main: #3a3a3a; --num-sub: #767676; }
+    :root[data-skin][data-theme="dark"] { --num-main: #c9cbce; --num-sub: #8b8e92; }
+    :root[data-skin] .main-calendar-matrix .matrix-cell:not(.is-today) .day-num,
+    :root[data-skin] .year-month-window .matrix-cell:not(.is-today) .day-num { color: var(--num-main) !important; }
+    :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
+    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 700 !important; }
+
     /* ----- 期間の移動はヘッダー中央に置く ----- */
     .screen-top-taskbar { align-items: center; }
     .taskbar-left { flex: 1; }
@@ -1496,6 +1559,137 @@
 
       const approxLunation = (date) => Math.floor((date.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / SYNODIC_MONTH);
 
+      /* ===== ボイドタイム (西洋占星術: トロピカル方式) =====
+         月が星座を移る前の、最後の主要アスペクト(0/60/90/120/180度)から移動までの時間。
+         月: Meeus 47章(主要項) / 惑星: JPL の近似軌道要素(1800-2050年) */
+      const wrap180 = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
+      const centuriesTT = (ms) => ((ms + 69000) / 86400000 + 2440587.5 - 2451545) / 36525;
+
+      // D, M, M', F, 係数(1e-6度)
+      const MOON_TERMS = [
+        [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],
+        [2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+        [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],
+        [4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+        [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],
+        [1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048]
+      ];
+
+      const getMoonLongitude = (ms) => {
+        const T = centuriesTT(ms);
+        const L = 218.3164477 + 481267.88123421 * T;
+        const D = 297.8501921 + 445267.1114034 * T;
+        const M = 357.5291092 + 35999.0502909 * T;
+        const Mp = 134.9633964 + 477198.8675055 * T;
+        const F = 93.2720950 + 483202.0175233 * T;
+        const E = 1 - 0.002516 * T;
+        let sum = 3958 * sinD(119.75 + 131.849 * T) + 1962 * sinD(L - F) + 318 * sinD(53.09 + 479264.290 * T);
+        for (const [d, m, mp, f, c] of MOON_TERMS) sum += c * E ** Math.abs(m) * sinD(d * D + m * M + mp * Mp + f * F);
+        return L + sum / 1e6;
+      };
+
+      // [a, e, I, L, 近日点黄経, 昇交点黄経] と 100年あたりの変化量
+      const EARTH_ORBIT = [[1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0], [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0]];
+      const PLANET_ORBITS = [
+        [[0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593], [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081]],
+        [[0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255], [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418]],
+        [[1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891], [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343]],
+        [[5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909], [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106]],
+        [[9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448], [-0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794]],
+        [[19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503], [-0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589]],
+        [[30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574], [0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664]],
+        [[39.48211675, 0.24882730, 17.14001206, 238.92903833, 224.06891629, 110.30393684], [-0.00031596, 0.00005170, 0.00004818, 145.20780515, -0.04062942, -0.01183482]]
+      ];
+
+      // 日心黄道座標 (J2000) の x, y
+      const heliocentric = ([base, rate], T) => {
+        const [a, e, I, L, peri, node] = base.map((v, i) => v + rate[i] * T);
+        const M = wrap180(L - peri) * RAD;
+        let E = M;
+        for (let i = 0; i < 6; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+        const x = a * (Math.cos(E) - e);
+        const y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+        const w = peri - node;
+        const xp = x * cosD(w) - y * sinD(w);
+        const yp = x * sinD(w) + y * cosD(w);
+        return [xp * cosD(node) - yp * sinD(node) * cosD(I), xp * sinD(node) + yp * cosD(node) * cosD(I)];
+      };
+
+      /* 太陽と惑星の地心黄経 (その日の春分点基準) */
+      const getBodyLongitudes = (ms) => {
+        const T = centuriesTT(ms);
+        const [ex, ey] = heliocentric(EARTH_ORBIT, T);
+        const precession = 1.396971 * T;
+        const lon = (x, y) => Math.atan2(y, x) / RAD + precession;
+        return [lon(-ex, -ey), ...PLANET_ORBITS.map((orbit) => {
+          const [x, y] = heliocentric(orbit, T);
+          return lon(x - ex, y - ey);
+        })];
+      };
+
+      const HOUR = 3600000;
+      const moonSign = (ms) => Math.floor((((getMoonLongitude(ms) % 360) + 360) % 360) / 30);
+
+      /* before で false、after で true になる境目を1分未満まで絞る */
+      const bisect = (before, after, isAfter) => {
+        while (after - before > 30000) {
+          const mid = (before + after) / 2;
+          if (isAfter(mid)) after = mid; else before = mid;
+        }
+        return after;
+      };
+
+      const getNextIngress = (ms) => {
+        const sign = moonSign(ms);
+        let t = ms;
+        while (moonSign(t + 6 * HOUR) === sign) t += 6 * HOUR;
+        return bisect(t, t + 6 * HOUR, (x) => moonSign(x) !== sign);
+      };
+
+      /* start〜end (月が同じ星座にいる間) の最後のアスペクト時刻。なければ start */
+      const getLastAspect = (start, end) => {
+        const separations = (t) => {
+          const moon = getMoonLongitude(t);
+          return getBodyLongitudes(t).map((body) => moon - body);
+        };
+        let later = separations(end);
+        for (let t1 = end; t1 > start; t1 -= 2 * HOUR) {
+          const t0 = Math.max(start, t1 - 2 * HOUR);
+          const earlier = separations(t0);
+          let last = null;
+          earlier.forEach((from, body) => {
+            [0, 60, 90, 120, 180, 240, 270, 300].forEach((angle) => {
+              const a = wrap180(from - angle);
+              const b = wrap180(later[body] - angle);
+              if (a < 0 && b >= 0 && b - a < 90) {
+                const hit = bisect(t0, t1, (x) => wrap180(separations(x)[body] - angle) >= 0);
+                if (last === null || hit > last) last = hit;
+              }
+            });
+          });
+          if (last !== null) return last;
+          later = earlier;
+        }
+        return start;
+      };
+
+      const voidCache = new Map(); // 星座移動の時刻 → ボイド区間
+
+      /* from〜to にかかるボイド区間の一覧 */
+      const getVoidPeriods = (from, to) => {
+        const periods = [];
+        let ingress = getNextIngress(from - 4 * 24 * HOUR);
+        while (ingress < to + 3 * 24 * HOUR) {
+          const next = getNextIngress(ingress + HOUR);
+          const key = Math.round(next / HOUR);
+          if (!voidCache.has(key)) voidCache.set(key, { start: getLastAspect(ingress, next), end: next });
+          const period = voidCache.get(key);
+          if (period.end > from && period.start < to) periods.push(period);
+          ingress = next;
+        }
+        return periods;
+      };
+
       const getDebugValue = (id) => debugModeActive ? document.getElementById(id).value : '';
 
       /* 表示月の前後を含む新月・満月の日付 */
@@ -1505,7 +1699,7 @@
         for (let k = k0; k <= k0 + 3.5; k += 0.5) {
           const d = getMoonPhaseTime(k);
           map.set(formatDateKey(d.getFullYear(), d.getMonth(), d.getDate()),
-            Number.isInteger(k) ? { type: 'NEW', phase: 0 } : { type: 'FULL', phase: 0.5 });
+            { ...(Number.isInteger(k) ? { type: 'NEW', phase: 0 } : { type: 'FULL', phase: 0.5 }), time: formatTime(d) });
         }
 
         [['dbg-newmoon-date', 'NEW', 0], ['dbg-fullmoon-date', 'FULL', 0.5]].forEach(([id, type, phase]) => {
@@ -1586,7 +1780,11 @@
         let k = approxLunation(now) - 1;
         while (getMoonPhaseTime(k) < now) k += 0.5;
         const nextDays = Math.round((new Date(getMoonPhaseTime(k)).setHours(0, 0, 0, 0) - new Date(y, m, d)) / 86400000);
-        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1), sub: getMoonPhaseName(moonAge) });
+        $('card-moon').title = getMoonPhaseName(moonAge);
+        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: (() => {
+          const v = getVoidPeriods(now.getTime(), now.getTime() + 4 * 24 * HOUR)[0];
+          return v.start <= now ? `VOID → ${formatMoment(v.end, now)}` : `VOID ${formatMoment(v.start, now)}`;
+        })(), head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
@@ -1741,14 +1939,24 @@
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
       /* 表記は「英字+数字」で統一: Y年 M月 W週 D日 Q四半期 */
       const monthCode = (month) => `M${String(month + 1).padStart(2, '0')}`;
+      const formatTime = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       const formatDateKey = (year, month, day) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
       /* ========== 画面の組み立て ========== */
+      /* 基準日と同じ日なら時刻だけ、違う日なら「D日付 時刻」 */
+      const formatMoment = (ms, base) => {
+        const d = new Date(ms);
+        return d.toDateString() === base.toDateString() ? formatTime(d) : `D${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
+      };
+
       const buildMonthMatrixHtml = (year, month, isMain) => {
         const startDayIndex = getMondayFirstDayIndex(new Date(year, month, 1));
         const now = getNow();
         const todayDateOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const phaseMap = getMonthPhaseMap(year, month);
+
+        const gridStart = new Date(year, month, 1 - startDayIndex);
+        const voids = isMain ? getVoidPeriods(gridStart.getTime(), new Date(year, month, 1 - startDayIndex + TOTAL_CELLS).getTime()) : [];
 
         let cellsHtml = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
           .map((label, i) => `<div class="matrix-th${i >= 5 ? ' weekend' : ''}">${label}</div>`)
@@ -1763,6 +1971,9 @@
           const isPast = !isOtherMonth && cellDate < todayDateOnly;
           const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
           const moonEvent = phaseMap.get(dateKey);
+          const moonAttrs = moonEvent
+            ? `data-moon="${moonEvent.type}" data-date="${dateKey}" data-time="${moonEvent.time || ''}" role="button" tabindex="0" aria-label="${moonEvent.type} MOON ${dateKey}"`
+            : '';
 
           let holidayName = holidaysCache[dateKey] || '';
           if (getDebugValue('dbg-holiday-date') === dateKey) {
@@ -1783,7 +1994,7 @@
           if (isMain) {
             let tag;
             const diff = Math.round((cellDate - todayDateOnly) / 86400000);
-            if (isToday) tag = `<span class="today-moon">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
+            if (isToday) tag = `<span class="today-moon" ${moonAttrs}>${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
             else if (isOtherMonth) tag = '';
             else tag = `${diff > 0 ? '+' : ''}${diff}D`;
             tagHtml = `<span class="cell-tag">${tag}</span>`;
@@ -1792,8 +2003,20 @@
           let moonHtml = '';
           if (moonEvent && !isToday) {
             moonHtml = (isMain && !isOtherMonth)
-              ? `<div class="moon-svg-badge"><div class="moon-svg-container">${buildMoonSvgHtml(moonEvent.phase)}</div><span>${moonEvent.type}</span></div>`
-              : `<div class="moon-svg-pip">${buildMoonSvgHtml(moonEvent.phase)}</div>`;
+              ? `<div class="moon-svg-badge" ${moonAttrs}><div class="moon-svg-container">${buildMoonSvgHtml(moonEvent.phase)}</div><span>${moonEvent.type}</span></div>`
+              : `<div class="moon-svg-pip" ${moonAttrs}>${buildMoonSvgHtml(moonEvent.phase)}</div>`;
+          }
+
+          let voidHtml = '';
+          if (isMain && !isOtherMonth) {
+            const dayStart = cellDate.getTime();
+            const dayEnd = new Date(year, month, day + 1).getTime();
+            const segments = voids.filter((v) => v.end > dayStart && v.start < dayEnd).map((v) => {
+              const left = ((Math.max(v.start, dayStart) - dayStart) / (dayEnd - dayStart)) * 100;
+              const width = ((Math.min(v.end, dayEnd) - dayStart) / (dayEnd - dayStart)) * 100 - left;
+              return `<i style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%" title="VOID ${formatMoment(v.start, cellDate)} - ${formatMoment(v.end, cellDate)}"></i>`;
+            });
+            if (segments.length) voidHtml = `<div class="void-bar">${segments.join('')}</div>`;
           }
 
           cellsHtml += `
@@ -1805,6 +2028,7 @@
               </div>
               ${isMain && !isOtherMonth && holidayName ? `<div class="holiday-title">${safeName}</div>` : ''}
               ${moonHtml}
+              ${voidHtml}
             </div>
           `;
         }
@@ -1819,7 +2043,7 @@
           const key = formatDateKey(year, month, day);
           const names = [];
           if (holidaysCache[key]) names.push(escapeHtml(holidaysCache[key]));
-          if (phaseMap.has(key)) names.push(`${phaseMap.get(key).type} MOON`);
+          if (phaseMap.has(key)) names.push(`${phaseMap.get(key).type} MOON ${phaseMap.get(key).time || ''}`);
           names.forEach((name) => {
             rows += `<div class="event-row"><span>${key.slice(5).replace('-', '.')}</span><span>${WEEKDAYS[new Date(year, month, day).getDay()]}</span><span>${name}</span></div>`;
           });
@@ -1992,6 +2216,74 @@
         swipeStart = null;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) (dx < 0 ? nextBtn : prevBtn).click();
       });
+
+      /* ========== 新月・満月の演出 ========== */
+      const SIGNS = [['ARIES', '牡羊座'], ['TAURUS', '牡牛座'], ['GEMINI', '双子座'], ['CANCER', '蟹座'], ['LEO', '獅子座'], ['VIRGO', '乙女座'],
+        ['LIBRA', '天秤座'], ['SCORPIO', '蠍座'], ['SAGITTARIUS', '射手座'], ['CAPRICORN', '山羊座'], ['AQUARIUS', '水瓶座'], ['PISCES', '魚座']];
+      const formatFull = (ms) => {
+        const d = new Date(ms);
+        return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
+      };
+
+      /* その朔望の瞬間に月がいる星座と、滞在期間・ボイド区間 */
+      const getMoonEventDetail = (type, date) => {
+        const [y, m, d] = date.split('-').map(Number);
+        const dayStart = new Date(y, m - 1, d).getTime();
+        let k = approxLunation(new Date(dayStart)) - 1;
+        if (type === 'FULL') k += 0.5;
+        while (getMoonPhaseTime(k).getTime() < dayStart) k += 1;
+        const time = getMoonPhaseTime(k).getTime();
+        if (time >= dayStart + 24 * HOUR) return null; // デバッグ指定の日付など
+
+        const periods = getVoidPeriods(time - 4 * 24 * HOUR, time + 4 * 24 * HOUR);
+        const index = periods.findIndex((v) => v.end > time);
+        return { time, sign: SIGNS[moonSign(time)], from: periods[index - 1].end, to: periods[index].end, voidFrom: periods[index].start };
+      };
+
+      /* 星座にいる期間を1本の帯にし、末尾のボイドと朔望の瞬間を示す */
+      const buildMoonDetailHtml = (type, { time, sign, from, to, voidFrom }) => {
+        const pos = (t) => (((t - from) / (to - from)) * 100).toFixed(1);
+        return `
+          <div class="vision-sign">${sign[0]}<span>${sign[1]}</span></div>
+          <div class="vision-span" aria-hidden="true">
+            <i class="void" style="left:${pos(voidFrom)}%"></i><i class="moment" style="left:${pos(time)}%"></i>
+          </div>
+          <dl class="vision-list">
+            <dt>${type}</dt><dd>${formatFull(time)}</dd>
+            <dt>IN SIGN</dt><dd>${formatFull(from)} → ${formatFull(to)}</dd>
+            <dt>VOID</dt><dd>${formatFull(voidFrom)} → ${formatFull(to)}</dd>
+          </dl>`;
+      };
+      const closeMoonVision = () => document.querySelector('.moon-vision')?.remove();
+
+      const openMoonVision = ({ moon, date }) => {
+        closeMoonVision();
+        const detail = getMoonEventDetail(moon, date);
+        const vision = document.createElement('div');
+        vision.className = `moon-vision is-${moon.toLowerCase()}`;
+        const stars = Array.from({ length: 70 }, () =>
+          `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(Math.random() * 4).toFixed(1)}s"></i>`).join('');
+        vision.innerHTML = `${stars}
+          <div class="vision-orb">${buildMoonSvgHtml(moon === 'NEW' ? 0 : 0.5)}</div>
+          <div class="vision-name">${moon} MOON</div>
+          ${detail ? buildMoonDetailHtml(moon, detail) : `<div class="vision-sign">${date.replaceAll('-', '.')}</div>`}`;
+        vision.addEventListener('click', closeMoonVision);
+        document.body.appendChild(vision);
+      };
+
+      // 年表示のカードより先に拾うため、キャプチャ段階で処理する
+      const onMoonActivate = (e) => {
+        const target = e.target.closest('[data-moon]');
+        if (!target) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openMoonVision(target.dataset);
+      };
+      viewContainerEl.addEventListener('click', onMoonActivate, true);
+      viewContainerEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') onMoonActivate(e);
+      });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMoonVision(); });
 
       toggleViewBtn.addEventListener('click', () => {
         viewMode = viewMode === 'MONTH' ? 'YEAR' : 'MONTH';
