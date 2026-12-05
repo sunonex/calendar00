@@ -198,10 +198,10 @@
       position: relative;
     }
 
-    @keyframes shadowBreathPulse {
-      0% { color: var(--text-main); text-shadow: 0 0 2px rgba(0, 204, 102, 0.2); opacity: 0.7; }
-      50% { color: var(--telemetry-accent); text-shadow: 0 0 12px rgba(0, 204, 102, 0.8), 0 0 24px rgba(0, 204, 102, 0.4); opacity: 1; }
-      100% { color: var(--text-main); text-shadow: 0 0 2px rgba(0, 204, 102, 0.2); opacity: 0.7; }
+    /* 拡大カードのネオン: 文字は常に見せたまま、光だけをゆっくり灯して消す */
+    @keyframes neonBreath {
+      0%, 100% { color: #9a9a9a; text-shadow: 0 0 1px rgba(255, 255, 255, 0), 0 0 4px rgba(255, 255, 255, 0), 0 0 10px rgba(255, 255, 255, 0); }
+      50% { color: #ffffff; text-shadow: 0 0 1px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.85), 0 0 10px rgba(255, 255, 255, 0.7); }
     }
 
     .telemetry-card {
@@ -246,7 +246,8 @@
     }
 
     .hologram-popup-overlay .gauge-header-right {
-      animation: shadowBreathPulse 1.8s infinite ease-in-out !important;
+      background: #111111; padding: 1px 5px; /* 白い光が見えるように黒い下地を敷く */
+      animation: neonBreath 3.2s infinite ease-in-out !important;
     }
 
     .telemetry-card > * { position: relative; z-index: 2; }
@@ -768,7 +769,6 @@
     .matrix-cell .day-num { font-weight: 300 !important; }
     .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
       border: 2px solid var(--solid); background: var(--pane); }
-    .main-calendar-matrix .matrix-cell.is-today .day-num { font-weight: 700 !important; }
     .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { color: var(--pane) !important; }
     .main-calendar-matrix .holiday-title { background: var(--solid); color: var(--on-solid); }
 
@@ -969,6 +969,25 @@
       .screen-top-taskbar { position: sticky; top: 0; z-index: 20; }
       .header-nav .header-btn { flex: 1; height: 36px; }
       .header-nav .target-date { flex: 0 0 auto; }
+    }
+
+    /* ----- FHD前後の画面: 余白と指標を詰めて、カレンダーを広く取る ----- */
+    @media (min-width: 1101px) and (min-height: 501px) and (max-height: 1100px) {
+      /* CFG の値はインラインで入るので、変数は上書きせず下限・上限として指定する */
+      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(max(var(--viewport-width-vw), 96vw), 100% - 48px); max-width: max(var(--viewport-max-width), 1800px); }
+      :root[data-skin] .side-windows-column { width: min(var(--side-column-width), 19%); }
+      :root[data-skin] .screen-top-taskbar { height: 38px; margin-bottom: 10px; }
+      :root[data-skin] .tactical-viewport { margin-bottom: 10px; }
+      :root[data-skin] .chrono-telemetry-panel { margin: 0 auto 10px; gap: 12px; }
+      :root[data-skin] .telemetry-card { padding: 9px 12px 4px; gap: 10px; }
+      :root[data-skin] .gauge-svg-container { width: 40px; height: 40px; }
+      :root[data-skin] .gauge-value-main, :root[data-skin] .week-fraction-main { font-size: 1.15rem; }
+      :root[data-skin] .gauge-sub-label { margin-top: 0; }
+      /* 数字を控えめにして、マスに余白を持たせる (CFG の値は上限内で有効) */
+      :root[data-skin] .main-calendar-matrix .matrix-cell .day-num { font-size: min(var(--cell-day-font-size), 1.5rem); }
+      :root[data-skin] .side-windows-column .matrix-cell .day-num { font-size: min(calc(var(--sub-cell-day-font-size) * 0.85), 52cqi); }
+      :root[data-skin] .month-title { font-size: 1.6rem; }
+      :root[data-skin] .screen-bottom-taskbar { height: 30px; }
     }
   </style>
 </head>
