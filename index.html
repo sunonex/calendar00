@@ -1027,6 +1027,14 @@
     /* カードの背景そのものを進み具合のインジケーターにする (左端が 0%) */
     :root[data-skin] .telemetry-card, :root[data-skin] .today-window .telemetry-card.is-copy {
       background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, var(--pane)) var(--pct, 0%), var(--pane) var(--pct, 0%)); }
+    /* 拡大カードの背景も、円グラフと同じ時間・同じ緩急で 0% から伸ばす */
+    :root[data-skin] .today-window .telemetry-card.is-copy {
+      background: linear-gradient(color-mix(in srgb, var(--ink) 5%, var(--pane)), color-mix(in srgb, var(--ink) 5%, var(--pane))) left / var(--pct, 0%) 100% no-repeat, var(--pane);
+      animation: cardFill 1.8s ease-in-out both; }
+    @keyframes cardFill { from { background-size: 0% 100%, auto; } }
+    .today-info dd.is-holiday-name { justify-self: start; padding: 0 6px; background: var(--ink); color: var(--pane); font-family: sans-serif; }
+    /* 当日の祝日名も、浮くマスと一緒に持ち上げる */
+    .main-calendar-matrix .matrix-cell.is-today > .holiday-title { transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset))); }
   </style>
 </head>
 <body>
@@ -2748,6 +2756,8 @@
           make(moon, 'span', '', `AGE ${read('moon', 'value')}`);
         }
         [
+          // 祝日名はマスの title に入っている (祝日の日だけ行を足す)
+          ...(cell.title ? [['HOLIDAY', cell.title]] : []),
           ['SUN', read('day', 'sub')],
           ['WORK', cell.querySelector('.work-line') ? [...document.querySelectorAll('#cfg-work-start, #cfg-work-end')].map((i) => i.value || '--:--').join(' - ') : 'OFF'],
           ['MOON', `${read('moon', 'value')} ${document.getElementById('card-moon').title}`],
@@ -2756,7 +2766,7 @@
           ['WEEK', `${document.getElementById('card-year').dataset.week} / DAY ${read('year', 'head')}`]
         ].forEach(([label, text]) => {
           make(list, 'dt', '', label);
-          make(list, 'dd', '', text);
+          make(list, 'dd', label === 'HOLIDAY' ? 'is-holiday-name' : '', text);
         });
         const plot = make(body, 'div', 'today-window-plot');
         const solar = cell.querySelector('.solar-telemetry-bg');
@@ -2809,6 +2819,8 @@
           grow.style.animationDelay = `-${Math.round(performance.now() - openedAt)}ms`;
           fill.after(grow);
         }
+        // 円グラフと同じく、開いてからの経過時間ぶん先送りする
+        copy.style.animationDelay = `-${Math.round(performance.now() - openedAt)}ms`;
         body.appendChild(copy);
       };
       const openWindow = (source, fill, maxWidth, maxHeight) => {
