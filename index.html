@@ -874,12 +874,16 @@
     .vision-name { margin-top: 18px; font-size: 1.5rem; font-weight: 200; letter-spacing: 0.6em; padding-left: 0.6em; text-shadow: 0 0 18px rgba(180, 200, 255, 0.9); animation: textIn 0.35s 0.05s ease both; }
     .vision-orb { width: min(30vmin, 200px) !important; }
     .vision-sign { font-size: 1.05rem; letter-spacing: 0.3em; text-align: center; animation: textIn 0.35s 0.1s ease both; }
-    .vision-sign span { margin-left: 0.8em; opacity: 0.75; letter-spacing: 0.1em; }
     .vision-span { position: relative; width: min(420px, 86vw); height: 6px; background: rgba(200, 215, 255, 0.3); animation: textIn 0.35s 0.12s ease both; }
     .vision-span .void { right: 0; top: 0; width: auto; height: 100%; border-radius: 0; opacity: 1; animation: none; background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
     .vision-span .moment { top: -5px; width: 2px; height: 16px; border-radius: 0; opacity: 1; animation: none; }
     .vision-list { display: grid; grid-template-columns: auto auto; gap: 6px 18px; font-size: 0.85rem; white-space: nowrap; animation: textIn 0.35s 0.14s ease both; }
-    .vision-list dt { opacity: 0.65; letter-spacing: 0.15em; text-align: right; }
+    .vision-list dt { display: flex; align-items: center; justify-content: flex-end; gap: 8px; letter-spacing: 0.15em; color: rgba(255, 255, 255, 0.7); }
+    /* 凡例: 上の帯と同じ形を行の頭に置く */
+    .vision-list .key { position: static; width: 16px; height: 6px; flex: none; border-radius: 0; opacity: 1; animation: none; box-shadow: none; }
+    .vision-list .key.moment { width: 2px; height: 14px; margin: 0 7px; background: #fff; }
+    .vision-list .key.stay { background: rgba(200, 215, 255, 0.3); }
+    .vision-list .key.void { background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
     @keyframes visionIn { from { opacity: 0; } }
     @keyframes orbRise { from { opacity: 0; transform: translateY(40px) scale(0.85); filter: blur(18px); } }
     @keyframes textIn { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
@@ -894,6 +898,21 @@
     :root[data-skin] .year-month-window .matrix-cell:not(.is-today) .day-num { color: var(--num-main) !important; }
     :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
     :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 700 !important; }
+
+    /* 背景の星座 */
+    .vision-figure { position: absolute; left: 50%; top: 50%; width: min(96vmin, 860px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; fill: none; stroke: #b8c8ff; stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.22; animation: figureIn 0.6s 0.1s ease backwards; }
+    @keyframes figureIn { from { opacity: 0; } }
+    .vision-constellation { position: absolute; left: 50%; top: 50%; width: min(96vmin, 860px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; animation: visionIn 0.6s 0.1s ease both; }
+    .vision-constellation polyline { fill: none; stroke: rgba(170, 195, 255, 0.16); stroke-width: 0.15; }
+    .vision-constellation circle { fill: #fff; opacity: 0.35; }
+    .vision-constellation circle.halo { fill: #9db4ff; opacity: 0.08; }
+    .moon-vision > div, .moon-vision > dl { position: relative; z-index: 1; text-shadow: 0 0 8px #050812, 0 0 4px #050812; }
+
+    /* 横の列はサブなので、帯は黒のまま日付の面を薄いグレーに沈める */
+    :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) { background: var(--side-cell, #eeeeee); }
+    :root[data-skin="mono"][data-theme="dark"] { --side-cell: #141516; }
+    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) { background: repeating-linear-gradient(135deg, var(--side-cell, #eeeeee) 0 4px, var(--hair) 4px 5px) !important; }
+    :root[data-skin] .side-windows-column .matrix-cell.other-month { background: var(--side-cell, #eeeeee); opacity: 0.35; }
 
     /* ----- 期間の移動はヘッダー中央に置く ----- */
     .screen-top-taskbar { align-items: center; }
@@ -2218,12 +2237,81 @@
       });
 
       /* ========== 新月・満月の演出 ========== */
-      const SIGNS = [['ARIES', '牡羊座'], ['TAURUS', '牡牛座'], ['GEMINI', '双子座'], ['CANCER', '蟹座'], ['LEO', '獅子座'], ['VIRGO', '乙女座'],
-        ['LIBRA', '天秤座'], ['SCORPIO', '蠍座'], ['SAGITTARIUS', '射手座'], ['CAPRICORN', '山羊座'], ['AQUARIUS', '水瓶座'], ['PISCES', '魚座']];
+      const SIGNS = ['ARIES', 'TAURUS', 'GEMINI', 'CANCER', 'LEO', 'VIRGO',
+        'LIBRA', 'SCORPIO', 'SAGITTARIUS', 'CAPRICORN', 'AQUARIUS', 'PISCES'];
+      // ♈〜♓。末尾の U+FE0E は絵文字ではなく文字として表示させる指定
+      const signSymbol = (index) => String.fromCharCode(0x2648 + index, 0xFE0E);
       const formatFull = (ms) => {
         const d = new Date(ms);
-        return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
+        return `M${String(d.getMonth() + 1).padStart(2, '0')} D${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
       };
+
+      /* 星座線: 主な星の [赤経(時), 赤緯(度)] と、結ぶ順番。SIGNS と同じ並び */
+      const CONSTELLATIONS = [
+        { stars: [[2.12,23.5],[1.91,20.8],[1.89,19.3],[2.83,27.3]], lines: [[3,0,1,2]] },
+        { stars: [[4.60,16.5],[4.48,19.2],[4.38,17.5],[4.33,15.6],[4.48,15.9],[5.44,28.6],[5.63,21.1],[4.01,12.5],[3.41,9.0],[3.79,24.1]], lines: [[5,1,2,3,4,0,6],[3,7,8]] },
+        { stars: [[7.58,31.9],[7.76,28.0],[7.19,30.2],[6.73,25.1],[6.38,22.5],[6.25,22.5],[7.34,22.0],[7.07,20.6],[6.63,16.4],[6.75,12.9],[7.74,24.4],[7.30,16.5]], lines: [[1,0,2,3,4,5],[1,10,6,7,8],[6,11,9]] },
+        { stars: [[8.97,11.9],[8.74,18.2],[8.72,21.5],[8.78,28.8],[8.28,9.2]], lines: [[0,1,2,3],[1,4]] },
+        { stars: [[10.14,12.0],[10.12,16.8],[10.33,19.8],[10.28,23.4],[9.88,26.0],[9.76,23.8],[11.24,20.5],[11.24,15.4],[11.82,14.6]], lines: [[0,1,2,3,4,5],[2,6,8,7,0],[6,7]] },
+        { stars: [[13.42,-11.2],[12.69,-1.4],[11.85,1.8],[12.33,-0.7],[12.93,3.4],[13.04,11.0],[13.58,-0.6],[13.17,-5.5],[14.27,-6.0],[14.72,-5.7],[14.03,1.5],[14.77,1.9]], lines: [[2,3,1,4,5],[1,7,0],[4,6,10,11],[6,8,9],[7,6]] },
+        { stars: [[14.85,-16.0],[15.28,-9.4],[15.59,-14.8],[15.07,-25.3],[15.62,-28.1]], lines: [[3,0,1,2,0],[2,4]] },
+        { stars: [[16.09,-19.8],[16.01,-22.6],[15.98,-26.1],[16.35,-25.6],[16.49,-26.4],[16.60,-28.2],[16.84,-34.3],[16.86,-38.0],[16.91,-42.4],[17.20,-43.2],[17.62,-43.0],[17.79,-40.1],[17.71,-39.0],[17.56,-37.1]], lines: [[0,1,2],[1,3,4,5,6,7,8,9,10,11,12,13]] },
+        { stars: [[18.10,-30.4],[18.35,-29.8],[18.40,-34.4],[18.47,-25.4],[18.76,-27.0],[18.92,-26.3],[19.12,-27.7],[19.04,-29.9]], lines: [[0,1,2,0],[1,3,4,1],[4,5,6,7,4],[2,7]] },
+        { stars: [[20.30,-12.5],[20.35,-14.8],[20.77,-25.3],[20.86,-26.9],[21.44,-22.4],[21.78,-16.1],[21.67,-16.7],[21.10,-17.2]], lines: [[0,1,2,3,4,5,6,7,0]] },
+        { stars: [[20.79,-9.5],[21.53,-5.6],[22.10,-0.3],[22.36,-1.4],[22.48,0.0],[22.59,-0.1],[22.28,-7.8],[22.88,-7.6],[22.91,-15.8],[23.24,-6.0]], lines: [[0,1,2,3,4,5],[2,6,8],[5,7,9],[7,8]] },
+        { stars: [[1.52,15.3],[1.76,9.2],[2.03,2.8],[1.69,5.5],[1.05,7.9],[0.81,7.6],[23.99,6.9],[23.67,5.6],[23.47,6.4],[23.29,3.3],[23.45,1.3],[23.70,1.8],[1.19,30.1],[1.23,24.6]], lines: [[12,13,0,1,2,3,4,5,6,7,8,9,10,11,7]] }
+      ];
+
+      /* 空を見上げた向き (赤経は左へ増える) に投影して SVG にする */
+      const buildConstellationSvg = (index) => {
+        const { stars, lines } = CONSTELLATIONS[index];
+        const [ra0] = stars[0];
+        const midDec = stars.reduce((sum, [, dec]) => sum + dec, 0) / stars.length;
+        const points = stars.map(([ra, dec]) => [-(((ra - ra0 + 36) % 24) - 12) * 15 * cosD(midDec), -dec]);
+        const xs = points.map((p) => p[0]);
+        const ys = points.map((p) => p[1]);
+        const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        const left = (Math.max(...xs) + Math.min(...xs)) / 2 - size / 2;
+        const top = (Math.max(...ys) + Math.min(...ys)) / 2 - size / 2;
+        const xy = points.map(([x, y]) => [(((x - left) / size) * 90 + 5).toFixed(1), (((y - top) / size) * 90 + 5).toFixed(1)]);
+        return `<svg class="vision-constellation" viewBox="0 0 100 100" aria-hidden="true">
+          ${lines.map((line) => `<polyline points="${line.map((i) => xy[i].join(',')).join(' ')}" />`).join('')}
+          ${xy.map(([x, y]) => `<circle class="halo" cx="${x}" cy="${y}" r="1.8" /><circle cx="${x}" cy="${y}" r="0.7" />`).join('')}
+        </svg>`;
+      };
+
+      /* 星座の線画 (試作。いまは射手座だけ)。キーは SIGNS の番号 */
+      const FIGURES = {
+        8: `
+          <path d="M112 108 C100 112 86 110 72 106 C56 101 42 106 38 120 C36 129 39 136 44 140"/>
+          <path d="M62 138 C78 146 98 146 114 138"/>
+          <path d="M130 100 C136 112 134 126 124 134"/>
+          <path d="M44 140 C40 150 32 156 30 164 L36 184 L32 189 L40 190 L42 184 L38 166 C44 160 52 154 56 146 C58 143 60 140 62 138"/>
+          <path d="M62 138 C62 148 56 156 58 164 L68 180 L66 186 L74 185 L73 179 L65 163 C68 156 72 150 74 143"/>
+          <path d="M114 138 C113 150 114 158 112 166 L113 185 L110 190 L119 190 L118 185 L119 166 C122 157 122 146 124 134"/>
+          <path d="M124 134 C132 142 140 146 148 148 L146 166 L141 170 L149 173 L151 167 L156 148 C156 143 150 141 144 138 C138 134 134 128 132 120"/>
+          <path d="M40 112 C24 108 14 124 18 142 C20 154 14 162 8 166 C22 168 30 156 28 142 C27 132 30 124 38 122"/>
+          <path d="M36 114 C22 118 22 134 24 146"/>
+          <path d="M112 108 C114 98 112 88 108 78 C106 72 110 66 118 64"/>
+          <path d="M130 100 C132 92 136 84 136 76 C136 70 134 66 130 64"/>
+          <path d="M112 108 C118 104 125 101 130 100"/>
+          <path d="M118 76 C121 80 127 80 131 76 M124 82 L123 96"/>
+          <path d="M118 64 L119 57 M130 64 L128 57"/>
+          <path d="M119 57 C113 52 113 40 121 36 C129 33 135 38 134 44 L137 50 L134 51 L134 55 C132 58 129 58 128 57"/>
+          <path d="M129 45 L132 45"/>
+          <path d="M121 36 C110 36 106 46 110 54 C106 56 104 60 100 60 M114 44 C110 48 112 54 108 57"/>
+          <path d="M114 40 C120 42 128 40 133 39"/>
+          <path d="M126 52 C128 62 134 62 134 55"/>
+          <path d="M131 66 C142 66 154 65 167 63 L172 62 M133 76 C144 74 156 71 168 69 L173 68 C176 66 175 62 172 62"/>
+          <path d="M112 68 C102 70 92 72 88 70 C90 66 104 62 126 64 L132 65 M88 70 C94 78 108 79 118 74"/>
+          <path d="M160 22 C168 26 166 40 172 50 C176 58 176 72 170 80 C164 90 168 104 160 110"/>
+          <path d="M160 22 L130 65 L160 110" stroke-width="0.6"/>
+          <path d="M130 65 L188 65 M188 65 L181 61 M188 65 L181 69 M134 65 L129 61 M134 65 L129 69 M138 65 L133 61 M138 65 L133 69"/>
+          <path d="M114 70 C96 62 80 72 62 66 C70 76 72 82 62 90 C80 88 88 96 104 86 C108 84 110 82 112 82"/>
+          <path d="M108 72 C96 72 86 80 72 76 M108 78 C100 82 92 88 80 86" stroke-width="0.6"/>`
+      };
+      const buildFigureSvg = (index) => FIGURES[index]
+        ? `<svg class="vision-figure" viewBox="0 0 200 200" aria-hidden="true">${FIGURES[index]}</svg>` : '';
 
       /* その朔望の瞬間に月がいる星座と、滞在期間・ボイド区間 */
       const getMoonEventDetail = (type, date) => {
@@ -2237,21 +2325,21 @@
 
         const periods = getVoidPeriods(time - 4 * 24 * HOUR, time + 4 * 24 * HOUR);
         const index = periods.findIndex((v) => v.end > time);
-        return { time, sign: SIGNS[moonSign(time)], from: periods[index - 1].end, to: periods[index].end, voidFrom: periods[index].start };
+        return { time, sign: moonSign(time), from: periods[index - 1].end, to: periods[index].end, voidFrom: periods[index].start };
       };
 
       /* 星座にいる期間を1本の帯にし、末尾のボイドと朔望の瞬間を示す */
       const buildMoonDetailHtml = (type, { time, sign, from, to, voidFrom }) => {
         const pos = (t) => (((t - from) / (to - from)) * 100).toFixed(1);
         return `
-          <div class="vision-sign">${sign[0]}<span>${sign[1]}</span></div>
+          <div class="vision-sign">${signSymbol(sign)} ${SIGNS[sign]}</div>
           <div class="vision-span" aria-hidden="true">
             <i class="void" style="left:${pos(voidFrom)}%"></i><i class="moment" style="left:${pos(time)}%"></i>
           </div>
           <dl class="vision-list">
-            <dt>${type}</dt><dd>${formatFull(time)}</dd>
-            <dt>IN SIGN</dt><dd>${formatFull(from)} → ${formatFull(to)}</dd>
-            <dt>VOID</dt><dd>${formatFull(voidFrom)} → ${formatFull(to)}</dd>
+            <dt>${type}<i class="key moment"></i></dt><dd>${formatFull(time)}</dd>
+            <dt>${signSymbol(sign)}<i class="key stay"></i></dt><dd>${formatFull(from)} → ${formatFull(to)}</dd>
+            <dt>VOID<i class="key void"></i></dt><dd>${formatFull(voidFrom)} → ${formatFull(to)}</dd>
           </dl>`;
       };
       const closeMoonVision = () => document.querySelector('.moon-vision')?.remove();
@@ -2264,6 +2352,7 @@
         const stars = Array.from({ length: 70 }, () =>
           `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(Math.random() * 4).toFixed(1)}s"></i>`).join('');
         vision.innerHTML = `${stars}
+          ${detail ? buildFigureSvg(detail.sign) + buildConstellationSvg(detail.sign) : ''}
           <div class="vision-orb">${buildMoonSvgHtml(moon === 'NEW' ? 0 : 0.5)}</div>
           <div class="vision-name">${moon} MOON</div>
           ${detail ? buildMoonDetailHtml(moon, detail) : `<div class="vision-sign">${date.replaceAll('-', '.')}</div>`}`;
