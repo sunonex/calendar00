@@ -219,36 +219,6 @@
       cursor: pointer;
     }
 
-    .telemetry-card.is-dimmed { opacity: 0.35; }
-
-    .hologram-popup-overlay {
-      position: fixed !important;
-      z-index: 99999 !important;
-      width: 380px !important;
-      height: 110px !important;
-      padding: 18px 24px !important;
-      background: var(--bg-window) !important;
-      border: none !important;
-      border-radius: 4px !important;
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28), 0 48px 96px -8px rgba(15, 23, 42, 0.38) !important;
-      pointer-events: none;
-      transform-origin: 50% 0%;
-      animation: holoExpandDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    [data-theme="dark"] .hologram-popup-overlay {
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.85), 0 48px 96px rgba(0, 0, 0, 0.95) !important;
-    }
-
-    @keyframes holoExpandDown {
-      0% { transform: translate(var(--translate-x, -50%), -10px) scale(1.0); opacity: 0; }
-      100% { transform: translate(var(--translate-x, -50%), 15px) scale(1.7); opacity: 1; }
-    }
-
-    .hologram-popup-overlay .gauge-header-right {
-      background: #111111; padding: 1px 5px; /* 白い光が見えるように黒い下地を敷く */
-      animation: neonBreath 3.2s infinite ease-in-out !important;
-    }
 
     .telemetry-card > * { position: relative; z-index: 2; }
 
@@ -596,7 +566,7 @@
       #card-day { grid-column: 1 / -1; }
       .gauge-svg-container { width: 34px; height: 34px; }
       .gauge-value-main, .week-fraction-main { font-size: 1.1rem; }
-      .gauge-sub-label, #card-week .gauge-header-right, #card-moon .gauge-header-right { display: none; }
+      .gauge-sub-label, #card-moon .gauge-header-right { display: none; }
       #card-month .gauge-header-right, #card-year .gauge-header-right { font-size: 0.62rem; }
       #card-month .gauge-header > span:first-child, #card-year .gauge-header > span:first-child { flex-shrink: 0; }
 
@@ -1034,6 +1004,29 @@
       :root[data-skin] .main-calendar-matrix .matrix-cell .day-num { font-size: max(var(--cell-day-font-size), 2.2vh); }
       :root[data-skin] .side-windows-column .matrix-cell .day-num { font-size: min(max(calc(var(--sub-cell-day-font-size) * 1.3), 1.4vh), 58cqi); }
     }
+    /* 指標カードも当日セルと同じく、重ねると浮き、クリックで拡大する */
+    :root[data-skin] .telemetry-card { transition: translate 0.25s ease-out, box-shadow 0.25s ease-out; }
+    @media (hover: hover) {
+      :root[data-skin] .chrono-telemetry-panel .telemetry-card:hover { translate: -5px -7px; z-index: 5; box-shadow: 0 0 6px rgba(0, 0, 0, 0.2), 14px 18px 32px rgba(0, 0, 0, 0.28); }
+    }
+    :root[data-skin] .today-window .telemetry-card.is-copy { flex: 1; box-shadow: none; cursor: crosshair; justify-content: center; padding: 14px 24px; gap: 28px; zoom: 2.4; }
+    .today-window-clock.is-neon { animation: neonBreath 3.2s infinite ease-in-out; }
+    /* 拡大カードの円グラフ: 開いたとき一度だけ、グレーの弧の上を黒が 0% から現在値まで伸びる */
+    .today-window .telemetry-card.is-copy .gauge-fill-circle { stroke: color-mix(in srgb, var(--ink) 55%, var(--pane)); }
+    .today-window .telemetry-card.is-copy .gauge-grow { stroke: var(--ink); stroke-dashoffset: 0; animation: gaugeGrow 1.8s ease-in-out both; }
+    @keyframes gaugeGrow {
+      from { stroke-dasharray: 0 100; }
+      to { stroke-dasharray: var(--len) 100; }
+    }
+    /* 休日の勤務カード: 斜線の帯と点線の輪で「お休み」を示す */
+    :root[data-skin] .telemetry-card.is-off .unit-bar i { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 5px); }
+    :root[data-skin] .telemetry-card.is-off .gauge-bg-circle { stroke-dasharray: 1 4; }
+    :root[data-skin] .telemetry-card.is-off .gauge-fill-circle { display: none; }
+    :root[data-skin] .telemetry-card.is-off .gauge-value-main { letter-spacing: 6px; color: var(--dim); }
+    :root[data-skin] .telemetry-card.is-off .gauge-unit { display: none; }
+    /* カードの背景そのものを進み具合のインジケーターにする (左端が 0%) */
+    :root[data-skin] .telemetry-card, :root[data-skin] .today-window .telemetry-card.is-copy {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, var(--pane)) var(--pct, 0%), var(--pane) var(--pct, 0%)); }
   </style>
 </head>
 <body>
@@ -1249,8 +1242,8 @@
         ['day', 'DAY', '', percentValue, ''],
         ['month', 'MONTH', '', percentValue, ''],
         ['year', 'YEAR', '', percentValue, ''],
-        ['week', 'WEEK', '', '<div class="week-row"><span class="week-mark">W</span><span data-f="value" class="week-fraction-main"></span><span class="week-slash">/</span><span data-f="total" class="week-total"></span></div>', ''],
-        ['moon', 'LUNAR', '', '<div class="gauge-value-main"><span class="gauge-unit">AGE</span> <span data-f="value"></span></div>', '']
+        ['moon', 'LUNAR', '', '<div class="gauge-value-main"><span class="gauge-unit">AGE</span> <span data-f="value"></span></div>', ''],
+        ['work', 'WORK', '', percentValue, '']
       ];
       const circle = (name) => `<circle class="${name}" cx="18" cy="18" r="15.9155"/>`;
 
@@ -1269,6 +1262,7 @@
 
       const setCard = (id, percent, [units, current], fields) => {
         const card = $(`card-${id}`);
+        card.style.setProperty('--pct', `${percent.toFixed(2)}%`);
         card.querySelector('.gauge-fill-circle').style.strokeDashoffset = (100 - percent).toFixed(2);
         const bar = card.querySelector('.unit-bar');
         if (bar.dataset.key !== `${units}:${current}`) {
@@ -1277,28 +1271,6 @@
         }
         Object.entries(fields).forEach(([name, text]) => { card.querySelector(`[data-f="${name}"]`).textContent = text; });
       };
-
-      /* マウス操作時のみ、カードを拡大表示 */
-      const cards = document.querySelectorAll('.telemetry-card');
-      cards.forEach((card, index) => {
-        let popup = null;
-        card.addEventListener('mouseenter', () => {
-          if (popup || !window.matchMedia('(hover: hover)').matches) return;
-          const rect = card.getBoundingClientRect();
-          popup = card.cloneNode(true);
-          popup.classList.add('hologram-popup-overlay');
-          popup.style.setProperty('--translate-x', index === 0 ? '-10%' : index === cards.length - 1 ? '-90%' : '-50%');
-          popup.style.left = `${rect.left + rect.width / 2}px`;
-          popup.style.top = `${rect.bottom}px`;
-          card.classList.add('is-dimmed');
-          document.body.appendChild(popup);
-        });
-        card.addEventListener('mouseleave', () => {
-          card.classList.remove('is-dimmed');
-          popup?.remove();
-          popup = null;
-        });
-      });
 
       const dateInput = $('dbg-date-input');
       const rangeTime = $('dbg-range-time');
@@ -1910,6 +1882,41 @@
         return { weekNo, totalWeeks: weekOf(Date.UTC(isoYear, 11, 28)).weekNo };
       };
 
+      /* 勤務カード: 平日は勤務時間の進み具合、休日は次の出勤を出す */
+      const updateWorkCard = (now) => {
+        const pad = (n) => String(n).padStart(2, '0');
+        const span = (ms) => `${pad(Math.floor(ms / 3600000))}:${pad(Math.floor(ms / 60000) % 60)}`;
+        const at = (date, time) => {
+          const [h, min] = time.split(':').map(Number);
+          return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, min);
+        };
+        const card = $('card-work');
+        const { start, end } = workHours;
+        const isValid = Boolean(start && end && start < end);
+        const isOff = !isWorkDay(now);
+        card.classList.toggle('is-off', isOff);
+
+        if (isOff) {
+          let next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+          for (let i = 0; i < 30 && !isWorkDay(next); i++) next.setDate(next.getDate() + 1);
+          const holiday = holidaysCache[formatDateKey(now.getFullYear(), now.getMonth(), now.getDate())];
+          setCard('work', 0, [7, -1], { head: holiday ? 'HOLIDAY' : 'WEEKEND', value: 'OFF',
+            sub: `NEXT ${pad(next.getMonth() + 1)}.${pad(next.getDate())} ${WEEKDAYS[next.getDay()]} ${start}` });
+          return;
+        }
+        if (!isValid) {
+          setCard('work', 0, [1, -1], { head: '--', value: '0.0', sub: '[CFG] で時刻を設定' });
+          return;
+        }
+        const from = at(now, start);
+        const to = at(now, end);
+        const percent = Math.min(100, Math.max(0, ((now - from) / (to - from)) * 100));
+        const hours = Math.ceil((to - from) / 3600000);
+        const current = Math.max(-1, Math.min(hours, Math.floor((now - from) / 3600000)));
+        const head = now < from ? `IN ${span(from - now)}` : now < to ? `-${span(to - now)}` : 'DONE';
+        setCard('work', percent, [hours, current], { head, value: percent.toFixed(1), sub: `${start} - ${end}` });
+      };
+
       const updateTelemetryMetrics = (now) => {
         const y = now.getFullYear();
         const m = now.getMonth();
@@ -1932,14 +1939,11 @@
         const yearPct = progress(new Date(y, 0, 1), new Date(y + 1, 0, 1));
         const dayOfYear = (Date.UTC(y, m, d) - Date.UTC(y, 0, 0)) / 86400000;
         const daysInYear = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400000;
-        setCard('year', yearPct, [12, m], { title: `YEAR Y${y}`, sub: `${daysInYear - dayOfYear} DAYS LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear}` });
-        $('timeline-now').style.left = `${yearPct}%`;
-
         const { weekNo, totalWeeks } = getISOWeekDetails(now);
-        const weekPct = clamp((weekNo / totalWeeks) * 100);
-        const weekday = getMondayFirstDayIndex(now);
-        const md = (t) => `${pad(t.getMonth() + 1)}.${pad(t.getDate())}`;
-        setCard('week', weekPct, [7, weekday], { sub: `${md(new Date(y, m, d - weekday))} - ${md(new Date(y, m, d - weekday + 6))}`, value: pad(weekNo), total: pad(totalWeeks), head: `${weekPct.toFixed(1)}%` });
+        setCard('year', yearPct, [12, m], { title: `YEAR Y${y}`, sub: `W${pad(weekNo)}/${totalWeeks} · ${daysInYear - dayOfYear}D LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear}` });
+        $('card-year').dataset.week = `W${pad(weekNo)}`;
+        updateWorkCard(now);
+        $('timeline-now').style.left = `${yearPct}%`;
 
         const moonAge = getMoonAge(now);
         let k = approxLunation(now) - 1;
@@ -2711,7 +2715,13 @@
       // 拡大ウィンドウ: 上の指標カードの値と、マスの太陽の図を大きく出す。開いている間は毎秒作り直す
       let win = null;
       let clockTimer = 0;
-      const closeWindow = () => { clearInterval(clockTimer); win?.remove(); win = null; };
+      let openedAt = 0;
+      const closeWindow = () => {
+        clearInterval(clockTimer);
+        document.querySelectorAll('.chrono-telemetry-panel .telemetry-card').forEach((card) => { card.style.visibility = ''; });
+        win?.remove();
+        win = null;
+      };
       const place = (el, box) => Object.entries(box).forEach(([k, v]) => { el.style[k] = `${v}px`; });
       const make = (parent, tag, className, text = '') => {
         const el = parent.appendChild(document.createElement(tag));
@@ -2720,7 +2730,7 @@
         return el;
       };
       const read = (id, name) => document.querySelector(`#card-${id} [data-f="${name}"]`).textContent;
-      const fillWindow = (width, height) => {
+      const fillToday = (width, height) => {
         // 日付を変えるとマスは描き直されるので、毎回取り直す
         const cell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (!win || !cell) { closeWindow(); return; }
@@ -2743,7 +2753,7 @@
           ['MOON', `${read('moon', 'value')} ${document.getElementById('card-moon').title}`],
           ['NEXT', read('moon', 'head')],
           ['VOID', read('moon', 'sub').replace('VOID ', '')],
-          ['WEEK', `W${read('week', 'value')} / DAY ${read('year', 'head')}`]
+          ['WEEK', `${document.getElementById('card-year').dataset.week} / DAY ${read('year', 'head')}`]
         ].forEach(([label, text]) => {
           make(list, 'dt', '', label);
           make(list, 'dd', '', text);
@@ -2771,19 +2781,50 @@
           c.replaceWith(ellipse);
         });
       };
-      const openWindow = (cell) => {
+      // 指標カードの拡大: タブに名前、バーに点滅する数値、本体にカードの中身を大きく出す
+      const fillCard = (card) => () => {
+        if (!win) return;
+        const text = (name) => card.querySelector(`[data-f="${name}"]`)?.textContent ?? '';
+        win.querySelector('.today-window-tab').textContent = text('title');
+        const readout = win.querySelector('.today-window-clock');
+        readout.classList.add('is-neon');
+        readout.textContent = text('head');
+        const body = win.querySelector('.today-window-body');
+        body.replaceChildren();
+        const copy = card.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.removeAttribute('style');
+        copy.style.setProperty('--pct', card.style.getPropertyValue('--pct'));
+        copy.className = `telemetry-card is-copy${card.classList.contains('is-off') ? ' is-off' : ''}`;
+        copy.querySelector('.gauge-header').remove();
+        const fill = copy.querySelector('.gauge-fill-circle');
+        if (fill) {
+          // 円周は100なので、弧の長さ = 100 - dashoffset
+          const length = 100 - parseFloat(fill.style.strokeDashoffset || 100);
+          const grow = fill.cloneNode();
+          grow.setAttribute('class', 'gauge-fill-circle gauge-grow');
+          grow.removeAttribute('style');
+          grow.style.setProperty('--len', length);
+          // 毎秒作り直すので、開いてからの経過時間ぶん先送りする (終われば伸びきったまま)
+          grow.style.animationDelay = `-${Math.round(performance.now() - openedAt)}ms`;
+          fill.after(grow);
+        }
+        body.appendChild(copy);
+      };
+      const openWindow = (source, fill, maxWidth, maxHeight) => {
+        openedAt = performance.now();
         win = make(document.body, 'div', 'today-window');
         const bar = make(make(win, 'div', 'today-window-head'), 'div', 'today-window-bar');
         ['tab', 'clock', 'date'].forEach((part) => make(bar, 'div', `today-window-${part}`));
         make(win, 'div', 'today-window-body');
 
         // マスの位置から始め、画面内に収まる大きさへ広げる
-        const r = cell.getBoundingClientRect();
+        const r = source.getBoundingClientRect();
         place(win, { left: r.left, top: r.top, width: r.width, height: r.height });
-        const width = Math.min(380, window.innerWidth - 24);
-        const height = Math.min(400, window.innerHeight - 70);
+        const width = Math.min(maxWidth, window.innerWidth - 24);
+        const height = Math.min(maxHeight, window.innerHeight - 70);
         const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-        fillWindow(width, height);
+        fill(width, height);
         win.getBoundingClientRect(); // 開始位置を確定させてから遷移する
         place(win, {
           left: clamp(r.left + r.width / 2 - width / 2, 12, window.innerWidth - width - 12),
@@ -2791,7 +2832,7 @@
           width, height
         });
         win.classList.add('is-open');
-        const refresh = () => fillWindow(width, height);
+        const refresh = () => fill(width, height);
         clockTimer = setInterval(refresh, 1000);
         win.refresh = refresh;
       };
@@ -2801,8 +2842,14 @@
         if (e.target.closest('.os-floating-window, .debug-toggle-btn')) { win?.refresh?.(); return; }
         if (win) { closeWindow(); return; }
         const cell = todayCellOf(e);
-        if (!cell || e.target.closest('[data-moon]')) return;
-        openWindow(cell);
+        if (cell && !e.target.closest('[data-moon]')) {
+          openWindow(cell, fillToday, 380, 400);
+          return;
+        }
+        const card = e.target.closest('.telemetry-card');
+        if (card) openWindow(card, fillCard(card), 640, 280);
+        // 拡大中は元のカードを隠し、カード自体が大きくなったように見せる
+        if (card) card.style.visibility = 'hidden';
       });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWindow(); });
       window.addEventListener('resize', closeWindow);
