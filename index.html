@@ -1489,8 +1489,10 @@
         render();
       });
 
-      $('dbg-holiday-date').addEventListener('input', () => render());
-      $('dbg-holiday-name').addEventListener('input', () => render());
+      ['dbg-holiday-date', 'dbg-holiday-name'].forEach((id) => $(id).addEventListener('input', () => {
+        updateLiveClock();
+        render();
+      }));
       $('dbg-newmoon-date').addEventListener('input', () => {
         render();
       });
@@ -1597,13 +1599,15 @@
       /* 始業・終業 (平日のみ)。CFG で変更でき、ブラウザに保存する */
       const DEFAULT_WORK_HOURS = { start: '09:00', end: '18:00' };
       const workHours = { ...DEFAULT_WORK_HOURS, ...loadJson('cb_work_hours', {}) };
-      const isWorkDay = (date) => {
-        const key = formatDateKey(date.getFullYear(), date.getMonth(), date.getDate());
-        const isSpecial = debugModeActive && $('dbg-holiday-date').value === key;
-        return date.getDay() % 6 !== 0 && !holidaysCache[key] && !isSpecial;
+      /* 休日の判定はここにまとめる (デバッグの祝日指定も反映) */
+      const getHolidayName = (key) => {
+        if (getDebugValue('dbg-holiday-date') === key) return getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
+        return holidaysCache[key] || '';
       };
+      const isWeekend = (date) => date.getDay() % 6 === 0;
+      const isOffDay = (date) => isWeekend(date) || Boolean(getHolidayName(formatDateKey(date.getFullYear(), date.getMonth(), date.getDate())));
       const buildWorkLinesSvg = (date) => {
-        if (!isWorkDay(date)) return '';
+        if (isOffDay(date)) return '';
         return [workHours.start, workHours.end].filter(Boolean).map((time) => {
           const [h, m] = time.split(':').map(Number);
           const x = ((h * 60 + m) / 14.4).toFixed(2);
@@ -1901,13 +1905,13 @@
         const card = $('card-work');
         const { start, end } = workHours;
         const isValid = Boolean(start && end && start < end);
-        const isOff = !isWorkDay(now);
+        const isOff = isOffDay(now);
         card.classList.toggle('is-off', isOff);
 
         if (isOff) {
           let next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-          for (let i = 0; i < 30 && !isWorkDay(next); i++) next.setDate(next.getDate() + 1);
-          const holiday = holidaysCache[formatDateKey(now.getFullYear(), now.getMonth(), now.getDate())];
+          for (let i = 0; i < 30 && isOffDay(next); i++) next.setDate(next.getDate() + 1);
+          const holiday = getHolidayName(formatDateKey(now.getFullYear(), now.getMonth(), now.getDate()));
           setCard('work', 0, [7, -1], { head: holiday ? 'HOLIDAY' : 'WEEKEND', value: 'OFF',
             sub: `NEXT ${pad(next.getMonth() + 1)}.${pad(next.getDate())} ${WEEKDAYS[next.getDay()]} ${start}` });
           return;
@@ -1986,8 +1990,13 @@
         return now;
       };
 
-      const updateLiveClock = () => {
+      let lastMinute = null;
+      // 毎秒の呼び出し (force=false) では、分が変わるまで時計以外を作り直さない
+      const updateLiveClock = (force = true) => {
         const now = getNow();
+        const minute = Math.floor(now.getTime() / 60000);
+        if (!force && minute === lastMinute) return;
+        lastMinute = minute;
 
         const yyyy = now.getFullYear();
         const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -2005,16 +2014,7 @@
         updateThemeColors(now);
 
         const dateKey = `${yyyy}-${mm}-${dd}`;
-        const dayOfWeek = now.getDay();
-        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        let isHoliday = Boolean(holidaysCache[dateKey]) || isWeekend;
-        
-        const holidayDate = $('dbg-holiday-date');
-        if (debugModeActive && holidayDate && holidayDate.value) {
-          if (holidayDate.value === dateKey) isHoliday = true;
-        }
-
-        updateDynamicFavicon(isHoliday, now);
+        updateDynamicFavicon(isOffDay(now), now);
 
         const next = Object.keys(holidaysCache).sort().find((key) => key > dateKey);
         $('next-holiday').textContent = next
@@ -2057,6 +2057,7 @@
         viewMode = params.get('view') === 'year' ? 'YEAR' : 'MONTH';
 
         const paramDate = params.get('date');
+        currentDate = getNow(); // date の指定がなければ今日 (戻る操作で前の表示が残らないように)
         if (paramDate) {
           const parts = paramDate.split('-');
           const y = parseInt(parts[0], 10);
@@ -2180,16 +2181,12 @@
           const isOtherMonth = cellDate.getMonth() !== month;
           const isToday = !isOtherMonth && cellDate.getTime() === todayDateOnly.getTime();
           const isPast = !isOtherMonth && cellDate < todayDateOnly;
-          const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
           const moonEvent = phaseMap.get(dateKey);
           const moonAttrs = moonEvent
             ? `data-moon="${moonEvent.type}" data-date="${dateKey}" data-time="${moonEvent.time || ''}" role="button" tabindex="0" aria-label="${moonEvent.type} MOON ${dateKey}"`
             : '';
 
-          let holidayName = holidaysCache[dateKey] || '';
-          if (getDebugValue('dbg-holiday-date') === dateKey) {
-            holidayName = getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
-          }
+          const holidayName = getHolidayName(dateKey);
           const safeName = escapeHtml(holidayName);
 
           const classNames = ['matrix-cell'];
@@ -2197,7 +2194,7 @@
           if (holidayName) classNames.push('is-holiday');
           if (isToday) {
             classNames.push('is-today');
-            if (holidayName || isWeekend) classNames.push('is-holiday-today');
+            if (isOffDay(cellDate)) classNames.push('is-holiday-today');
           }
           if (isPast) classNames.push('is-past');
 
@@ -2257,7 +2254,8 @@
         for (let day = 1; day <= last; day++) {
           const key = formatDateKey(year, month, day);
           const names = [];
-          if (holidaysCache[key]) names.push(escapeHtml(holidaysCache[key]));
+          const holidayName = getHolidayName(key);
+          if (holidayName) names.push(escapeHtml(holidayName));
           if (phaseMap.has(key)) names.push(`${phaseMap.get(key).type} MOON ${phaseMap.get(key).time || ''}`);
           names.forEach((name) => {
             rows += `<div class="event-row"><span>${key.slice(5).replace('-', '.')}</span><span>${WEEKDAYS[new Date(year, month, day).getDay()]}</span><span>${name}</span></div>`;
@@ -2270,10 +2268,8 @@
       };
 
       /* その月の各日が休み(土日・祝日)かどうか */
-      const getOffDays = (year, month) => Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, i) => {
-        const weekday = new Date(year, month, i + 1).getDay();
-        return weekday === 0 || weekday === 6 || Boolean(holidaysCache[formatDateKey(year, month, i + 1)]);
-      });
+      const getOffDays = (year, month) => Array.from({ length: new Date(year, month + 1, 0).getDate() },
+        (_, i) => isOffDay(new Date(year, month, i + 1)));
 
       const FISCAL_START_MONTH = 3; // 年度の開始月 (0=1月, 3=4月)
 
@@ -2714,7 +2710,7 @@
       render();
       showHolidayStatus('CONNECTING...');
       fetchHolidays();
-      setInterval(updateLiveClock, 1000);
+      setInterval(() => updateLiveClock(false), 1000);
     })();
 
     // 当日セルのクリック拡大。セルは描き直されるので document で受ける
