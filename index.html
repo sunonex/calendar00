@@ -673,7 +673,7 @@
       --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --line: #8c8c8c; --hair: #d2d2d2;
       --ink: #1c1c1c; --dim: #6a6a6a;
     }
-    &[data-theme="dark"] { --paper: #0e0f10; --pane: #141516; --bar: #26282a; --line: #6c6f72; --hair: #2c2e30; --ink: #e6e6e6; --dim: #94979a; }
+    &[data-theme="dark"] { --paper: #0e0f10; --pane: #141516; --bar: #26282a; --line: #6c6f72; --hair: #2c2e30; --ink: #c4c6c8; --dim: #94979a; }
     & {
       --accent: var(--ink); --telemetry-accent: var(--ink); --bg-screen: var(--paper); --bg-window: var(--pane); --window-border: var(--line);
       --window-shadow: 2px 3px 8px rgba(0,0,0,0.16);
@@ -747,7 +747,7 @@
 
     /* ----- メリハリ: 枠まわりは黒ベタ、内容は白地 ----- */
     & { --solid: #0b0b0b; --on-solid: #ffffff; --on-solid-dim: #a8a8a8; --line: #4a4a4a; }
-    &[data-theme="dark"] { --solid: #e4e4e4; --on-solid: #0b0b0b; --on-solid-dim: #555555; --line: #8a8d90; }
+    &[data-theme="dark"] { --solid: #26282a; --on-solid: #c4c6c8; --on-solid-dim: #85888b; --line: #8a8d90; }
 
     .screen-top-taskbar, .screen-bottom-taskbar { background: var(--solid); color: var(--on-solid); border: 0; }
     .taskbar-left, .clock-display, .footer-left-status, .footer-right-status, .debug-toggle-btn, .debug-toggle-btn:hover { color: var(--on-solid); }
@@ -988,6 +988,38 @@
       :root[data-skin] .month-title { font-size: 1.6rem; }
       :root[data-skin] .screen-bottom-taskbar { height: 30px; }
     }
+
+    /* ----- 当日セル: 普段は低く、重ねると浮いてカーソルと反対側へ逃げる。クリックで拡大 ----- */
+    .main-calendar-matrix { --float-full: var(--today-float-offset); }
+    .main-calendar-matrix .matrix-cell.is-today { --today-float-offset: calc(var(--float-full) * 0.9); cursor: crosshair; }
+    .main-calendar-matrix .matrix-cell.is-today::before,
+    .main-calendar-matrix .matrix-cell.is-today > * { translate: var(--follow-x, 0px) var(--follow-y, 0px);
+      transition: translate 0.18s ease-out, transform 0.25s ease-out, top 0.25s ease-out, left 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out, box-shadow 0.25s ease-out; }
+    @media (hover: hover) {
+      .main-calendar-matrix .matrix-cell.is-today:hover { --today-float-offset: calc(var(--float-full) * 1.35); }
+      :root[data-skin] .main-calendar-matrix .matrix-cell.is-today:not(:hover)::before { box-shadow: 0 0 5px rgba(0, 0, 0, 0.2), 12px 16px 28px rgba(0, 0, 0, 0.27); }
+    }
+    /* 当日の拡大ウィンドウ: 本体が広がり、日付タブ付きのタイトルバーが上へせり上がる */
+    .today-window { position: fixed; z-index: 60; cursor: crosshair; --head: 46px; }
+    .today-window-head { position: absolute; left: 0; right: 0; bottom: 100%; height: var(--head); overflow: hidden; }
+    .today-window-bar { display: flex; align-items: stretch; justify-content: space-between; height: 100%; background: var(--ink); color: var(--pane);
+      transform: translateY(100%); transition: transform 0.28s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .today-window-tab { background: var(--pane); color: var(--ink); font-size: 2rem; font-weight: 300; line-height: var(--head); padding: 0 30px 0 14px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%); }
+    .today-window-date { align-self: center; padding-right: 12px; font-size: 0.75rem; letter-spacing: 2px; }
+    .today-window-body { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--pane); overflow: hidden; }
+    .today-window.is-open .today-window-bar { transform: none; }
+    .today-window, .today-window-body { transition: left 0.28s, top 0.28s, width 0.28s, height 0.28s; }
+    .today-window.is-open { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35)); }
+    .today-info { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 12px 14px; font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
+    .today-info dt { color: var(--dim); }
+    .today-info dd { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+    .today-window-plot { position: relative; flex: 1; min-height: 0; }
+    /* ダークではタイトルバーを白く反転させず、暗いグレーにする */
+    :root[data-skin][data-theme="dark"] .side-windows-column .tac-window-header,
+    :root[data-skin][data-theme="dark"] .main-window-column .tac-window-header,
+    :root[data-theme="dark"] .today-window-bar { background: var(--bar); color: var(--ink); }
+    :root[data-skin][data-theme="dark"] .side-windows-column .tac-window-header .win-meta { color: var(--ink); }
+    :root[data-skin][data-theme="dark"][data-off-period] .main-window-column .tac-window-header { background: var(--hair); }
   </style>
 </head>
 <body>
@@ -1904,6 +1936,7 @@
         document.title = `${ENV_LABEL ? `[${ENV_LABEL}] ` : ''}${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
 
         updateTelemetryMetrics(now);
+        updateThemeColors(now);
 
         const dateKey = `${yyyy}-${mm}-${dd}`;
         const dayOfWeek = now.getDay();
@@ -1950,7 +1983,8 @@
 
       const syncStateFromUrl = () => {
         const params = new URLSearchParams(window.location.search);
-        currentTheme = (params.get('theme') || localStorage.getItem('cb_theme')) === 'dark' ? 'dark' : 'light';
+        const theme = params.get('theme') || localStorage.getItem('cb_theme');
+        currentTheme = ['dark', 'auto'].includes(theme) ? theme : 'light';
         applyTheme(currentTheme, false);
         applySkin(params.get('skin') || localStorage.getItem('cb_skin'));
 
@@ -1978,16 +2012,48 @@
         window.history.pushState(null, '', `${window.location.pathname}?${params.toString()}`);
       };
 
+      /* AUTO テーマ: 日没の前後で暗く、日の出の前後で明るくする。
+         面の色は少しずつ変え、中間点で文字の白黒 (ライト/ダーク) を切り替える (灰色同士になって読めなくなるのを防ぐ) */
+      const TWILIGHT_MS = 90 * 60000; // 日の出・日没の前後それぞれの変化時間
+      // [変数, 昼, 切替直前の明るい側, 切替直後の暗い側, 夜]
+      const AUTO_COLORS = [
+        ['--paper', '#ffffff', '#c4c4c4', '#383a3d', '#0e0f10'],
+        ['--pane', '#ffffff', '#c4c4c4', '#383a3d', '#1a1c1e'],
+        ['--bar', '#ececec', '#b4b4b4', '#46484b', '#26282a'],
+        ['--hair', '#d2d2d2', '#9e9e9e', '#55575a', '#2c2e30'],
+        ['--dim', '#6a6a6a', '#3c3c3c', '#c0c2c5', '#94979a'],
+        ['--num-main', '#3a3a3a', '#222222', '#e6e6e6', '#c9cbce'],
+        ['--num-sub', '#767676', '#444444', '#bdbfc2', '#8b8e92']
+      ];
+
+      // 0 = 昼, 1 = 夜
+      const getNightRatio = (now) => {
+        const { rise, set } = getSolarOrbitParams(now);
+        const ramp = (center) => Math.max(0, Math.min(1, (now - center) / (TWILIGHT_MS * 2) + 0.5));
+        return Math.max(1 - ramp(rise), ramp(set));
+      };
+
+      const updateThemeColors = (now) => {
+        const root = document.documentElement;
+        const isAuto = currentTheme === 'auto';
+        const night = isAuto ? getNightRatio(now) : 0;
+        const isDark = isAuto ? night >= 0.5 : currentTheme === 'dark';
+        if (isDark) root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        AUTO_COLORS.forEach(([name, day, lightEdge, darkEdge, dark]) => {
+          if (!isAuto) { root.style.removeProperty(name); return; }
+          const [from, to, ratio] = isDark ? [darkEdge, dark, night * 2 - 1] : [day, lightEdge, night * 2];
+          root.style.setProperty(name, `color-mix(in srgb, ${to} ${(ratio * 100).toFixed(1)}%, ${from})`);
+        });
+      };
+
       /* ========== テーマ ========== */
+      const THEMES = ['light', 'dark', 'auto'];
+      const nextTheme = () => THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
       const applyTheme = (theme, updateUrl = true) => {
         currentTheme = theme;
-        if (theme === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          headerThemeBtn.textContent = 'THEME: LIGHT';
-        } else {
-          document.documentElement.removeAttribute('data-theme');
-          headerThemeBtn.textContent = 'THEME: DARK';
-        }
+        updateThemeColors(getNow());
+        headerThemeBtn.textContent = `THEME: ${theme.toUpperCase()}`;
         if (updateUrl) {
           localStorage.setItem('cb_theme', theme);
           updateUrlParams();
@@ -2565,7 +2631,7 @@
       });
 
       headerThemeBtn.addEventListener('click', () => {
-        applyTheme(currentTheme === 'light' ? 'dark' : 'light', true);
+        applyTheme(nextTheme(), true);
       });
 
       window.addEventListener('popstate', () => {
@@ -2579,6 +2645,92 @@
       showHolidayStatus('CONNECTING...');
       fetchHolidays();
       setInterval(updateLiveClock, 1000);
+    })();
+
+    // 当日セルの追従とクリック拡大。セルは描き直されるので document で受ける
+    (() => {
+      const SHIFT = 10; // 追従でずれる最大量(px)
+      const todayCellOf = (e) => e.target.closest?.('.main-calendar-matrix .matrix-cell.is-today');
+      const follow = (cell, x, y) => {
+        cell.style.setProperty('--follow-x', `${x}px`);
+        cell.style.setProperty('--follow-y', `${y}px`);
+      };
+      document.addEventListener('pointermove', (e) => {
+        const cell = todayCellOf(e);
+        if (!cell || e.pointerType !== 'mouse') return;
+        const r = cell.getBoundingClientRect();
+        const ratio = (pos, start, size) => Math.max(-1, Math.min(1, ((pos - start) / size) * 2 - 1));
+        follow(cell, -ratio(e.clientX, r.left, r.width) * SHIFT, -ratio(e.clientY, r.top, r.height) * SHIFT);
+      });
+      document.addEventListener('pointerout', (e) => {
+        const cell = todayCellOf(e);
+        if (cell && !cell.contains(e.relatedTarget)) follow(cell, 0, 0);
+      });
+      // 拡大ウィンドウ: 上の指標カードの値と、マスの太陽の図を大きく出す
+      let win = null;
+      const closeWindow = () => { win?.remove(); win = null; };
+      const place = (el, box) => Object.entries(box).forEach(([k, v]) => { el.style[k] = `${v}px`; });
+      const openWindow = (cell) => {
+        const read = (id, name) => document.querySelector(`#card-${id} [data-f="${name}"]`).textContent;
+        const make = (parent, tag, className, text = '') => {
+          const el = parent.appendChild(document.createElement(tag));
+          el.className = className;
+          el.textContent = text;
+          return el;
+        };
+        win = make(document.body, 'div', 'today-window');
+        const bar = make(make(win, 'div', 'today-window-head'), 'div', 'today-window-bar');
+        make(bar, 'div', 'today-window-tab', cell.querySelector('.day-num').textContent.trim());
+        make(bar, 'div', 'today-window-date', document.querySelector('.clock-day-tag:not(#env-badge)')?.textContent ?? '');
+        const body = make(win, 'div', 'today-window-body');
+        const list = make(body, 'dl', 'today-info');
+        [
+          ['SUN', read('day', 'sub')],
+          ['MOON', `${read('moon', 'value')} ${document.getElementById('card-moon').title}`],
+          ['NEXT', read('moon', 'head')],
+          ['VOID', read('moon', 'sub').replace('VOID ', '')],
+          ['WEEK', `W${read('week', 'value')} / DAY ${read('year', 'head')}`]
+        ].forEach(([label, text]) => {
+          make(list, 'dt', '', label);
+          make(list, 'dd', '', text);
+        });
+        const plot = make(body, 'div', 'today-window-plot');
+        const solar = cell.querySelector('.solar-telemetry-bg');
+        if (solar) plot.appendChild(solar.cloneNode(true));
+
+        // マスの位置から始め、画面内に収まる大きさへ広げる
+        const r = cell.getBoundingClientRect();
+        place(win, { left: r.left, top: r.top, width: r.width, height: r.height });
+        const width = Math.min(380, window.innerWidth - 24);
+        const height = Math.min(400, window.innerHeight - 70);
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        win.getBoundingClientRect(); // 開始位置を確定させてから遷移する
+        place(win, {
+          left: clamp(r.left + r.width / 2 - width / 2, 12, window.innerWidth - width - 12),
+          top: clamp(r.top, 58, window.innerHeight - height - 12),
+          width, height
+        });
+        win.classList.add('is-open');
+
+        // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる
+        const aspect = (height - list.offsetHeight) / width;
+        plot.querySelectorAll('circle').forEach((c) => {
+          const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          [...c.attributes].filter((a) => a.name !== 'r').forEach((a) => ellipse.setAttribute(a.name, a.value));
+          ellipse.setAttribute('ry', c.getAttribute('r'));
+          ellipse.setAttribute('rx', c.getAttribute('r') * aspect);
+          c.replaceWith(ellipse);
+        });
+      };
+      document.addEventListener('click', (e) => {
+        if (win) { closeWindow(); return; }
+        const cell = todayCellOf(e);
+        if (!cell || e.target.closest('[data-moon]')) return;
+        follow(cell, 0, 0);
+        openWindow(cell);
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWindow(); });
+      window.addEventListener('resize', closeWindow);
     })();
   </script>
 </body>
