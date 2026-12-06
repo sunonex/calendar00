@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; manifest-src data:; connect-src https://holidays-jp.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>CB TACTICAL TERMINAL</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
-  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
   <!-- PWA の manifest は、公開先の URL に合わせて JS で作る -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -772,22 +772,15 @@
     .vision-sign { font-size: clamp(1.3rem, 3.6vmin, 2.1rem); letter-spacing: 0.3em; text-align: center; animation: textIn 0.35s 0.1s ease both; }
     .vision-span { position: relative; width: min(640px, 86vw); height: 8px; background: rgba(200, 215, 255, 0.3); animation: textIn 0.35s 0.12s ease both; }
     .vision-span .void { right: 0; top: 0; width: auto; height: 100%; border-radius: 0; opacity: 1; animation: none; background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
-    .vision-list dd { margin: 0; }
-    /* 帯の注記: 上に NEW/FULL、下に VOID の範囲と滞在の開始・終了 */
-    .vision-span { margin: 30px 0 46px; }
-    .bar-label { position: absolute; white-space: nowrap; font-size: clamp(0.75rem, min(2vmin, 3vw), 1.05rem); letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.85); }
-    .bar-label.at-moment { top: -30px; transform: translateX(-50%); font-weight: 700; color: #fff; }
-    .bar-label.at-void { top: 14px; transform: translateX(-50%); }
-    .bar-label.at-start { top: 36px; left: 0; letter-spacing: 0; color: rgba(255, 255, 255, 0.7); }
-    .bar-label.at-end { top: 36px; right: 0; letter-spacing: 0; color: rgba(255, 255, 255, 0.7); }
+    /* 帯の注記: 上に NEW/FULL の日時、下に VOID の開始と、滞在の開始・終了 */
+    .vision-span { font-size: clamp(0.9rem, min(2.4vmin, 3.6vw), 1.4rem); margin: 2.4em 0 4.2em; line-height: 1.3; }
+    .bar-label { position: absolute; white-space: nowrap; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.85); }
+    .bar-label.at-moment { top: -2.4em; transform: translateX(-50%); font-weight: 700; color: #fff; }
+    .bar-label.at-void { top: 1.1em; right: 0; }
+    .bar-label.at-start, .bar-label.at-end { top: 2.6em; letter-spacing: 0; color: rgba(255, 255, 255, 0.7); }
+    .bar-label.at-start { left: 0; }
+    .bar-label.at-end { right: 0; }
     .vision-span .moment { top: -6px; width: 2px; height: 20px; border-radius: 0; opacity: 1; animation: none; }
-    .vision-list { display: grid; grid-template-columns: auto auto; gap: 10px 18px; font-size: clamp(0.95rem, min(2.6vmin, 3.8vw), 1.5rem); max-width: 94vw; animation: textIn 0.35s 0.14s ease both; }
-    .vision-list dt { display: flex; align-items: center; justify-content: flex-end; gap: 8px; letter-spacing: 0.15em; color: rgba(255, 255, 255, 0.7); }
-    /* 凡例: 上の帯と同じ形を行の頭に置く */
-    .vision-list .key { position: static; width: 16px; height: 6px; flex: none; border-radius: 0; opacity: 1; animation: none; box-shadow: none; }
-    .vision-list .key.moment { width: 2px; height: 14px; margin: 0 7px; background: #fff; }
-    .vision-list .key.stay { background: rgba(200, 215, 255, 0.3); }
-    .vision-list .key.void { background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
     @keyframes visionIn { from { opacity: 0; } }
     @keyframes orbRise { from { opacity: 0; transform: translateY(40px) scale(0.85); filter: blur(18px); } }
     @keyframes textIn { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
@@ -2576,16 +2569,12 @@
           <div class="vision-sign">${signSymbol(sign)} ${SIGNS[sign]}</div>
           <div class="vision-span" aria-hidden="true">
             <i class="void" style="left:${pos(voidFrom)}%"></i><i class="moment" style="left:${pos(time)}%"></i>
-            <span class="bar-label at-moment" style="left:clamp(10%, ${pos(time)}%, 90%)">${type}</span>
-            <span class="bar-label at-void" style="left:${((Number(pos(voidFrom)) + 100) / 2).toFixed(1)}%">VOID</span>
+            <span class="bar-label at-moment" style="left:clamp(24%, ${pos(time)}%, 76%)">${type} ${formatFull(time)}</span>
+            <span class="bar-label at-void">VOID ${formatFull(voidFrom)}</span>
             <span class="bar-label at-start">${formatFull(from)}</span>
             <span class="bar-label at-end">${formatFull(to)}</span>
           </div>
-          <dl class="vision-list">
-            <dt>${type}<i class="key moment"></i></dt><dd>${formatFull(time)}</dd>
-            <dt>${signSymbol(sign)}<i class="key stay"></i></dt><dd>${formatFull(from)} → ${formatFull(to)}</dd>
-            <dt>VOID<i class="key void"></i></dt><dd>${formatFull(voidFrom)} → ${formatFull(to)}</dd>
-          </dl>`;
+`;
       };
       const closeMoonVision = () => document.querySelector('.moon-vision')?.remove();
 
