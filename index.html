@@ -52,6 +52,8 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* カーソルは十字に統一 (文字入力欄だけは入力の目印のまま) */
+    html, body, button, select, summary, label, a, input[type="range"], input[type="checkbox"] { cursor: crosshair; }
 
     html, body {
       width: 100%;
@@ -119,7 +121,7 @@
       font-family: inherit;
       font-size: 0.75rem;
       font-weight: 600;
-      cursor: pointer;
+      cursor: crosshair;
       line-height: 1.1;
       transition: background-color 0.1s, border-color 0.1s, color 0.1s;
     }
@@ -171,7 +173,7 @@
       gap: 14px;
       position: relative;
       overflow: hidden;
-      cursor: pointer;
+      cursor: crosshair;
     }
 
     .telemetry-card > * { position: relative; z-index: 2; }
@@ -199,7 +201,7 @@
       border: 1px solid var(--window-border);
       padding: 6px 14px;
       font-family: inherit; 
-      cursor: pointer; color: var(--text-main);
+      cursor: crosshair; color: var(--text-main);
     }
 
     /* 4. TACTICAL VIEWPORT */
@@ -346,7 +348,7 @@
 
     /* 年表示：4x3 */
     .year-grid-view { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 14px; width: 100%; height: 100%; min-height: 0; }
-    .year-month-window { cursor: pointer; min-height: 0; display: flex; flex-direction: column; }
+    .year-month-window { cursor: crosshair; min-height: 0; display: flex; flex-direction: column; }
     .year-month-window .calendar-matrix {
       flex: 1; min-height: 0; display: grid; 
       grid-template-rows: 22px repeat(6, 1fr); 
@@ -370,7 +372,7 @@
     }
     .footer-left-status { display: flex; gap: 14px; align-items: center; }
     .footer-right-status { display: flex; gap: 20px; align-items: center; }
-    .debug-toggle-btn { background: transparent; border: none; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; opacity: 0.6; }
+    .debug-toggle-btn { background: transparent; border: none; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: crosshair; opacity: 0.6; }
     .debug-toggle-btn:hover { opacity: 1; }
 
     /* OS Windows (Debug / Config)共通スタイル */
@@ -381,11 +383,11 @@
     }
     .os-win-header {
       padding: 6px 10px;
-      cursor: move; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+      cursor: crosshair; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
     }
     .os-win-close {
       background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;
-      width: 16px; height: 16px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 16px; height: 16px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; cursor: crosshair;
     }
     .os-win-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 560px; overflow-y: auto; }
     .os-win-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -475,7 +477,7 @@
       .chrono-telemetry-panel, .tactical-viewport { max-width: none; }
 
       .chrono-telemetry-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-      .telemetry-card { padding: 8px; gap: 8px; cursor: default; }
+      .telemetry-card { padding: 8px; gap: 8px; cursor: crosshair; }
       #card-day { grid-column: 1 / -1; }
       .gauge-svg-container { width: 34px; height: 34px; }
       .gauge-value-main { font-size: 1.1rem; }
@@ -710,7 +712,7 @@
 
     /* ボイドタイム: マス下端の帯 (左端=0時、右端=24時) */
     .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
-    .void-bar i { position: absolute; top: 0; bottom: 0; cursor: pointer; }
+    .void-bar i { position: absolute; top: 0; bottom: 0; cursor: crosshair; }
     /* 3px の線は狙いにくいので、上下左右に見えない当たり判定を広げる (クリックで情報を出す) */
     .void-bar i::before { content: ''; position: absolute; left: -6px; right: -6px; top: -9px; bottom: -3px; }
     /* 当日のボイドの帯は、浮かび上がったカードの下端に付いて一緒に動く */
@@ -730,7 +732,7 @@
       :root[data-skin] .side-windows-column { min-width: 0; }
     }
 
-    [data-moon] { cursor: pointer; }
+    [data-moon] { cursor: crosshair; }
     :root[data-skin] [data-moon] { pointer-events: auto; transition: filter 0.15s; }
     :root[data-skin] [data-moon]:hover, :root[data-skin] [data-moon]:focus-visible { filter: drop-shadow(0 0 5px rgba(120, 145, 200, 0.9)); outline: none; }
 
@@ -755,7 +757,7 @@
 
     /* クリックで浮かび上がる月 */
     .moon-vision { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      color: #e8eefc; cursor: pointer; overflow: hidden;
+      color: #e8eefc; cursor: crosshair; overflow: hidden;
       background: radial-gradient(circle at 50% 42%, rgba(52, 66, 104, 0.92), rgba(5, 8, 18, 0.96) 62%);
       animation: visionIn 0.2s ease both; }
     .moon-vision i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; animation: twinkle 4s ease-in-out infinite; }
@@ -829,7 +831,7 @@
     :root[data-skin] .main-calendar-matrix .matrix-cell.other-month > * { opacity: 0.3; }
 
     /* 年月タブはボタン。押せることがわかるように、重ねると下線を出す */
-    .goto-month { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .goto-month { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: crosshair; }
     .goto-month:hover, .goto-month:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
     /* 今月以外を表示中: メインのタイトルバーの黒を薄くし、TODAY ボタンを反転する */
