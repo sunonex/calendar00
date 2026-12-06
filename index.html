@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- CSP: 読み込み先を、自身・Google Fonts・holidays-jp API・data: (favicon と manifest) だけに絞る。
+       スクリプトとスタイルはファイル内にあるため 'unsafe-inline' が要る。frame-ancestors は meta では効かない -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; manifest-src data:; connect-src https://holidays-jp.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>CB TACTICAL TERMINAL</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
@@ -1136,8 +1139,14 @@
       let viewMode = 'MONTH';
       let currentTheme = 'light';
       const HOLIDAY_STORAGE_KEY = 'cb_holidays';
+      /* 祝日データは外部由来。「YYYY-MM-DD → 文字列」の組だけを通し、形が違えば例外にする */
+      const sanitizeHolidays = (data) => {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('invalid holidays');
+        return Object.fromEntries(Object.entries(data)
+          .filter(([key, name]) => /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof name === 'string'));
+      };
       let holidaysCache = {};
-      try { holidaysCache = JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)) || {}; } catch {}
+      try { holidaysCache = sanitizeHolidays(JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)) || {}); } catch {}
       let lastDateKey = null;
       let debugModeActive = false;
       let configModeActive = false;
@@ -1270,9 +1279,10 @@
 
       const applyConfigValues = (config, saveStorage = true) => {
         CONFIG_ITEMS.forEach((c) => {
-          if (config[c.key] === undefined) return;
+          const n = Number(config[c.key]);
+          if (config[c.key] === undefined || config[c.key] === null || config[c.key] === '' || !Number.isFinite(n)) return;
           const input = $(`cfg-${c.key}`);
-          input.value = config[c.key];
+          input.value = Math.min(c.max, Math.max(c.min, n));
           const text = c.digits ? Number(input.value).toFixed(c.digits) : input.value;
           input.nextElementSibling.textContent = text + c.suffix;
           document.documentElement.style.setProperty(c.cssVar, input.value + c.unit);
@@ -1543,7 +1553,10 @@
 
       /* 始業・終業 (平日のみ)。CFG で変更でき、ブラウザに保存する */
       const DEFAULT_WORK_HOURS = { start: '09:00', end: '18:00' };
-      const workHours = { ...DEFAULT_WORK_HOURS, ...loadJson('cb_work_hours', {}) };
+      const isTimeText = (t) => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+      const workHours = { ...DEFAULT_WORK_HOURS };
+      const savedHours = loadJson('cb_work_hours', {});
+      ['start', 'end'].forEach((edge) => { if (isTimeText(savedHours?.[edge])) workHours[edge] = savedHours[edge]; });
       /* 休日の判定はここにまとめる (デバッグの祝日指定も反映) */
       const getHolidayName = (key) => {
         if (getDebugValue('dbg-holiday-date') === key) return getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
@@ -2110,7 +2123,8 @@
         try {
           const res = await fetch('https://holidays-jp.github.io/api/v1/date.json');
           if (!res.ok) throw new Error();
-          const data = await res.json();
+          const data = sanitizeHolidays(await res.json());
+          if (!Object.keys(data).length) throw new Error();
           const changed = JSON.stringify(data) !== JSON.stringify(holidaysCache);
           holidaysCache = data;
           localStorage.setItem(HOLIDAY_STORAGE_KEY, JSON.stringify(holidaysCache));
