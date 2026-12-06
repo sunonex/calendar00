@@ -1189,6 +1189,11 @@
       };
       let holidaysCache = {};
       try { holidaysCache = sanitizeHolidays(JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)) || {}); } catch {}
+      /* 最後に取得に成功した時刻。24時間以内なら API を呼ばない (開き直しやネットワークの揺れで連打しない) */
+      const HOLIDAY_FETCHED_KEY = 'cb_holidays_at';
+      const HOLIDAY_TTL = 24 * 3600000;
+      let holidaysFetchedAt = Number(localStorage.getItem(HOLIDAY_FETCHED_KEY)) || 0;
+      const holidaysAreFresh = () => Object.keys(holidaysCache).length > 0 && Date.now() - holidaysFetchedAt < HOLIDAY_TTL && holidaysFetchedAt <= Date.now();
       let lastDateKey = null;
       let debugModeActive = false;
       let configModeActive = false;
@@ -2191,8 +2196,8 @@
         document.querySelector('.status-indicator').classList.toggle('is-offline', status !== 'OK');
       };
 
-      let holidaysFetchedOn = ''; // 取得に成功した日
       const fetchHolidays = async () => {
+        if (holidaysAreFresh()) return;
         try {
           const res = await fetch('https://holidays-jp.github.io/api/v1/date.json');
           if (!res.ok) throw new Error();
@@ -2201,7 +2206,8 @@
           const changed = JSON.stringify(data) !== JSON.stringify(holidaysCache);
           holidaysCache = data;
           localStorage.setItem(HOLIDAY_STORAGE_KEY, JSON.stringify(holidaysCache));
-          holidaysFetchedOn = new Date().toDateString();
+          holidaysFetchedAt = Date.now();
+          localStorage.setItem(HOLIDAY_FETCHED_KEY, String(holidaysFetchedAt));
           showHolidayStatus('OK');
           if (changed) {
             updateLiveClock();
@@ -2642,10 +2648,10 @@
       syncStateFromUrl();
       updateLiveClock();
       render();
-      showHolidayStatus('CONNECTING...');
+      showHolidayStatus(holidaysAreFresh() ? 'OK' : 'CONNECTING...');
       fetchHolidays();
-      // 開きっぱなしでも1日1回は取り直す。失敗した日は1時間ごとと、ネットワーク復帰時に再試行
-      setInterval(() => { if (holidaysFetchedOn !== new Date().toDateString()) fetchHolidays(); }, 3600000);
+      // 開きっぱなしでも24時間たてば取り直す。失敗した間は1時間ごとと、ネットワーク復帰時に再試行 (取得済みなら fetchHolidays が何もしない)
+      setInterval(fetchHolidays, 3600000);
       window.addEventListener('online', fetchHolidays);
       setInterval(() => updateLiveClock(false), 1000);
     })();
