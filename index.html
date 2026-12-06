@@ -741,7 +741,7 @@
     :root[data-skin] .void-bar i { background: var(--dim); opacity: 0.35; }
     /* 当日の帯: 現在位置の目印と、今がボイドの最中の区間の強調 */
     .void-bar::after { content: none; }
-    .is-today .void-bar::after { content: ''; position: absolute; left: var(--now, 0); bottom: 0; width: 2px; height: 9px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+    .is-today .void-bar::after { content: ''; position: absolute; left: var(--now, 0); bottom: 0; width: 1px; height: 5px; margin-left: -0.5px; background: var(--dim); opacity: 0.45; pointer-events: none; }
     :root[data-skin] .void-bar i.is-now { opacity: 1; background: var(--ink); animation: voidPulse 1.6s infinite ease-in-out; }
     @keyframes voidPulse { 50% { opacity: 0.45; } }
     /* 当日セルがボイドの最中: 浮いたカードの下端に VOID の帯を付ける (下に残る細い帯は見えにくいので) */
@@ -767,13 +767,14 @@
     .moon-vision.is-full .vision-orb { box-shadow: 0 0 40px 8px rgba(225, 235, 255, 0.55), 0 0 140px 50px rgba(150, 175, 240, 0.35); }
     .moon-vision.is-new .vision-orb { box-shadow: 0 0 24px 2px rgba(170, 190, 255, 0.55), 0 0 110px 30px rgba(90, 110, 200, 0.3); }
     .vision-orb .moon-icon { transform: scale(1.2); }
-    .vision-name { margin-top: 18px; font-size: 1.5rem; font-weight: 200; letter-spacing: 0.6em; padding-left: 0.6em; text-shadow: 0 0 18px rgba(180, 200, 255, 0.9); animation: textIn 0.35s 0.05s ease both; }
+    .vision-name { margin-top: 18px; font-size: clamp(1.8rem, 5vmin, 3.2rem); font-weight: 200; letter-spacing: 0.6em; padding-left: 0.6em; text-shadow: 0 0 18px rgba(180, 200, 255, 0.9); animation: textIn 0.35s 0.05s ease both; }
     .vision-orb { width: min(30vmin, 200px) !important; }
-    .vision-sign { font-size: 1.05rem; letter-spacing: 0.3em; text-align: center; animation: textIn 0.35s 0.1s ease both; }
-    .vision-span { position: relative; width: min(420px, 86vw); height: 6px; background: rgba(200, 215, 255, 0.3); animation: textIn 0.35s 0.12s ease both; }
+    .vision-sign { font-size: clamp(1.3rem, 3.6vmin, 2.1rem); letter-spacing: 0.3em; text-align: center; animation: textIn 0.35s 0.1s ease both; }
+    .vision-span { position: relative; width: min(640px, 86vw); height: 8px; background: rgba(200, 215, 255, 0.3); animation: textIn 0.35s 0.12s ease both; }
     .vision-span .void { right: 0; top: 0; width: auto; height: 100%; border-radius: 0; opacity: 1; animation: none; background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
-    .vision-span .moment { top: -5px; width: 2px; height: 16px; border-radius: 0; opacity: 1; animation: none; }
-    .vision-list { display: grid; grid-template-columns: auto auto; gap: 6px 18px; font-size: 0.85rem; white-space: nowrap; animation: textIn 0.35s 0.14s ease both; }
+    .vision-list dd { margin: 0; }
+    .vision-span .moment { top: -6px; width: 2px; height: 20px; border-radius: 0; opacity: 1; animation: none; }
+    .vision-list { display: grid; grid-template-columns: auto auto; gap: 10px 18px; font-size: clamp(0.95rem, min(2.6vmin, 3.8vw), 1.5rem); max-width: 94vw; animation: textIn 0.35s 0.14s ease both; }
     .vision-list dt { display: flex; align-items: center; justify-content: flex-end; gap: 8px; letter-spacing: 0.15em; color: rgba(255, 255, 255, 0.7); }
     /* 凡例: 上の帯と同じ形を行の頭に置く */
     .vision-list .key { position: static; width: 16px; height: 6px; flex: none; border-radius: 0; opacity: 1; animation: none; box-shadow: none; }
@@ -794,6 +795,15 @@
     :root[data-skin] .year-month-window .matrix-cell:not(.is-today) .day-num { color: var(--num-main) !important; }
     :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
     :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 400 !important; }
+
+    /* iPad などの縦向き: 横並びだと左右に潰れるので、前月・翌月をメインの下に回す */
+    @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+      :root[data-skin] .month-multi-windows { flex-direction: column; gap: 12px; }
+      :root[data-skin] .main-window-column { order: -1; flex: 1 1 0; min-width: 0; min-height: 0; }
+      :root[data-skin] .side-windows-column { width: 100%; min-width: 0; flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; gap: 12px; }
+      :root[data-skin] .side-windows-column .tac-window { flex: 1 1 calc(50% - 6px); min-width: 0; height: min(300px, 30vh); }
+      :root[data-skin] .side-windows-column .event-window { flex: 1 1 100%; height: auto; max-height: 110px; }
+    }
 
     /* 背景の星座 */
     .vision-figure { position: absolute; left: 50%; top: 50%; width: min(96vmin, 860px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; fill: none; stroke: #b8c8ff; stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.22; animation: figureIn 0.6s 0.1s ease backwards; }
