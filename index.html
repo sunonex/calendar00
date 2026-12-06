@@ -710,8 +710,11 @@
 
     /* ボイドタイム: マス下端の帯 (左端=0時、右端=24時) */
     .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
-    .void-bar i { position: absolute; top: 0; bottom: 0; }
-    /* 当日のボイドの帯は浮かせず、下に残るマスに置く */
+    .void-bar i { position: absolute; top: 0; bottom: 0; cursor: pointer; }
+    /* 3px の線は狙いにくいので、上下左右に見えない当たり判定を広げる (クリックで情報を出す) */
+    .void-bar i::before { content: ''; position: absolute; left: -6px; right: -6px; top: -9px; bottom: -3px; }
+    /* 当日のボイドの帯は、浮かび上がったカードの下端に付いて一緒に動く */
+    .main-calendar-matrix .matrix-cell.is-today > .void-bar { transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset))); }
     .main-calendar-matrix .moon-svg-badge { bottom: 9px; }
 
     /* 前月・翌月は読める大きさを確保する */
@@ -734,6 +737,21 @@
     /* ボイドの帯は控えめに */
     :root[data-skin] .main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { height: 3px; }
     :root[data-skin] .void-bar i { background: var(--dim); opacity: 0.35; }
+    /* 当日の帯: 現在位置の目印と、今がボイドの最中の区間の強調 */
+    .void-bar::after { content: none; }
+    .is-today .void-bar::after { content: ''; position: absolute; left: var(--now, 0); bottom: 0; width: 2px; height: 9px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+    :root[data-skin] .void-bar i.is-now { opacity: 1; background: var(--ink); animation: voidPulse 1.6s infinite ease-in-out; }
+    @keyframes voidPulse { 50% { opacity: 0.45; } }
+    /* 当日セルがボイドの最中: 浮いたカードの下端に VOID の帯を付ける (下に残る細い帯は見えにくいので) */
+    .main-calendar-matrix .matrix-cell.is-today.is-void-now::after {
+      content: 'VOID'; position: absolute; z-index: 4; pointer-events: none;
+      left: calc(-1 * var(--today-float-offset)); right: var(--today-float-offset); bottom: calc(var(--today-float-offset) + 3px);
+      padding: 1px 6px; font-size: 0.62rem; font-weight: 700; letter-spacing: 2px; line-height: 1.4; text-align: right;
+      background: var(--ink); color: var(--pane); animation: voidPulse 1.6s infinite ease-in-out;
+      transition: left 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out;
+    }
+    /* 指標カード: ボイドの最中は MOON カードの副表示を反転 */
+    #card-moon.is-void .gauge-sub-label { background: var(--ink); color: var(--pane); padding: 0 4px; }
 
     /* クリックで浮かび上がる月 */
     .moon-vision { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -883,12 +901,15 @@
     .today-window-work span:nth-child(2) { letter-spacing: 2px; font-weight: 600; color: var(--ink); }
     .today-window-moon { position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--dim); white-space: nowrap; }
     .today-window-moon .moon-icon { width: 48px; height: 48px; }
-    .today-window-clock { align-self: center; margin-left: auto; padding-right: 12px; font-size: 1.5rem; font-weight: 300; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .today-window-clock { white-space: nowrap; align-self: center; margin-left: auto; padding-right: 12px; font-size: 1.5rem; font-weight: 300; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
     .today-window-date { align-self: center; padding-right: 12px; font-size: 0.75rem; letter-spacing: 2px; }
     .today-window-body { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--pane); overflow: hidden; }
     .today-window.is-open .today-window-bar { transform: none; }
     .today-window, .today-window-body { transition: left 0.28s, top 0.28s, width 0.28s, height 0.28s; }
     .today-window.is-open { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35)); }
+    .today-window-void { position: absolute; bottom: 0; height: 10px; border: 1px solid var(--ink); box-sizing: border-box; pointer-events: none;
+      background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 5px); }
+    .today-window-void.is-now { background: var(--ink); animation: voidPulse 1.6s infinite ease-in-out; }
     .today-info { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 12px 14px; font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
     .today-info dt { color: var(--dim); }
     .today-info dd { margin: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1075,6 +1096,15 @@
         <button id="cfg-locate-btn" class="tac-btn os-wide" type="button">現在地を使う</button>
       </div>
       <div id="cfg-locate-note" class="os-note" aria-live="polite">日の出・日の入りの計算に使います。時刻は端末のタイムゾーンで表示します。</div>
+
+      <div class="os-win-row">
+        <label for="cfg-void-planets">VOID_PLANETS</label>
+        <select id="cfg-void-planets" class="os-input">
+          <option value="modern">現代派 (太陽〜冥王星)</option>
+          <option value="traditional">伝統派 (太陽〜土星)</option>
+        </select>
+      </div>
+      <div class="os-note">ボイドタイムの判定に使う天体です。伝統派は天王星・海王星・冥王星を無視します。</div>
 
       <hr class="os-rule">
       <div class="os-win-row">
@@ -1362,6 +1392,8 @@
           input.value = DEFAULT_WORK_HOURS[edge];
           input.dispatchEvent(new Event('input'));
         });
+        $('cfg-void-planets').value = 'modern';
+        $('cfg-void-planets').dispatchEvent(new Event('change'));
         Object.assign(OBSERVER, DEFAULT_OBSERVER);
         localStorage.removeItem('cb_observer');
         showObserver();
@@ -1596,6 +1628,18 @@
         render();
       };
       showObserver();
+      /* ボイドの相手の天体: 切り替えたらキャッシュを捨てて描き直す */
+      // 伝統派は月を除く太陽〜土星の6天体、現代派は冥王星まで (getLastAspect が参照する)
+      let voidTraditional = loadJson('cb_void_traditional', false) === true;
+      const voidSelect = $('cfg-void-planets');
+      voidSelect.value = voidTraditional ? 'traditional' : 'modern';
+      voidSelect.addEventListener('change', () => {
+        voidTraditional = voidSelect.value === 'traditional';
+        localStorage.setItem('cb_void_traditional', JSON.stringify(voidTraditional));
+        voidCache.clear();
+        updateLiveClock();
+        render();
+      });
       Object.keys(LIMITS).forEach((key) => {
         $(`cfg-${key}`).addEventListener('change', (e) => setObserver({ [key]: e.target.value === '' ? NaN : Number(e.target.value) }));
       });
@@ -1783,7 +1827,7 @@
       const getLastAspect = (start, end) => {
         const separations = (t) => {
           const moon = getMoonLongitude(t);
-          return getBodyLongitudes(t).map((body) => moon - body);
+          return getBodyLongitudes(t).slice(0, voidTraditional ? 6 : 9).map((body) => moon - body);
         };
         let later = separations(end);
         for (let t1 = end; t1 > start; t1 -= 2 * HOUR) {
@@ -1948,15 +1992,32 @@
         const nextDays = Math.round((new Date(getMoonPhaseTime(k)).setHours(0, 0, 0, 0) - new Date(y, m, d)) / 86400000);
         app.cards.moon.phaseName = getMoonPhaseName(moonAge);
         $('card-moon').title = app.cards.moon.phaseName;
-        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: (() => {
-          const v = getVoidPeriods(now.getTime(), now.getTime() + 4 * 24 * HOUR)[0];
-          return v.start <= now ? `VOID → ${formatMoment(v.end, now)}` : `VOID ${formatMoment(v.start, now)}`;
-        })(), head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
+        // ボイドの今の状態: 中なら終わるまで、まだなら始まるまでの時間
+        const spanText = (ms) => { const mins = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(mins / 60)}h${pad(mins % 60)}m`; };
+        const voidNext = getVoidPeriods(now.getTime(), now.getTime() + 4 * 24 * HOUR)[0];
+        const voidNow = voidNext.start <= now;
+        app.cards.moon.voidText = voidNow
+          ? `NOW ・ ${formatMoment(voidNext.end, now)} まで (あと ${spanText(voidNext.end - now)})`
+          : `${formatMoment(voidNext.start, now)} から (${spanText(voidNext.start - now)} 後)`;
+        $('card-moon').classList.toggle('is-void', voidNow);
+        setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: voidNow
+          ? `VOID NOW ${spanText(voidNext.end - now)} left`
+          : `VOID in ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
           const oldSvg = todayCell.querySelector('.solar-telemetry-bg');
           if (oldSvg) oldSvg.outerHTML = buildSolarSvgHtml(now);
+          // 帯に現在位置の目印を置き、今ボイドの最中ならその区間を強調する
+          todayCell.classList.toggle('is-void-now', voidNow);
+          const bar = todayCell.querySelector('.void-bar');
+          if (bar) {
+            const dayMs = new Date(y, m, d).getTime();
+            bar.style.setProperty('--now', `${((now.getTime() - dayMs) / (24 * HOUR) * 100).toFixed(2)}%`);
+            bar.querySelectorAll('i[data-vs]').forEach((seg) => {
+              seg.classList.toggle('is-now', Number(seg.dataset.vs) <= now && now < Number(seg.dataset.ve));
+            });
+          }
         }
       };
 
@@ -2219,7 +2280,10 @@
             const segments = voids.filter((v) => v.end > dayStart && v.start < dayEnd).map((v) => {
               const left = ((Math.max(v.start, dayStart) - dayStart) / (dayEnd - dayStart)) * 100;
               const width = ((Math.min(v.end, dayEnd) - dayStart) / (dayEnd - dayStart)) * 100 - left;
-              return `<i style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%" title="VOID ${formatMoment(v.start, cellDate)} - ${formatMoment(v.end, cellDate)}"></i>`;
+              const minutes = Math.round((v.end - v.start) / 60000);
+              const span = `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
+              const info = [formatMoment(v.start, new Date(0)), formatMoment(v.end, new Date(0)), span].join('|');
+              return `<i style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%" data-void="${info}" data-vs="${v.start}" data-ve="${v.end}"></i>`;
             });
             if (segments.length) voidHtml = `<div class="void-bar">${segments.join('')}</div>`;
           }
@@ -2606,6 +2670,7 @@
         const body = win.querySelector('.today-window-body');
         body.replaceChildren();
         const list = make(body, 'dl', 'today-info');
+        const voidSegments = [...cell.querySelectorAll('.void-bar i[data-void]')];
         // 当日セルと同じ月のアイコンを、月齢を添えて右上に出す
         const moonIcon = cell.querySelector('.today-moon .moon-icon');
         if (moonIcon) {
@@ -2620,7 +2685,12 @@
           ['WORK', today.hasWork ? `${today.workStart || '--:--'} - ${today.workEnd || '--:--'}` : 'OFF'],
           ['MOON', `${moon.value} ${moon.phaseName}`],
           ['NEXT', moon.head],
-          ['VOID', moon.sub.replace('VOID ', '')],
+          ['VOID', moon.voidText],
+          // 今日にかかるボイドの区間 (セルの帯と同じ情報)
+          ...voidSegments.map((seg) => {
+            const [start, end, span] = seg.dataset.void.split('|');
+            return ['TODAY', `VOID ${start} → ${end} (${span})`];
+          }),
           ['WEEK', `${year.week} / DAY ${year.head}`]
         ].forEach(([label, text]) => {
           make(list, 'dt', '', label);
@@ -2639,6 +2709,13 @@
           [from, 'WORK', to].forEach((text) => make(range, 'span', '', text));
         }
 
+        // ボイドの区間: 図の下端に、セルの帯と同じ位置 (0時〜24時) で敷く。今の最中なら塗りつぶす
+        voidSegments.forEach((seg) => {
+          const band = make(plot, 'div', `today-window-void${seg.classList.contains('is-now') ? ' is-now' : ''}`);
+          band.style.left = seg.style.left;
+          band.style.width = seg.style.width;
+        });
+
         // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる
         const aspect = (height - list.offsetHeight) / width;
         plot.querySelectorAll('circle').forEach((c) => {
@@ -2647,6 +2724,27 @@
           ellipse.setAttribute('ry', c.getAttribute('r'));
           ellipse.setAttribute('rx', c.getAttribute('r') * aspect);
           c.replaceWith(ellipse);
+        });
+      };
+      // ボイドの帯の拡大: 開始・終了・長さを出す。情報は帯の data-void に入っている
+      const fillVoid = (bar) => () => {
+        if (!win) return;
+        const [start, end, span] = bar.dataset.void.split('|');
+        const now = Date.now();
+        const vs = Number(bar.dataset.vs);
+        const ve = Number(bar.dataset.ve);
+        const hm = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m`; };
+        // 今がボイドの最中か、これからか、終わったか
+        const state = now >= ve ? 'ENDED' : now >= vs ? `NOW ・ ${hm(ve - now)} LEFT` : `IN ${hm(vs - now)}`;
+        win.querySelector('.today-window-tab').textContent = 'VOID';
+        win.querySelector('.today-window-clock').textContent = state;
+        win.querySelector('.today-window-date').textContent = '';
+        const body = win.querySelector('.today-window-body');
+        body.replaceChildren();
+        const list = make(body, 'dl', 'today-info');
+        [['START', start], ['END', end], ['SPAN', span]].forEach(([label, text]) => {
+          make(list, 'dt', '', label);
+          make(list, 'dd', '', text);
         });
       };
       // 指標カードの拡大: タブに名前、バーに点滅する数値、本体にカードの中身を大きく出す
@@ -2710,6 +2808,11 @@
       document.addEventListener('click', (e) => {
         if (e.target.closest('.os-floating-window, .debug-toggle-btn')) { win?.refresh?.(); return; }
         if (win) { closeWindow(); return; }
+        const voidBar = e.target.closest('.void-bar i[data-void]');
+        if (voidBar) {
+          openWindow(voidBar.closest('.matrix-cell'), fillVoid(voidBar), 420, 150);
+          return;
+        }
         const cell = todayCellOf(e);
         if (cell && !e.target.closest('[data-moon]')) {
           openWindow(cell, fillToday, 380, 400);
