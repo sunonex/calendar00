@@ -788,6 +788,39 @@
     @keyframes twinkle { 50% { opacity: 0.8; } }
     @media (prefers-reduced-motion: reduce) { .moon-vision, .moon-vision * , .moon-vision *::before, .moon-vision *::after { animation: none !important; } .moon-vision i { opacity: 0.5; } }
 
+    /* ----- 新月・満月の期間中 (朔望の星座に月がいる間) ----- */
+    /* 当日セルと拡大ウィンドウ: 月に細い輪を足すだけにする。ボイド中は破線にして光らせない */
+    .today-moon.is-period, .today-window-moon.is-period .moon-icon { border-radius: 50%; outline: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); outline-offset: 0; }
+    .today-moon.is-period { animation: periodGlow 4s ease-in-out infinite; }
+    .today-window-moon.is-period .moon-icon { outline-offset: 1px; box-shadow: 0 0 9px 2px rgba(120, 145, 200, 0.55); }
+    .today-moon.is-period.is-void, .today-window-moon.is-period.is-void .moon-icon { outline-style: dashed; animation: none; box-shadow: none; }
+    .today-next.is-period { font-weight: 700; color: var(--ink); }
+    @keyframes periodGlow { 50% { box-shadow: 0 0 7px 3px rgba(120, 145, 200, 0.6); } }
+    @media (prefers-reduced-motion: reduce) { .today-moon.is-period { animation: none; } }
+
+    /* 全画面: 月の後ろの光条と、漂う光の粒 (満月は昇り、新月は中心へ集まる) */
+    .moon-vision.is-live { --glow: 255, 232, 180; }
+    .moon-vision.is-live.is-new { --glow: 170, 150, 255; }
+    .vision-aura { position: absolute; inset: -170%; z-index: -1; border-radius: 50%; pointer-events: none;
+      background: repeating-conic-gradient(rgba(var(--glow), 0.22) 0deg, transparent 7deg 23deg, rgba(var(--glow), 0.22) 30deg);
+      -webkit-mask: radial-gradient(closest-side, #000 18%, transparent 95%); mask: radial-gradient(closest-side, #000 18%, transparent 95%);
+      animation: auraTurn 70s linear infinite; }
+    .vision-aura + .vision-aura { inset: -110%; opacity: 0.7; transform: rotate(11deg); animation: auraTurn 45s linear infinite reverse; }
+    .moon-vision.is-live .vision-orb { box-shadow: 0 0 40px 10px rgba(var(--glow), 0.65), 0 0 150px 60px rgba(var(--glow), 0.28); }
+    .moon-vision.is-live .vision-orb::before, .moon-vision.is-live .vision-orb::after { border-color: rgba(var(--glow), 0.6); }
+    .moon-vision > .vision-motes { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .vision-motes b { position: absolute; border-radius: 50%; opacity: 0; background: rgb(var(--glow)); box-shadow: 0 0 8px 2px rgba(var(--glow), 0.8); animation: moteDrift 7s ease-in-out infinite; }
+    @keyframes auraTurn { to { rotate: 360deg; } }
+    @keyframes moteDrift { 35% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+    .vision-now { font-size: clamp(0.85rem, 2.2vmin, 1.2rem); letter-spacing: 0.25em; text-align: center; padding: 2px 14px; border: 1px solid rgba(var(--glow), 0.7); animation: textIn 0.35s 0.08s ease both; }
+    .moon-vision .vision-span .here { position: absolute; top: -3px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; opacity: 1; background: #fff; box-shadow: 0 0 10px 4px rgba(var(--glow), 0.9); animation: voidPulse 1.6s infinite ease-in-out; }
+    /* 全画面のボイド中: 光と粒を止め、輪を破線にする */
+    .moon-vision.is-live.is-void { --glow: 150, 160, 185; }
+    .moon-vision.is-void .vision-aura, .moon-vision.is-void .vision-motes, .moon-vision.is-void .vision-orb::after { display: none; }
+    .moon-vision.is-void .vision-orb { box-shadow: 0 0 30px 4px rgba(var(--glow), 0.25); filter: saturate(0.4) brightness(0.8); }
+    .moon-vision.is-void .vision-orb::before { inset: -22%; border: 2px dashed rgba(var(--glow), 0.6); animation: auraTurn 40s linear infinite; }
+    .moon-vision.is-void .vision-now { font-weight: 700; color: #050812; text-shadow: none; border-color: transparent; background: repeating-linear-gradient(135deg, #fff 0 8px, #c3cbe0 8px 16px); }
+
     /* 文字の濃さの階層: 真っ黒は帯と当日だけ。メイン > 横のカレンダー */
     :root[data-skin] { --num-main: #3a3a3a; --num-sub: #767676; }
     :root[data-skin][data-theme="dark"] { --num-main: #c9cbce; --num-sub: #8b8e92; }
@@ -2027,6 +2060,7 @@
           if (oldSvg) oldSvg.outerHTML = buildSolarSvgHtml(now);
           // 帯に現在位置の目印を置き、今ボイドの最中ならその区間を強調する
           todayCell.classList.toggle('is-void-now', voidNow);
+          markTodayPeriod(todayCell, now);
           const bar = todayCell.querySelector('.void-bar');
           if (bar) {
             const dayMs = new Date(y, m, d).getTime();
@@ -2276,8 +2310,8 @@
             const diff = Math.round((cellDate - todayDateOnly) / 86400000);
             if (isToday) {
               // 欠けた月は新月と見分けにくいので、次の新月・満月までの日数を添える
-              const next = moonEvent ? `${moonEvent.type} TODAY` : app.cards.moon.head;
-              tag = `<span class="today-next">${next}</span><span class="today-moon" ${moonAttrs}>${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
+              // 期間中の表示と全画面を開く属性は markTodayPeriod が付ける
+              tag = `<span class="today-next" data-event="${moonEvent?.type || ''}"></span><span class="today-moon">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
             }
             else if (isOtherMonth) tag = '';
             else tag = `${diff > 0 ? '+' : ''}${diff}D`;
@@ -2469,6 +2503,8 @@
           renderYearView();
         }
         markOffPeriod();
+        // 描き直した当日セルに、ボイドと新月・満月の期間をすぐ反映する
+        updateTelemetryMetrics(getNow());
       };
 
       // 今月 (年表示では今年) 以外を見ているときは、帯の模様とずれ幅で知らせる
@@ -2568,13 +2604,49 @@
         return { time, sign: moonSign(time), from: periods[index - 1].end, to: periods[index].end, voidFrom: periods[index].start };
       };
 
+      /* 新月・満月の期間: 朔望の瞬間にいる星座に、月がいる間。その末尾がボイド */
+      const getActivePeriod = (now) => {
+        const k0 = approxLunation(now) - 1;
+        for (let k = k0; k <= k0 + 3; k += 0.5) {
+          const at = getMoonPhaseTime(k);
+          if (Math.abs(at - now) > 3 * 24 * HOUR) continue;
+          const type = Number.isInteger(k) ? 'NEW' : 'FULL';
+          const date = formatDateKey(at.getFullYear(), at.getMonth(), at.getDate());
+          const detail = getMoonEventDetail(type, date);
+          if (detail && now >= detail.from && now < detail.to) return { ...detail, type, date, isVoid: now >= detail.voidFrom };
+        }
+        return null;
+      };
+
+      /* 当日セルの月と見出しに、期間中かどうかを反映する */
+      const markTodayPeriod = (cell, now) => {
+        const icon = cell.querySelector('.today-moon');
+        const label = cell.querySelector('.today-next');
+        if (!icon || !label) return;
+        const period = getActivePeriod(now);
+        const todayEvent = label.dataset.event;
+        label.textContent = period ? `${period.type} PERIOD` : todayEvent ? `${todayEvent} TODAY` : app.cards.moon.head;
+        label.classList.toggle('is-period', Boolean(period));
+        icon.classList.toggle('is-period', Boolean(period));
+        icon.classList.toggle('is-void', Boolean(period?.isVoid));
+        // 期間中は当日の月からも全画面を開けるようにする (当日が朔望の日なら、期間外でも開ける)
+        const type = period?.type || todayEvent;
+        if (!type) {
+          ['data-moon', 'data-date', 'role', 'tabindex', 'aria-label'].forEach((name) => icon.removeAttribute(name));
+          return;
+        }
+        const date = period?.date || formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        Object.entries({ 'data-moon': type, 'data-date': date, role: 'button', tabindex: '0', 'aria-label': `${type} MOON ${date}` })
+          .forEach(([name, value]) => icon.setAttribute(name, value));
+      };
+
       /* 星座にいる期間を1本の帯にし、末尾のボイドと朔望の瞬間を示す */
-      const buildMoonDetailHtml = (type, { time, sign, from, to, voidFrom }) => {
+      const buildMoonDetailHtml = (type, { time, sign, from, to, voidFrom }, now) => {
         const pos = (t) => (((t - from) / (to - from)) * 100).toFixed(1);
         return `
           <div class="vision-sign">${signSymbol(sign)} ${SIGNS[sign]}</div>
           <div class="vision-span" aria-hidden="true">
-            <i class="void" style="left:${pos(voidFrom)}%"></i><i class="moment" style="left:${pos(time)}%"></i>
+            <i class="void" style="left:${pos(voidFrom)}%"></i><i class="moment" style="left:${pos(time)}%"></i>${now ? `<b class="here" style="left:${pos(now)}%"></b>` : ''}
             <span class="bar-label at-moment" style="left:clamp(24%, ${pos(time)}%, 76%)">${type} ${formatFull(time)}</span>
             <span class="bar-label at-void">VOID ${formatFull(voidFrom)}</span>
             <span class="bar-label at-start">${formatFull(from)}</span>
@@ -2587,15 +2659,30 @@
       const openMoonVision = ({ moon, date }) => {
         closeMoonVision();
         const detail = getMoonEventDetail(moon, date);
+        // 今がこの朔望の期間中なら、光の演出と現在の状態を足す
+        const now = getNow();
+        const period = getActivePeriod(now);
+        const live = detail && period?.time === detail.time ? period : null;
         const vision = document.createElement('div');
-        vision.className = `moon-vision is-${moon.toLowerCase()}`;
+        vision.className = `moon-vision is-${moon.toLowerCase()}${live ? ' is-live' : ''}${live?.isVoid ? ' is-void' : ''}`;
         const stars = Array.from({ length: 70 }, () =>
           `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(Math.random() * 4).toFixed(1)}s"></i>`).join('');
+        const motes = live ? Array.from({ length: 40 }, () => {
+          const x = Math.random() * 100;
+          const y = Math.random() * 100;
+          const size = (2 + Math.random() * 3).toFixed(1);
+          const [dx, dy] = moon === 'NEW' ? [(50 - x) * 0.45, (42 - y) * 0.45] : [(Math.random() - 0.5) * 6, -12 - Math.random() * 14];
+          return `<b style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${size}px;height:${size}px;--dx:${dx.toFixed(1)}vw;--dy:${dy.toFixed(1)}vh;animation-delay:-${(Math.random() * 7).toFixed(1)}s"></b>`;
+        }).join('') : '';
+        const left = (ms) => { const mins = Math.max(0, Math.round((ms - now) / 60000)); return `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}m`; };
+        const status = live ? `<div class="vision-now">${live.isVoid ? `VOID NOW ・ ${left(live.to)} LEFT` : `NOW ・ VOID IN ${left(live.voidFrom)}`}</div>` : '';
         vision.innerHTML = `${stars}
+          ${live ? `<div class="vision-motes" aria-hidden="true">${motes}</div>` : ''}
           ${detail ? buildFigureSvg(detail.sign) + buildConstellationSvg(detail.sign) : ''}
-          <div class="vision-orb">${buildMoonSvgHtml(moon === 'NEW' ? 0 : 0.5)}</div>
+          <div class="vision-orb">${live ? '<span class="vision-aura"></span><span class="vision-aura"></span>' : ''}${buildMoonSvgHtml(moon === 'NEW' ? 0 : 0.5)}</div>
           <div class="vision-name">${moon} MOON</div>
-          ${detail ? buildMoonDetailHtml(moon, detail) : `<div class="vision-sign">${date.replaceAll('-', '.')}</div>`}`;
+          ${status}
+          ${detail ? buildMoonDetailHtml(moon, detail, live && now.getTime()) : `<div class="vision-sign">${date.replaceAll('-', '.')}</div>`}`;
         vision.addEventListener('click', closeMoonVision);
         document.body.appendChild(vision);
       };
@@ -2628,6 +2715,15 @@
         syncStateFromUrl();
         render();
       });
+
+      app.getPeriod = () => {
+        const now = getNow();
+        const period = getActivePeriod(now);
+        return period && {
+          isVoid: period.isVoid,
+          text: `${period.type} ${signSymbol(period.sign)} ・ ${formatMoment(period.to, now)} まで${period.isVoid ? ' (VOID中)' : ''}`
+        };
+      };
 
       app.getToday = () => {
         const now = getNow();
@@ -2682,6 +2778,7 @@
         if (!win || !cell) { closeWindow(); return; }
         const today = app.getToday();
         const { day, moon, year } = app.cards;
+        const period = app.getPeriod();
         win.querySelector('.today-window-tab').textContent = today.day;
         win.querySelector('.today-window-clock').textContent = today.time;
         win.querySelector('.today-window-date').textContent = today.weekday;
@@ -2692,13 +2789,15 @@
         // 当日セルと同じ月のアイコンを、月齢を添えて右上に出す
         const moonIcon = cell.querySelector('.today-moon .moon-icon');
         if (moonIcon) {
-          const badge = make(body, 'div', 'today-window-moon');
+          const badge = make(body, 'div', `today-window-moon${period ? ' is-period' : ''}${period?.isVoid ? ' is-void' : ''}`);
           badge.appendChild(moonIcon.cloneNode(true));
           make(badge, 'span', '', `AGE ${moon.value}`);
         }
         [
           // 祝日の日だけ行を足す
           ...(today.holiday ? [['HOLIDAY', today.holiday]] : []),
+          // 新月・満月の期間中だけ行を足す
+          ...(period ? [['PERIOD', period.text]] : []),
           ['SUN', day.sub],
           ['WORK', today.hasWork ? `${today.workStart || '--:--'} - ${today.workEnd || '--:--'}` : 'OFF'],
           ['MOON', `${moon.value} ${moon.phaseName}`],
