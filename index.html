@@ -773,13 +773,24 @@
     .vision-span { position: relative; width: min(640px, 86vw); height: 8px; background: rgba(200, 215, 255, 0.3); animation: textIn 0.35s 0.12s ease both; }
     .vision-span .void { right: 0; top: 0; width: auto; height: 100%; border-radius: 0; opacity: 1; animation: none; background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
     /* 帯の注記: 上に NEW/FULL の日時、下に VOID の開始と、滞在の開始・終了 */
-    .vision-span { font-size: clamp(0.9rem, min(2.4vmin, 3.6vw), 1.4rem); margin: 2.4em 0 4.2em; line-height: 1.3; }
-    .bar-label { position: absolute; white-space: nowrap; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.85); }
-    .bar-label.at-moment { top: -2.4em; transform: translateX(-50%); font-weight: 700; color: #fff; }
-    .bar-label.at-void { top: 1.1em; right: 0; }
-    .bar-label.at-start, .bar-label.at-end { top: 2.6em; letter-spacing: 0; color: rgba(255, 255, 255, 0.7); }
-    .bar-label.at-start { left: 0; }
-    .bar-label.at-end { right: 0; }
+    .vision-span { margin: 1em 0 0; }
+    /* 帯の凡例: 帯の見た目と同じ印を付け、何の日時かを文字で書く */
+    .vision-legend { width: min(640px, 86vw); margin: 0; font-size: clamp(0.85rem, min(2.2vmin, 3.4vw), 1.2rem); line-height: 1.5; font-variant-numeric: tabular-nums; animation: textIn 0.35s 0.14s ease both; }
+    .vision-legend > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 1.5em; margin-top: 0.5em; }
+    .vision-legend dt { color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+    .vision-legend dd span { white-space: nowrap; }
+    @media (max-width: 640px) {
+      .vision-legend > div { grid-template-columns: 1fr; }
+      .moon-vision .vision-legend dd { align-items: flex-start; padding-left: 2.2em; }
+      .vision-legend dd span { font-size: 0.95em; }
+    }
+    .vision-legend dd { margin: 0; color: #fff; letter-spacing: 0.03em; display: flex; flex-direction: column; align-items: flex-end; }
+    .vision-legend dd small { font-size: 0.85em; color: rgba(var(--glow, 200, 215, 255), 1); }
+    .vision-legend p { margin: 0.4em 0 0; font-size: 0.8em; color: rgba(255, 255, 255, 0.6); }
+    .moon-vision .vision-legend i { position: static; display: inline-block; vertical-align: middle; margin-right: 0.6em; width: 1.6em; height: 8px; border-radius: 0; opacity: 1; animation: none; }
+    .moon-vision .vision-legend .key-moment { width: 2px; height: 14px; margin: 0 calc(0.8em + 3px) 0 calc(0.4em - 1px); background: #fff; }
+    .moon-vision .vision-legend .key-stay { background: rgba(200, 215, 255, 0.45); }
+    .moon-vision .vision-legend .key-void { background: repeating-linear-gradient(135deg, #fff 0 3px, #6c7cb0 3px 6px); }
     .vision-span .moment { top: -6px; width: 2px; height: 20px; border-radius: 0; opacity: 1; animation: none; }
     @keyframes visionIn { from { opacity: 0; } }
     @keyframes orbRise { from { opacity: 0; transform: translateY(40px) scale(0.85); filter: blur(18px); } }
@@ -2047,12 +2058,12 @@
         const voidNext = getVoidPeriods(now.getTime(), now.getTime() + 4 * 24 * HOUR)[0];
         const voidNow = voidNext.start <= now;
         app.cards.moon.voidText = voidNow
-          ? `NOW ・ ${formatMoment(voidNext.end, now)} まで (あと ${spanText(voidNext.end - now)})`
-          : `${formatMoment(voidNext.start, now)} から (${spanText(voidNext.start - now)} 後)`;
+          ? `NOW ・ ENDS ${formatMoment(voidNext.end, now)} (IN ${spanText(voidNext.end - now)})`
+          : `STARTS ${formatMoment(voidNext.start, now)} (IN ${spanText(voidNext.start - now)})`;
         $('card-moon').classList.toggle('is-void', voidNow);
         setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: voidNow
-          ? `VOID NOW ${spanText(voidNext.end - now)} left`
-          : `VOID in ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
+          ? `VOID NOW ・ ENDS IN ${spanText(voidNext.end - now)}`
+          : `VOID STARTS IN ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
@@ -2264,7 +2275,7 @@
       /* 基準日と同じ日なら時刻だけ、違う日なら「D日付 時刻」 */
       const formatMoment = (ms, base) => {
         const d = new Date(ms);
-        return d.toDateString() === base.toDateString() ? formatTime(d) : `D${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
+        return d.toDateString() === base.toDateString() ? formatTime(d) : `${formatDateKey(d.getFullYear(), d.getMonth(), d.getDate())} ${formatTime(d)}`;
       };
 
       const buildMonthMatrixHtml = (year, month, isMain) => {
@@ -2564,9 +2575,10 @@
         'LIBRA', 'SCORPIO', 'SAGITTARIUS', 'CAPRICORN', 'AQUARIUS', 'PISCES'];
       // ♈〜♓。末尾の U+FE0E は絵文字ではなく文字として表示させる指定
       const signSymbol = (index) => String.fromCharCode(0x2648 + index, 0xFE0E);
+      /* ISO 8601 (ローカル時刻): 2026-12-24 01:28 */
       const formatFull = (ms) => {
         const d = new Date(ms);
-        return `M${String(d.getMonth() + 1).padStart(2, '0')} D${String(d.getDate()).padStart(2, '0')} ${formatTime(d)}`;
+        return `${formatDateKey(d.getFullYear(), d.getMonth(), d.getDate())} ${formatTime(d)}`;
       };
 
       /* 空を見上げた向き (赤経は左へ増える) に投影して SVG にする */
@@ -2643,15 +2655,24 @@
       /* 星座にいる期間を1本の帯にし、末尾のボイドと朔望の瞬間を示す */
       const buildMoonDetailHtml = (type, { time, sign, from, to, voidFrom }, now) => {
         const pos = (t) => (((t - from) / (to - from)) * 100).toFixed(1);
+        // 「ENDS IN 1D 2h05m」。now があるとき (今がこの期間中) だけ出す
+        const rest = (target, what) => {
+          if (!now || target <= now) return '';
+          const mins = Math.round((target - now) / 60000);
+          const days = Math.floor(mins / 1440);
+          return `<small>${what} IN ${days ? `${days}D ` : ''}${Math.floor(mins / 60) % 24}h${String(mins % 60).padStart(2, '0')}m</small>`;
+        };
+        const range = (a, b) => `<span>${formatFull(a)} ～ ${formatFull(b)}</span>${now && now < a ? rest(a, 'STARTS') : rest(b, 'ENDS')}`;
         return `
           <div class="vision-sign">${signSymbol(sign)} ${SIGNS[sign]}</div>
           <div class="vision-span" aria-hidden="true">
             <i class="void" style="left:${pos(voidFrom)}%"></i><i class="moment" style="left:${pos(time)}%"></i>${now ? `<b class="here" style="left:${pos(now)}%"></b>` : ''}
-            <span class="bar-label at-moment" style="left:clamp(24%, ${pos(time)}%, 76%)">${type} ${formatFull(time)}</span>
-            <span class="bar-label at-void">VOID ${formatFull(voidFrom)}</span>
-            <span class="bar-label at-start">${formatFull(from)}</span>
-            <span class="bar-label at-end">${formatFull(to)}</span>
           </div>
+          <dl class="vision-legend">
+            <div><dt><i class="key-moment"></i>${type} MOON</dt><dd>${formatFull(time)}</dd></div>
+            <div><dt><i class="key-stay"></i>PERIOD</dt><dd>${range(from, to)}</dd></div>
+            <div><dt><i class="key-void"></i>VOID</dt><dd>${range(voidFrom, to)}</dd></div>
+          </dl>
 `;
       };
       const closeMoonVision = () => document.querySelector('.moon-vision')?.remove();
@@ -2675,7 +2696,7 @@
           return `<b style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${size}px;height:${size}px;--dx:${dx.toFixed(1)}vw;--dy:${dy.toFixed(1)}vh;animation-delay:-${(Math.random() * 7).toFixed(1)}s"></b>`;
         }).join('') : '';
         const left = (ms) => { const mins = Math.max(0, Math.round((ms - now) / 60000)); return `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}m`; };
-        const status = live ? `<div class="vision-now">${live.isVoid ? `VOID NOW ・ ${left(live.to)} LEFT` : `NOW ・ VOID IN ${left(live.voidFrom)}`}</div>` : '';
+        const status = live ? `<div class="vision-now">${live.isVoid ? `VOID NOW ・ ENDS IN ${left(live.to)}` : `NOW ・ VOID STARTS IN ${left(live.voidFrom)}`}</div>` : '';
         vision.innerHTML = `${stars}
           ${live ? `<div class="vision-motes" aria-hidden="true">${motes}</div>` : ''}
           ${detail ? buildFigureSvg(detail.sign) + buildConstellationSvg(detail.sign) : ''}
@@ -2721,7 +2742,7 @@
         const period = getActivePeriod(now);
         return period && {
           isVoid: period.isVoid,
-          text: `${period.type} ${signSymbol(period.sign)} ・ ${formatMoment(period.to, now)} まで${period.isVoid ? ' (VOID中)' : ''}`
+          text: `${period.type} ${signSymbol(period.sign)} ・ ENDS ${formatMoment(period.to, now)}${period.isVoid ? ' (VOID NOW)' : ''}`
         };
       };
 
