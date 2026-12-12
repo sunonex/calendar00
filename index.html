@@ -1017,7 +1017,10 @@
     .win-cell .matrix-cell.is-today::before { display: none; }
     /* 当日マスは、左上へずれたカードの縁を薄い灰色の線で見せる (縁も影もないと、カードが背景に溶けて数字だけがずれて見える) */
     .win-minical .sub-calendar-matrix .matrix-cell.is-today { overflow: visible; } /* マスの overflow: hidden が、左上へずれたカードの縁を切って、数字だけがずれて見えていた */
-    .win-minical .sub-calendar-matrix .matrix-cell.is-today::before { border: 1px solid var(--hair); background: var(--pane); box-shadow: 0 0 3px rgba(0, 0, 0, 0.18), 4px 6px 12px rgba(0, 0, 0, 0.3); }
+    .win-minical .sub-calendar-matrix .matrix-cell.is-today::before { border: 1px solid var(--hair); background: var(--pane); box-shadow: 0 0 6px rgba(0, 0, 0, 0.18), 8px 12px 24px rgba(0, 0, 0, 0.3); }
+    /* 浮かぶ高さは、他の小さいカレンダー (0.35em) の倍 */
+    .win-minical .sub-calendar-matrix .matrix-cell.is-today::before,
+    .win-minical .sub-calendar-matrix .matrix-cell.is-today > * { transform: translate(-0.7em, -0.7em); }
     .win-minical .sub-calendar-matrix .matrix-cell.is-today .day-num,
     .win-minical .sub-calendar-matrix .matrix-cell.is-holiday.is-today .day-num { background: none; padding: 0; color: var(--ink) !important; }
     .win-cell-ov { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
