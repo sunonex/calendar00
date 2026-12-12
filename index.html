@@ -1149,6 +1149,7 @@
     body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
     #wx-band { position: fixed; right: 0; bottom: calc(44px + var(--band-h) + 6px); width: var(--band-w); height: var(--band-h); z-index: 56; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 14px; row-gap: 0; padding: 0 40px 0 44px; box-sizing: border-box; align-content: center; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; pointer-events: none; transform: translateX(105%); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);  }
+    :root:not([data-theme="dark"]) #wx-band { background: rgba(0, 0, 0, 0.72); } /* ライトは下の白が透けて文字が沈むので濃くする */
     /* 天気が取れているあいだは、先端だけを右端に出す (OFF)。クリックで伸びて、天気の演出が始まる (ON) */
     #wx-band.is-tip { transform: translateX(calc(100% - 26px)); pointer-events: auto; cursor: pointer; }
     #wx-band.is-on { transform: translateX(0); }
