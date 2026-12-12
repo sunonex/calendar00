@@ -419,6 +419,8 @@
     .train-line { display: none; }
     .telemetry-card.is-train .train-line { display: block; margin-top: 2px; color: var(--ink); }
     .train-line svg { display: block; width: 100%; height: 18px; }
+    .telemetry-card.is-train .gauge-sub-label:has(.train-tag) { white-space: normal; } /* ラベルの分で「次」の時刻が切れないよう、折り返す */
+    .train-tag { display: inline-block; margin-left: 2px; padding: 0 3px; border: 1px solid currentColor; font-size: var(--fs-min); font-weight: 700; line-height: 1.2; }
     .telemetry-card.is-train .gauge-value-main { font-size: 0.8em; letter-spacing: 0; white-space: nowrap; }
     .gauge-unit { font-size: 0.55em; color: var(--accent-gray); margin: 0 2px; }
     #cfg-rows { display: flex; flex-direction: column; gap: 8px; }
@@ -1821,6 +1823,9 @@
 
       TELEMETRY_CARDS.forEach(([id, title]) => { app.cards[id] = { title }; });
 
+      // 発車時刻の後ろの「始発」「終電」を、枠つきのラベルにする (textContent で入れたあとに呼ぶ)
+      const tagTrain = (el) => { el.innerHTML = el.innerHTML.replace(/ (始発|終電)/g, ' <span class="train-tag">$1</span>'); };
+      app.tagTrain = tagTrain;
       const setCard = (id, percent, [units, current], fields) => {
         Object.assign(app.cards[id], fields, { percent });
         const card = $(`card-${id}`);
@@ -1832,6 +1837,7 @@
           bar.innerHTML = Array.from({ length: units }, (_, i) => `<i class="${i < current ? 'done' : i === current ? 'now' : ''}"></i>`).join('');
         }
         Object.entries(fields).forEach(([name, text]) => { card.querySelector(`[data-f="${name}"]`).textContent = text; });
+        if (id === 'work') tagTrain(card.querySelector('[data-f="sub"]'));
       };
 
       const dateInput = $('dbg-date-input');
@@ -2714,7 +2720,7 @@
           setCard('work', 0, [1, -1], {
             title: toWork ? 'TO WORK' : 'TO HOME', head: tr.name,
             value: `${tr.sign < 0 ? '◀' : '▶'}${min === null ? '--' : min}`,
-            sub: n1 ? `${tr.label} ${n1.hm}${n2 ? ` ・ 次 ${n2.hm}` : ''}` : `${tr.label} 終了`
+            sub: n1 ? `${tr.label} ${n1.hm}${n1.tag}${n2 ? ` ・ 次 ${n2.hm}${n2.tag}` : ''}` : `${tr.label} 終了`
           });
           return true;
         };
@@ -4616,7 +4622,13 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const base = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
                 const dirs = [['tomizawa', '富沢行', -1], ['izumi', '泉中央行', 1]].map(([key, label, sign]) => {
           const all = [];
-          [-1, 0, 1].forEach((d) => { const ds = new Date(base); ds.setDate(ds.getDate() + d); all.push(...subwayDepartures(sid, key, ds.getTime())); });
+          const ends = new Map(); // 運行日ごとの最初と最後の発車 → ラベル (24時台は前の日の運行に含む)
+          [-1, 0, 1].forEach((d) => {
+            const ds = new Date(base); ds.setDate(ds.getDate() + d);
+            const day = subwayDepartures(sid, key, ds.getTime()).sort((a, b) => a - b);
+            if (day.length) { ends.set(day[0], '始発'); ends.set(day[day.length - 1], '終電'); }
+            all.push(...day);
+          });
           all.sort((a, b) => a - b);
           const upcoming = all.filter((t) => t >= nowMs - 15000);
           // 線上の位置 (駅の番号): 選んだ駅の発車時刻との差から、駅間の所要時間で割り出す。富沢行は北から来て南へ、泉中央行は南から来て北へ進む
@@ -4625,7 +4637,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           }).filter((x) => x.pos >= 0 && x.pos <= SUBWAY_STATIONS.length - 1);
           return {
             key, label, sign,
-            next: upcoming.slice(0, 2).map((t) => ({ t, min: Math.floor((t - nowMs) / 60000), hm: `${String(new Date(t).getHours()).padStart(2, '0')}:${String(new Date(t).getMinutes()).padStart(2, '0')}` })),
+            next: upcoming.slice(0, 2).map((t) => ({ t, tag: ends.has(t) ? ` ${ends.get(t)}` : '', min: Math.floor((t - nowMs) / 60000), hm: `${String(new Date(t).getHours()).padStart(2, '0')}:${String(new Date(t).getMinutes()).padStart(2, '0')}` })),
             trains: trains.map((x) => ({ ...x, order: upcoming.indexOf(x.t), stopped: Math.abs(x.pos - Math.round(x.pos)) * SUBWAY_SEG_MIN < 0.2 })) // 駅の前後 約0.2分は停車中 (走っていない)
           };
         });
@@ -4892,7 +4904,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
             const names = SUBWAY_STATIONS.map((st) => `<div class="cd-st${st.i === tr.fromI ? ' is-from' : ''}${st.i === tr.goalI ? ' is-goal' : ''}" style="left:${px(st.i).toFixed(2)}%"><i></i><span>${st.name}</span></div>`).join('');
             const marks = tr.trains.map((t) => `<div class="cd-train${t.order === 0 ? ' is-next' : t.order === 1 ? ' is-next2' : ''}" style="left:${px(t.pos).toFixed(2)}%">${tr.sign < 0 ? '◀' : '▶'}${t.order === 0 || t.order === 1 ? `<b>${Math.max(0, Math.floor((t.t - tr.nowMs) / 60000))}</b>` : ''}</div>`).join('');
             route = `<div class="cd-route"><div class="cd-route-line"></div>${names}${marks}</div>`;
-            const when = (n) => (n ? `${n.min <= 0 ? 'まもなく' : `あと${n.min}分`} (${n.hm})` : '本日の運行は終了');
+            const when = (n) => (n ? `${n.min <= 0 ? 'まもなく' : `あと${n.min}分`} (${n.hm})${n.tag}` : '本日の運行は終了');
             trainRows = [
               ['ROUTE', `${tr.name} → ${tr.goalName} (${tr.label})`],
               ['NEXT', when(tr.next[0])],
@@ -5126,7 +5138,8 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           make(bars, 'div', 'lbl', label);
           make(make(bars, 'div', 'day-bar'), 'i').style.width = `${today.hasWork || label !== 'WORK' ? percent : 0}%`;
           make(bars, 'div', 'pct', text);
-          make(bars, 'div', 'note', note);
+          const noteEl = make(bars, 'div', 'note', note);
+          if (label === 'WORK') app.tagTrain(noteEl);
         });
 
         // ---- 下段: 文字情報 ----
@@ -5191,9 +5204,9 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
             const row = make(info, 'div', 'sub-row');
             make(row, 'span', 'sub-dir', `${d.sign < 0 ? '◀' : '▶'} ${d.label}`);
             const text = d.next.length
-              ? d.next.map((n, i) => `${i === 0 ? '次' : 'その次'} ${n.min <= 0 ? 'まもなく' : `あと${n.min}分`} (${n.hm})`).join(' ・ ')
+              ? d.next.map((n, i) => `${i === 0 ? '次' : 'その次'} ${n.min <= 0 ? 'まもなく' : `あと${n.min}分`} (${n.hm})${n.tag}`).join(' ・ ')
               : '本日の運行は終了';
-            make(row, 'span', 'sub-next', text);
+            app.tagTrain(make(row, 'span', 'sub-next', text));
           });
         }
         wrap.scrollTop = scrollTop;
@@ -5270,7 +5283,8 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const list = make(wrap, 'dl', 'today-info');
         detail.rows.forEach(([label, text]) => {
           make(list, 'dt', '', label);
-          make(list, 'dd', '', text);
+          const dd = make(list, 'dd', '', text);
+          if (id === 'work') app.tagTrain(dd);
         });
         wrap.scrollTop = scrollTop;
       };
