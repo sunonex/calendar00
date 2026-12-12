@@ -1008,7 +1008,7 @@
     @media (max-width: 700px) { .weather-badge .wx-note { display: none; } }
 
     /* 天気の空: 当日セルのグラフの空 (地平線の上) と SUN カードの背景に敷く。雨なら雨、雷なら雷、くもりなら雲が流れる */
-    .weather-sky { position: absolute; left: 0; top: 0; right: 0; height: 64%; overflow: hidden; pointer-events: none; z-index: 1; }
+    .weather-sky { container-type: size; position: absolute; left: 0; top: 0; right: 0; height: 64%; overflow: hidden; pointer-events: none; z-index: 1; }
     /* SUN カードの拡大: 南中高度グラフの、最低高度の線より上を空にする */
     .cd-sky { position: relative; }
     .cd-sky > .weather-sky { height: 79%; z-index: 0; }
@@ -1030,7 +1030,7 @@
     .weather-sky[data-wx="storm"] { background: linear-gradient(180deg, rgba(25, 28, 50, 0.7), rgba(55, 60, 85, 0.25)); }
     .weather-sky[data-wx="thunder"] { background: linear-gradient(180deg, rgba(40, 45, 80, 0.58), rgba(70, 75, 105, 0.16)); }
     .weather-sky[data-wx="rain"][data-rl="3"] { background: linear-gradient(180deg, rgba(34, 44, 72, 0.78), rgba(62, 76, 108, 0.42)); }
-    .weather-sky[data-wx="rain"][data-rl="3"] .wx-fall i { width: 1.6px; height: 20%; transform: rotate(-14deg); background: linear-gradient(transparent, rgba(215, 230, 255, 0.95)); }
+    .weather-sky[data-wx="rain"][data-rl="3"] .wx-fall i { width: 1.6px; height: 20%; --tilt: 14deg; background: linear-gradient(transparent, rgba(215, 230, 255, 0.95)); }
     .weather-sky[data-wx="rain"][data-rl="1"] .wx-fall i { height: 9%; opacity: 0.75; }
     .wx-overlay[data-wx="rain"][data-rl="3"] .wx-fall i { height: 70px; }
     .wx-overlay[data-wx="rain"][data-rl="1"] .wx-fall i { height: 26px; }
@@ -1051,14 +1051,15 @@
     .weather-sky[data-wind="2"], .weather-sky[data-wx="storm"] { --ws: 2.8; }
     .wx-fall i { position: absolute; display: block; }
     .weather-sky[data-wx="rain"] .wx-fall i, .weather-sky[data-wx="drizzle"] .wx-fall i, .weather-sky[data-wx="thunder"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i {
-      top: -18%; width: 1px; height: 14%; background: linear-gradient(transparent, rgba(185, 210, 255, 0.9)); transform: rotate(-10deg); animation: wxRain 0.8s linear infinite; }
+      top: -18%; width: 1px; height: 14%; background: linear-gradient(transparent, rgba(185, 210, 255, 0.9)); --tilt: 10deg; transform: rotate(calc(var(--tilt) * -1)); animation: wxRain 0.8s linear infinite; }
     .weather-sky[data-wx="drizzle"] .wx-fall i { height: 8%; opacity: 0.7; animation-duration: 1.2s; }
-    .weather-sky[data-wind="1"] .wx-fall i { transform: rotate(-24deg); }
-    .weather-sky[data-wind="2"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i { transform: rotate(-42deg); animation-duration: 0.45s; }
+    .weather-sky[data-wind="1"] .wx-fall i { --tilt: 24deg; }
+    .weather-sky[data-wind="2"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i { --tilt: 42deg; animation-duration: 0.45s; }
     .weather-sky[data-wx="hail"] .wx-fall i { top: -8%; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(150, 180, 230, 0.9); animation: wxHail 0.55s ease-in infinite; }
     @keyframes wxHail { from { top: -8%; } to { top: 100%; } }
     .weather-sky[data-wx="storm"] .wx-flash, .weather-sky[data-wx="hail"] .wx-flash { display: block; animation: wxFlash 5s infinite; }
-    @keyframes wxRain { from { top: -18%; } to { top: 104%; } }
+    /* 雨は、すじの傾きに沿って斜めに落ちる (横にずれる量 = 落ちる距離 × tan(傾き))。左右に半分ずつふって、画面全体に降らせる */
+    @keyframes wxRain { from { top: -18%; margin-left: calc(tan(var(--tilt, 10deg)) * -61cqh); } to { top: 104%; margin-left: calc(tan(var(--tilt, 10deg)) * 61cqh); } }
     .weather-sky[data-wx="snow"] .wx-fall i { top: -6%; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0.9; animation: wxSnow 4.5s linear infinite; }
     .wx-glow { position: absolute; inset: 0; }
     .wx-glow.is-dusk { background: linear-gradient(0deg, rgba(255, 105, 50, 0.9) 0%, rgba(255, 165, 85, 0.6) 30%, rgba(190, 90, 140, 0.4) 62%, transparent 100%); }
