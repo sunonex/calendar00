@@ -976,6 +976,11 @@
     .today-window-moon { position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--dim); white-space: nowrap; }
     .today-window-moon .moon-icon { width: 48px; height: 48px; }
     .today-window-clock { white-space: nowrap; align-self: center; margin-left: auto; padding-right: 12px; font-size: 1.5rem; font-weight: 300; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .today-window-pin { align-self: center; flex: none; width: 30px; height: 30px; margin-right: 8px; padding: 4px; border: 0; background: none; color: inherit; cursor: pointer; opacity: 0.55; pointer-events: auto; }
+    .today-window-pin svg { display: block; width: 100%; height: 100%; transform: rotate(40deg); transition: transform 0.2s; }
+    .today-window-pin:hover { opacity: 1; }
+    .today-window.is-pinned .today-window-pin { opacity: 1; }
+    .today-window.is-pinned .today-window-pin svg { transform: none; fill: currentColor; }
     .today-window-date { align-self: center; padding-right: 12px; font-size: 0.75rem; letter-spacing: 2px; }
     .today-window-body { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--pane); overflow: hidden; }
     .today-window.is-open .today-window-bar { transform: none; }
@@ -1014,31 +1019,40 @@
     .cd-sky.is-night .cd-svg .guide { stroke: rgba(230, 236, 255, 0.55); }
     .main-calendar-matrix .matrix-cell.is-today > .weather-sky { position: absolute; z-index: 2; }
     .weather-sky[data-wx="clear"][data-day="1"] { background: linear-gradient(180deg, rgba(100, 160, 230, 0.32), rgba(255, 210, 140, 0.10)); }
-    .weather-sky[data-wx="clear"][data-day="0"] { background: linear-gradient(180deg, rgba(6, 10, 34, 0.94), rgba(28, 30, 70, 0.82)); }
+    .weather-sky[data-wx="sky"] .wx-clouds { display: none; }
+    .weather-sky[data-wx="clear"][data-day="0"], .weather-sky[data-wx="sky"][data-day="0"] { background: linear-gradient(180deg, rgba(6, 10, 34, 0.94), rgba(28, 30, 70, 0.82)); }
     .weather-sky[data-wx="partly"] { background: linear-gradient(180deg, rgba(110, 160, 220, 0.26), transparent); }
     .weather-sky[data-wx="partly"][data-day="0"] { background: linear-gradient(180deg, rgba(10, 14, 44, 0.85), rgba(30, 32, 70, 0.6)); }
     .weather-sky[data-wx="cloudy"] { background: linear-gradient(180deg, rgba(120, 130, 145, 0.36), rgba(150, 155, 165, 0.10)); }
     .weather-sky[data-wx="fog"] { background: rgba(175, 180, 185, 0.42); }
-    .weather-sky[data-wx="drizzle"], .weather-sky[data-wx="rain"] { background: linear-gradient(180deg, rgba(70, 90, 125, 0.44), rgba(100, 120, 150, 0.14)); }
+    .weather-sky[data-wx="drizzle"], .weather-sky[data-wx="rain"] { background: linear-gradient(180deg, rgba(52, 66, 96, 0.64), rgba(84, 100, 130, 0.26)); }
     .weather-sky[data-wx="hail"] { background: linear-gradient(180deg, rgba(45, 55, 90, 0.55), rgba(80, 90, 120, 0.16)); }
     .weather-sky[data-wx="storm"] { background: linear-gradient(180deg, rgba(25, 28, 50, 0.7), rgba(55, 60, 85, 0.25)); }
     .weather-sky[data-wx="thunder"] { background: linear-gradient(180deg, rgba(40, 45, 80, 0.58), rgba(70, 75, 105, 0.16)); }
-    .weather-sky[data-wx="snow"] { background: linear-gradient(180deg, rgba(170, 190, 220, 0.34), rgba(220, 230, 245, 0.12)); }
-    .wx-clouds b { position: absolute; display: block; left: -60%; width: 58%; height: 46%; border-radius: 50%; background: rgba(255, 255, 255, 0.55); filter: blur(7px); animation: wxDrift 30s linear infinite; }
-    .wx-clouds b:nth-child(1) { top: 4%; animation-duration: 34s; }
-    .wx-clouds b:nth-child(2) { top: 32%; width: 46%; animation-duration: 26s; animation-delay: -12s; opacity: 0.8; }
-    .wx-clouds b:nth-child(3) { top: 14%; width: 70%; animation-duration: 42s; animation-delay: -24s; opacity: 0.7; }
-    .weather-sky[data-wx="clear"] .wx-clouds, .weather-sky[data-wx="partly"] .wx-clouds b:nth-child(3) { display: none; }
-    .weather-sky[data-wx="partly"] .wx-clouds b { background: rgba(255, 255, 255, 0.42); }
-    .weather-sky[data-wx="cloudy"] .wx-clouds b { background: rgba(135, 145, 160, 0.6); }
-    .weather-sky[data-wx="drizzle"] .wx-clouds b, .weather-sky[data-wx="rain"] .wx-clouds b { background: rgba(85, 95, 115, 0.65); }
-    .weather-sky[data-wx="thunder"] .wx-clouds b, .weather-sky[data-wx="hail"] .wx-clouds b { background: rgba(50, 55, 78, 0.75); }
-    .weather-sky[data-wx="storm"] .wx-clouds b { background: rgba(30, 33, 52, 0.85); animation-duration: 9s !important; }
-    .weather-sky[data-wind="1"] .wx-clouds b { animation-duration: 14s !important; }
-    .weather-sky[data-wind="2"] .wx-clouds b { animation-duration: 8s !important; }
-    .weather-sky[data-wx="snow"] .wx-clouds b { background: rgba(215, 225, 240, 0.6); }
-    .weather-sky[data-wx="fog"] .wx-clouds b { width: 100%; height: 30%; filter: blur(10px); background: rgba(235, 238, 242, 0.55); animation-duration: 50s; }
-    @keyframes wxDrift { from { transform: translateX(0); } to { transform: translateX(280%); } }
+    .weather-sky[data-wx="rain"][data-rl="3"] { background: linear-gradient(180deg, rgba(34, 44, 72, 0.78), rgba(62, 76, 108, 0.42)); }
+    .weather-sky[data-wx="rain"][data-rl="3"] .wx-cloud { --cc: rgba(40, 46, 66, 0.82); }
+    .weather-sky[data-wx="rain"][data-rl="3"] .wx-fall i { width: 1.6px; height: 20%; transform: rotate(14deg); background: linear-gradient(transparent, rgba(215, 230, 255, 0.95)); }
+    .weather-sky[data-wx="rain"][data-rl="1"] .wx-fall i { height: 9%; opacity: 0.75; }
+    .wx-overlay[data-wx="rain"][data-rl="3"] .wx-fall i { height: 70px; }
+    .wx-overlay[data-wx="rain"][data-rl="1"] .wx-fall i { height: 26px; }
+    .weather-sky[data-wx="snow"] { background: linear-gradient(180deg, rgba(78, 92, 128, 0.55), rgba(118, 132, 164, 0.28)); }
+    .weather-sky[data-wx="snow"][data-snow="3"], .weather-sky[data-wx="snow"][data-snow="4"] { background: linear-gradient(180deg, rgba(52, 62, 98, 0.72), rgba(86, 98, 134, 0.42)); }
+    /* 雲: 大きさも位置も速さもばらばらの塊。丸い塊をいくつか重ねて、ぼかす */
+    .wx-cloud { position: absolute; left: -50%; filter: blur(var(--cb, 3px)); opacity: var(--co, 0.8); animation: wxCloud calc(var(--cd, 40s) / var(--ws, 1)) linear infinite; }
+    .wx-cloud { overflow: visible; }
+    .wx-cloud .cl { fill: var(--cc, rgba(255, 255, 255, 0.6)); }
+    .wx-cloud .hl { fill: #fff; opacity: 0.42; }
+    @keyframes wxCloud { from { left: -50%; } to { left: 110%; } }
+    .weather-sky[data-wind="1"] { --ws: 2.4; }
+    .weather-sky[data-wind="2"], .weather-sky[data-wx="storm"] { --ws: 4.5; }
+    .weather-sky[data-wx="partly"] .wx-cloud { --cc: rgba(255, 255, 255, 0.5); }
+    .weather-sky[data-wx="cloudy"] .wx-cloud { --cc: rgba(135, 145, 160, 0.65); }
+    .weather-sky[data-wx="drizzle"] .wx-cloud, .weather-sky[data-wx="rain"] .wx-cloud { --cc: rgba(70, 80, 102, 0.7); }
+    .weather-sky[data-wx="thunder"] .wx-cloud, .weather-sky[data-wx="hail"] .wx-cloud { --cc: rgba(45, 50, 74, 0.78); }
+    .weather-sky[data-wx="storm"] .wx-cloud { --cc: rgba(28, 31, 50, 0.88); }
+    .weather-sky[data-wx="snow"] .wx-cloud { --cc: rgba(140, 152, 178, 0.72); }
+    .weather-sky[data-wx="fog"] .wx-cloud { --cb: 8px; }
+    .weather-sky[data-wx="fog"] .wx-cloud { --cc: rgba(235, 238, 242, 0.6); }
     .wx-fall i { position: absolute; display: block; }
     .weather-sky[data-wx="rain"] .wx-fall i, .weather-sky[data-wx="drizzle"] .wx-fall i, .weather-sky[data-wx="thunder"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i {
       top: -18%; width: 1px; height: 14%; background: linear-gradient(transparent, rgba(185, 210, 255, 0.9)); transform: rotate(10deg); animation: wxRain 0.8s linear infinite; }
@@ -1055,19 +1069,41 @@
     .wx-glow.is-dawn { background: linear-gradient(0deg, rgba(255, 150, 120, 0.9) 0%, rgba(255, 195, 150, 0.6) 30%, rgba(150, 120, 195, 0.4) 62%, transparent 100%); }
     .wx-night { position: absolute; inset: 0; }
     .wx-night svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .wx-night line { stroke: rgba(190, 210, 255, 0.28); stroke-width: 0.6; }
-    .wx-night line.big { stroke: rgba(255, 255, 255, 0.85); stroke-width: 0.9; }
+    .wx-night line { stroke: rgba(200, 215, 255, 0.16); stroke-width: 0.5; }
+    .wx-night line.big { stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.5; }
     .wx-star { position: absolute; display: block; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 2px rgba(200, 220, 255, 0.8); animation: wxTwinkle 3s ease-in-out infinite; }
+    .wx-moon { position: absolute; width: 11px; height: 11px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.6)); }
+    .wx-planet { position: absolute; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.3), 0 0 4px rgba(255, 255, 255, 0.8); }
+    .wx-planet .wx-cname { left: 50%; top: 170%; transform: translateX(-50%); font-style: normal; color: #fff; font-weight: 700; }
+    .wx-moon svg { display: block; width: 100%; height: 100%; }
+    .wx-moon .wx-cname { left: 50%; top: 150%; transform: translateX(-50%); font-style: normal; }
+    .today-window-plot .wx-moon, .cd-sky .wx-moon { width: 20px; height: 20px; }
     .wx-cname { display: none; position: absolute; transform: translate(-50%, -50%); font-size: 9px; letter-spacing: 1px; white-space: nowrap; color: rgba(210, 225, 255, 0.75); }
     .wx-cname.big { color: #fff; font-weight: 700; }
     .today-window-plot .wx-cname, .cd-sky .wx-cname { display: block; }
+    #wx-overlay { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+    .weather-sky.wx-overlay { inset: 0; height: 100%; z-index: auto; opacity: 0.55; }
+    .wx-overlay[data-wx="rain"], .wx-overlay[data-wx="drizzle"], .wx-overlay[data-wx="snow"], .wx-overlay[data-wx="storm"], .wx-overlay[data-wx="thunder"], .wx-overlay[data-wx="hail"] { opacity: 0.72; }
+    .wx-overlay[data-wx="clear"], .wx-overlay[data-wx="partly"] { background: none; }
+    .wx-overlay .wx-fall i { height: 44px; }
+    .wx-overlay[data-wx="drizzle"] .wx-fall i { height: 26px; }
+    .wx-overlay[data-wx="snow"] .wx-fall i { width: 5px; height: 5px; opacity: 0.95; box-shadow: 0 0 3px rgba(190, 210, 240, 0.9); }
+    .wx-overlay .wx-cloud { --cb: 4px; }
+    .wx-overlay .wx-leaf { z-index: 1; }
+    .wx-petals { position: absolute; inset: 0; opacity: 0.9; }
+    @media (prefers-reduced-motion: reduce) { .wx-petals * { animation: none !important; } }
+    .wx-petals i { position: absolute; top: 0; animation: wxPetalFall 12s linear infinite; }
+    .wx-petals b { display: block; width: var(--s); height: calc(var(--s) * 0.7); border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffd3df, #ff9bb4); box-shadow: 0 0 3px rgba(255, 150, 180, 0.6); animation: wxPetalSway var(--sd, 1.8s) ease-in-out var(--sdel, 0s) infinite alternate; }
+    @keyframes wxPetalFall { from { transform: translate(0, -6vh); } to { transform: translate(var(--dx, 4vw), 106vh); } }
+    @keyframes wxPetalSway { from { transform: translateX(calc(var(--sa, 14px) * -1)) rotate(var(--r0, -30deg)) rotateX(0deg); } to { transform: translateX(var(--sa, 14px)) rotate(var(--r1, 60deg)) rotateX(var(--fx, 60deg)); } }
     .wx-wind { position: absolute; inset: 0; }
-    .wx-streak { position: absolute; left: -30%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent); animation: wxStreak 1.3s linear infinite; }
+    .wx-streak { position: absolute; left: -35%; height: 12px; overflow: visible; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 70%, transparent); animation: wxStreak var(--sd, 1.3s) linear infinite, wxStreakBob calc(var(--sd, 1.3s) * 0.7) ease-in-out infinite alternate; }
+    .wx-streak path { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
     .wx-leaf { position: absolute; left: -6%; border-radius: 80% 0; animation: wxLeafX var(--d, 3s) linear infinite, wxLeafY calc(var(--d, 3s) / 3) ease-in-out infinite alternate; }
     @keyframes wxLeafX { from { left: -6%; } to { left: 106%; } }
-    @keyframes wxLeafY { from { transform: translateY(-9px) rotate(-40deg); } to { transform: translateY(9px) rotate(220deg); } }
-    @keyframes wxStreak { from { transform: translateX(0); } to { transform: translateX(560%); } }
-    .wx-wind[data-lv="2"] .wx-streak { animation-duration: 0.7s; height: 1.5px; }
+    @keyframes wxLeafY { from { transform: translateY(calc(var(--ya, 9px) * -1)) rotate(var(--r0, -40deg)); } to { transform: translateY(var(--ya, 9px)) rotate(var(--r1, 220deg)); } }
+    @keyframes wxStreak { from { left: -35%; } to { left: 110%; } }
+    @keyframes wxStreakBob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
     .wx-tree { position: absolute; bottom: 0; width: auto; transform-origin: 50% 100%; animation: wxSway 1.4s ease-in-out infinite alternate; --bend: 10deg; }
     .wx-wind[data-lv="2"] .wx-tree { --bend: 24deg; animation-duration: 0.5s; }
     @keyframes wxSway { from { transform: rotate(calc(var(--bend) * 0.4)); } to { transform: rotate(var(--bend)); } }
@@ -1204,6 +1240,7 @@
   </style>
 </head>
 <body>
+  <div id="wx-overlay" aria-hidden="true"></div>
 
   <svg id="moon-defs" width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
@@ -1220,6 +1257,7 @@
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
         <button id="header-skin-btn" class="header-btn" type="button" hidden></button>
+        <button id="header-wx-btn" class="header-btn" type="button" title="天気の演出をカレンダーに重ねる">WEATHER: OFF</button>
       </div>
     </div>
     <nav class="header-nav" aria-label="表示期間">
@@ -1310,7 +1348,7 @@
           <option value="">AUTO</option>
           <option value="clear">晴れ</option><option value="partly">晴れ時々くもり</option><option value="cloudy">くもり</option>
           <option value="fog">霧</option><option value="drizzle">霧雨</option><option value="rain">雨</option>
-          <option value="snow">雪</option><option value="heavysnow">大雪</option><option value="thunder">雷雨</option><option value="hail">雹</option><option value="storm">暴風雨</option><option value="windy">強風</option>
+          <option value="snow">雪</option><option value="heavyrain">大雨</option><option value="heavysnow">大雪</option><option value="thunder">雷雨</option><option value="hail">雹</option><option value="storm">暴風雨</option><option value="windy">強風</option><option value="sakura">桜 (オーバーレイ)</option>
         </select>
       </div>
       <div class="os-note">※ 新月・満月指定は当日以外の日に有効です。</div>
@@ -1856,11 +1894,13 @@
       const solarYAt = (xPct, noonPct, dec) => {
         const theta = ((xPct - noonPct) / 100) * 2 * Math.PI;
         const cosH0 = -Math.tan(OBSERVER.lat * RAD) * Math.tan(dec * RAD);
+        // 余弦に3倍の成分を少し引いて、頂点をなだらかにする (南中高度が高い夏至ほど、素直な余弦では山が尖って見えるため)
+        const shape = (t) => (Math.cos(t) - 0.04 * Math.cos(3 * t)) / 0.96;
         let alt;
         if (Math.abs(cosH0) < 1) {
           const maxAlt = 90 - Math.abs(OBSERVER.lat - dec);
-          const amp = maxAlt / (1 - cosH0);
-          alt = (maxAlt - amp) + amp * Math.cos(theta);
+          const amp = maxAlt / (1 - shape(Math.acos(cosH0)));
+          alt = (maxAlt - amp) + amp * shape(theta);
         } else { // 白夜・極夜: 日の出入りがないので、実際の高度の式を使う
           alt = Math.asin(sinD(OBSERVER.lat) * sinD(dec) + cosD(OBSERVER.lat) * cosD(dec) * Math.cos(theta)) / RAD;
         }
@@ -2651,10 +2691,11 @@
         const forced = getDebugValue('dbg-weather');
         let data, kind;
         let snowLevel = 0;
-        let windLevel = 0;
-        if (WX_KINDS.includes(forced) || forced === 'heavysnow' || forced === 'windy') {
-          kind = forced === 'heavysnow' ? 'snow' : forced === 'windy' ? 'cloudy' : forced;
+        let windLevel = 0, rainLv = 0;
+        if (WX_KINDS.includes(forced) || forced === 'heavysnow' || forced === 'windy' || forced === 'sakura' || forced === 'heavyrain') {
+          kind = forced === 'heavyrain' ? 'rain' : forced === 'heavysnow' ? 'snow' : forced === 'windy' ? 'cloudy' : forced === 'sakura' ? 'clear' : forced;
           if (forced === 'windy' || kind === 'storm') windLevel = 2;
+          if (kind === 'rain') rainLv = forced === 'heavyrain' ? 3 : 2;
           if (kind === 'snow') snowLevel = forced === 'heavysnow' ? 4 : 2;
           const hour = getNow().getHours();
           data = { temp: 18, code: WX_CODE[kind], isDay: hour >= 6 && hour < 18 ? 1 : 0, mm: isWetKind(kind) ? 1 : 0, hours: [] };
@@ -2677,6 +2718,8 @@
             snowLevel = Math.max(byCode, byDepth);
           }
           // 風: 突風 12m/s 以上で強風、20m/s 以上で暴風。雨をともなう暴風は、台風級の暴風雨とみなす (推定)
+          // 雨の強さ: 1=小雨 2=雨 3=大雨 (激しい雨のコード、または1時間 4mm 以上)
+          if (kind === 'rain') rainLv = [65, 67, 82].includes(data.code) || data.mm >= 4 ? 3 : data.code === 61 || data.mm < 0.8 ? 1 : 2;
           windLevel = data.gust >= 20 ? 2 : data.gust >= 12 ? 1 : 0;
           const heavy = [65, 67, 81, 82, 95, 96, 99].includes(data.code) || data.mm >= 2;
           if (['drizzle', 'rain', 'thunder', 'hail'].includes(kind) && (data.gust >= 25 || (data.gust >= 20 && heavy))) kind = 'storm';
@@ -2695,7 +2738,7 @@
             ? { state: 'wet', hours: n, text: `${when}に止む`, kind }
             : { state: 'coming', hours: n, text: `${when}に${k === 'snow' ? '雪' : '雨'}`, kind: isWetKind(k) ? k : 'rain' };
         }
-        return { kind, snow: snowLevel, wind: windLevel, label: snowLevel >= 4 ? '大雪' : forced === 'windy' ? '強風' : WX_LABEL[kind], temp: data.temp, isDay: data.isDay, rain, gust: data.gust || 0, sky: getSkyAstro(getNow()), forced: WX_KINDS.includes(forced) || forced === 'heavysnow' || forced === 'windy' };
+        return { kind, snow: snowLevel, wind: windLevel, rainLv, label: snowLevel >= 4 ? '大雪' : rainLv === 3 ? '大雨' : rainLv === 1 ? '小雨' : forced === 'windy' ? '強風' : WX_LABEL[kind], temp: data.temp, isDay: data.isDay, rain, gust: data.gust || 0, sakura: forced === 'sakura' || (['clear', 'partly', 'cloudy'].includes(kind) && windLevel < 2 && isSakuraSeason(getNow())), sky: getSkyAstro(getNow()), forced: WX_KINDS.includes(forced) || forced === 'heavysnow' || forced === 'windy' || forced === 'sakura' || forced === 'heavyrain' };
       };
 
       const weatherIconSvg = (kind, isDay) => {
@@ -2777,6 +2820,79 @@
       const STAR_NAMES = { Sirius: 'シリウス', Vega: 'ベガ', Deneb: 'デネブ', Altair: 'アルタイル', Arcturus: 'アルクトゥルス', Antares: 'アンタレス', Betelgeuse: 'ベテルギウス', Rigel: 'リゲル', Polaris: '北極星', Capella: 'カペラ', Spica: 'スピカ', Procyon: 'プロキオン' };
       const WRAP = 360;
       // 観測地・時刻から、星の高度と方位を出す (恒星時から。数分で 1° 未満しかずれない)
+      // 月の位置 (Schlyter の略式。主な摂動だけで誤差は 0.3° 程度)。赤経・赤緯・地心距離 (地球半径)・太陽との離角を返す
+      const getMoonEq = (jd) => {
+        const d = jd - 2451543.5;
+        const wrap = (v) => ((v % 360) + 360) % 360;
+        const sn = (v) => Math.sin(v * RAD), cs = (v) => Math.cos(v * RAD);
+        const N = 125.1228 - 0.0529538083 * d, inc = 5.1454, w = 318.0634 + 0.1643573223 * d, e = 0.0549, M = wrap(115.3654 + 13.0649929509 * d);
+        const ws = 282.9404 + 4.70935e-5 * d, Ms = wrap(356.047 + 0.9856002585 * d);
+        let E = M + (e / RAD) * sn(M) * (1 + e * cs(M));
+        for (let k = 0; k < 4; k++) E -= (E - (e / RAD) * sn(E) - M) / (1 - e * cs(E));
+        const xv = 60.2666 * (cs(E) - e), yv = 60.2666 * Math.sqrt(1 - e * e) * sn(E);
+        const v = Math.atan2(yv, xv) / RAD, r0 = Math.hypot(xv, yv);
+        const xh = r0 * (cs(N) * cs(v + w) - sn(N) * sn(v + w) * cs(inc));
+        const yh = r0 * (sn(N) * cs(v + w) + cs(N) * sn(v + w) * cs(inc));
+        const zh = r0 * sn(v + w) * sn(inc);
+        let lon = Math.atan2(yh, xh) / RAD, lat = Math.atan2(zh, Math.hypot(xh, yh)) / RAD, r = r0;
+        const Lm = N + w + M, D = Lm - (ws + Ms), F = Lm - N, Mm = M;
+        lon += -1.274 * sn(Mm - 2 * D) + 0.658 * sn(2 * D) - 0.186 * sn(Ms) - 0.059 * sn(2 * Mm - 2 * D) - 0.057 * sn(Mm - 2 * D + Ms) + 0.053 * sn(Mm + 2 * D) + 0.046 * sn(2 * D - Ms) + 0.041 * sn(Mm - Ms) - 0.035 * sn(D) - 0.031 * sn(Mm + Ms) - 0.015 * sn(2 * F - 2 * D) + 0.011 * sn(Mm - 4 * D);
+        lat += -0.173 * sn(F - 2 * D) - 0.055 * sn(Mm - F - 2 * D) - 0.046 * sn(Mm + F - 2 * D) + 0.033 * sn(F + 2 * D) + 0.017 * sn(2 * Mm + F);
+        r += -0.58 * cs(Mm - 2 * D) - 0.46 * cs(2 * D);
+        const x = r * cs(lon) * cs(lat), y = r * sn(lon) * cs(lat), z = r * sn(lat);
+        const ecl = 23.4393 - 3.563e-7 * d;
+        const ye = y * cs(ecl) - z * sn(ecl), ze = y * sn(ecl) + z * cs(ecl);
+        const sunLon = ws + Ms + 1.915 * sn(Ms) + 0.02 * sn(2 * Ms);
+        return { ra: wrap(Math.atan2(ye, x) / RAD), dec: Math.atan2(ze, Math.hypot(x, ye)) / RAD, dist: r, elong: wrap(lon - sunLon) };
+      };
+      // 惑星の位置 (Schlyter の軌道要素による略式。木星・土星は相互の摂動も入れ、誤差は 1° 以内)。固定の等級は目安
+      const PLANETS = [
+        ['水星', 0.2, [48.3313, 3.24587e-5], [7.0047, 5e-8], [29.1241, 1.01444e-5], 0.387098, [0.205635, 5.59e-10], [168.6562, 4.0923344368]],
+        ['金星', -4, [76.6799, 2.4659e-5], [3.3946, 2.75e-8], [54.891, 1.38374e-5], 0.72333, [0.006773, -1.302e-9], [48.0052, 1.6021302244]],
+        ['火星', 0.6, [49.5574, 2.11081e-5], [1.8497, -1.78e-8], [286.5016, 2.92961e-5], 1.523688, [0.093405, 2.516e-9], [18.6021, 0.5240207766]],
+        ['木星', -2.3, [100.4542, 2.76854e-5], [1.303, -1.557e-7], [273.8777, 1.64505e-5], 5.20256, [0.048498, 4.469e-9], [19.895, 0.0830853001]],
+        ['土星', 0.8, [113.6634, 2.3898e-5], [2.4886, -1.081e-7], [339.3939, 2.97661e-5], 9.55475, [0.055546, -9.499e-9], [316.967, 0.0334442282]]
+      ];
+      const getPlanetsEq = (jd) => {
+        const d = jd - 2451543.5;
+        const wrap = (v) => ((v % 360) + 360) % 360;
+        const sn = (v) => Math.sin(v * RAD), cs = (v) => Math.cos(v * RAD);
+        const at = ([base, rate]) => base + rate * d;
+        const kepler = (M, e) => { let E = M + (e / RAD) * sn(M) * (1 + e * cs(M)); for (let k = 0; k < 5; k++) E -= (E - (e / RAD) * sn(E) - M) / (1 - e * cs(E)); return E; };
+        // 太陽 (地球から見た黄道座標)
+        const es = 0.016709 - 1.151e-9 * d, Ms = wrap(356.047 + 0.9856002585 * d), Es = kepler(Ms, es);
+        const vs = Math.atan2(Math.sqrt(1 - es * es) * sn(Es), cs(Es) - es) / RAD, rs = Math.hypot(cs(Es) - es, Math.sqrt(1 - es * es) * sn(Es));
+        const sunLon = vs + 282.9404 + 4.70935e-5 * d, xs = rs * cs(sunLon), ys = rs * sn(sunLon);
+        const Mj = wrap(at(PLANETS[3][7])), Msat = wrap(at(PLANETS[4][7]));
+        const ecl = 23.4393 - 3.563e-7 * d;
+        return PLANETS.map(([name, mag, Nn, In, wn, a, en, Mn]) => {
+          const N = at(Nn), inc = at(In), w = at(wn), e = at(en), M = wrap(at(Mn)), E = kepler(M, e);
+          const xv = a * (cs(E) - e), yv = a * Math.sqrt(1 - e * e) * sn(E);
+          const v = Math.atan2(yv, xv) / RAD, r = Math.hypot(xv, yv);
+          let xh = r * (cs(N) * cs(v + w) - sn(N) * sn(v + w) * cs(inc));
+          let yh = r * (sn(N) * cs(v + w) + cs(N) * sn(v + w) * cs(inc));
+          let zh = r * sn(v + w) * sn(inc);
+          if (name === '木星' || name === '土星') { // 木星と土星は引き合って、位置が最大 1° ほどずれる
+            let lon = Math.atan2(yh, xh) / RAD, lat = Math.atan2(zh, Math.hypot(xh, yh)) / RAD;
+            if (name === '木星') {
+              lon += -0.332 * sn(2 * Mj - 5 * Msat - 67.6) - 0.056 * sn(2 * Mj - 2 * Msat + 21) + 0.042 * sn(3 * Mj - 5 * Msat + 21) - 0.036 * sn(Mj - 2 * Msat) + 0.022 * cs(Mj - Msat) + 0.023 * sn(2 * Mj - 3 * Msat + 52) - 0.016 * sn(Mj - 5 * Msat - 69);
+            } else {
+              lon += 0.812 * sn(2 * Mj - 5 * Msat - 67.6) - 0.229 * cs(2 * Mj - 4 * Msat - 2) + 0.119 * sn(Mj - 2 * Msat - 3) + 0.046 * sn(2 * Mj - 6 * Msat - 69) + 0.014 * sn(Mj - 3 * Msat + 32);
+              lat += -0.02 * cs(2 * Mj - 4 * Msat - 2) + 0.018 * sn(2 * Mj - 6 * Msat - 49);
+            }
+            xh = r * cs(lon) * cs(lat); yh = r * sn(lon) * cs(lat); zh = r * sn(lat);
+          }
+          const xg = xh + xs, yg = yh + ys, zg = zh;
+          const ye = yg * cs(ecl) - zg * sn(ecl), ze = yg * sn(ecl) + zg * cs(ecl);
+          return { name, mag, ra: wrap(Math.atan2(ye, xg) / RAD), dec: Math.atan2(ze, Math.hypot(xg, ye)) / RAD };
+        });
+      };
+      // 月の満ち欠けの絵。北半球で南を向いた空では、満ちていく月は右側が光る (欠けていく月は左右反転)
+      const moonPhaseSvg = (elong) => {
+        const R = 9, waxing = elong < 180, c = Math.cos(elong * RAD), rx = Math.abs(c) * R;
+        const lit = `M0 -${R}A${R} ${R} 0 0 1 0 ${R}A${rx.toFixed(2)} ${R} 0 0 ${c > 0 ? 0 : 1} 0 -${R}z`;
+        return `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="${R}" fill="rgba(150,160,190,.38)"/><path d="${lit}" fill="#fff"${waxing ? '' : ' transform="scale(-1 1)"'}/></svg>`;
+      };
       const getSkyAstro = (now) => {
         const alt = getSunAltitude(now);
         const { transit } = getSolarOrbitParams(now);
@@ -2785,18 +2901,25 @@
         const glow = alt > -9 && alt < 8 ? (alt >= -1 ? (8 - alt) / 9 : (alt + 9) / 8) : 0;
         // 星: 薄明 (太陽 -3°〜-12°) のあいだに浮かび上がる
         const dark = Math.min(1, Math.max(0, (-3 - alt) / 9));
-        let stars = [], lines = [], names = [];
+        let stars = [], lines = [], names = [], moon = null, planets = [];
         if (dark > 0) {
           const jd = now.getTime() / 86400000 + 2440587.5;
           const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + OBSERVER.lon) % 360;
+          const project = (raDeg, decDeg, parallaxDist) => {
+            const h = (lst - raDeg) * RAD, d = decDeg * RAD, p = OBSERVER.lat * RAD;
+            let a = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(h)) / RAD;
+            const az = (Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(p) - Math.tan(d) * Math.cos(p)) / RAD + 180 + 360) % 360;
+            if (parallaxDist) a -= Math.asin(Math.cos(a * RAD) / parallaxDist) / RAD; // 月は近いので、観測地からの見かけの高さが下がる
+            // 横: 南が中央の360°のパノラマ。縦: 地平線が下端、天頂が上端
+            return { alt: a, x: (((az - 180) % 360 + 540) % 360) / 3.6, y: 100 - (a / 90) * 100 };
+          };
           const place = (id) => {
             const [ra, dec, mag] = STARS[id];
-            const h = (lst - ra * 15) * RAD, d = dec * RAD, p = OBSERVER.lat * RAD;
-            const a = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(h)) / RAD;
-            const az = (Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(p) - Math.tan(d) * Math.cos(p)) / RAD + 180 + 360) % 360;
-            // 横: 南が中央の360°のパノラマ。縦: 地平線が下端、天頂が上端
-            return { id, mag, alt: a, x: (((az - 180) % 360 + 540) % 360) / 3.6, y: 100 - (a / 90) * 100 };
+            return { id, mag, ...project(ra * 15, dec) };
           };
+          const mq = getMoonEq(jd), mp = project(mq.ra, mq.dec, mq.dist);
+          if (mp.alt > 1) moon = { ...mp, elong: mq.elong };
+          planets = getPlanetsEq(jd).map((q) => ({ ...q, ...project(q.ra, q.dec) })).filter((q) => q.alt > 1);
           const pos = {};
           Object.keys(STARS).forEach((id) => { pos[id] = place(id); });
           stars = Object.values(pos).filter((s) => s.alt > 1);
@@ -2812,20 +2935,27 @@
             if (seen.length >= 2) names.push({ name, big: !!big, x: cx, y: seen.reduce((t, s) => t + s.y, 0) / seen.length });
           });
         }
-        return { alt, dawn, glow, dark, stars, lines, names };
+        return { alt, dawn, glow, dark, stars, lines, names, moon, planets };
       };
 
       // 強風: 横に走る風のすじ、空全体に散って流れる葉、地面で大きくしなる木。風の強さ (1=強風 2=暴風) で速さとしなりが変わる
-      const buildWindHtml = (level) => {
+      const buildWindHtml = (level, overlay = false) => {
         const rnd = (i, k) => { const x = Math.sin(i * 39.3468 + k * 11.135) * 24634.6345; return x - Math.floor(x); };
-        const streaks = Array.from({ length: 6 }, (_, i) => `<i class="wx-streak" style="top:${(8 + rnd(i, 1) * 62).toFixed(0)}%;width:${(18 + rnd(i, 2) * 22).toFixed(0)}%;animation-delay:-${(rnd(i, 3) * 2).toFixed(2)}s"></i>`).join('');
-        const leafColors = ['#444', '#666', '#888', '#555', '#777'];
+        // 風のすじ: 直線ではなく、うねる曲線。長さ・速さ・うねり方・高さを1本ごとに変える
+        const streaks = Array.from({ length: overlay ? 10 : 6 }, (_, i) => {
+          const amp = level === 2 ? 9 : 6;
+          let dPath = `M0 ${(6 + (rnd(i, 12) - 0.5) * amp).toFixed(1)}`;
+          for (let k = 1; k <= 5; k++) dPath += ` Q${((k - 0.5) * 20).toFixed(0)} ${(6 + (rnd(i * 9 + k, 13) - 0.5) * amp * 2).toFixed(1)} ${k * 20} ${(6 + (rnd(i * 9 + k, 14) - 0.5) * amp).toFixed(1)}`;
+          const sd = (level === 2 ? 0.45 : 0.9) * (0.7 + rnd(i, 15) * 1.1);
+          return `<svg class="wx-streak" viewBox="0 0 100 12" preserveAspectRatio="none" style="top:${(6 + rnd(i, 1) * 80).toFixed(0)}%;width:${(14 + rnd(i, 2) * 26).toFixed(0)}%;--sd:${sd.toFixed(2)}s;animation-delay:-${(rnd(i, 3) * 3).toFixed(2)}s" aria-hidden="true"><path d="${dPath}"/></svg>`;
+        }).join('');
+        const leafColors = overlay ? ['#c9822e', '#a8602a', '#8f9a35', '#d6a23a', '#b5532b'] : ['#444', '#666', '#888', '#555', '#777'];
         const leafCount = level * 6 + 6;
         const leaves = Array.from({ length: leafCount }, (_, i) => {
           const d = (level === 2 ? 1.6 : 3.2) * (0.7 + rnd(i, 6) * 0.9); // 葉ごとに速さを変える
           const size = 4 + rnd(i, 7) * 4;
           const shape = `width:${size.toFixed(1)}px;height:${(size * 0.6).toFixed(1)}px;`;
-          return `<i class="wx-leaf" style="top:${(4 + rnd(i, 4) * 88).toFixed(0)}%;${shape}background:${leafColors[i % leafColors.length]};--d:${d.toFixed(2)}s;animation-delay:-${(rnd(i, 5) * 6).toFixed(2)}s"></i>`;
+          return `<i class="wx-leaf" style="top:${(4 + rnd(i, 4) * 88).toFixed(0)}%;${shape}background:${leafColors[i % leafColors.length]};--d:${d.toFixed(2)}s;--ya:${(4 + rnd(i, 16) * 16).toFixed(0)}px;--r0:${(-90 + rnd(i, 17) * 90).toFixed(0)}deg;--r1:${(120 + rnd(i, 18) * 300).toFixed(0)}deg;animation-delay:-${(rnd(i, 5) * 6).toFixed(2)}s"></i>`;
         }).join('');
         const trunk = '<path d="M14 48c.6-7 .8-12 .4-19h3.2c-.4 7 0 12 .6 19z" fill="#404040"/><path d="M15.6 36l-6-7M16.4 33l6-8" stroke="#404040" stroke-width="1.6" fill="none"/>';
         const crown = {
@@ -2838,13 +2968,13 @@
         const tree = (left, h, pine) => `<svg class="wx-tree" style="left:${left}%;height:${h}%" viewBox="0 0 32 48" aria-hidden="true">${pine
           ? `<path d="M15 48l.6-10h.8l.6 10z" fill="#3a3a3a"/><g fill="#3c3c3c"><path d="M16 2l9 14H7z"/><path d="M16 10l11 15H5z"/><path d="M16 19l13 17H3z"/></g><g fill="#666"><path d="M16 2l4 6-4 1z"/><path d="M16 10l5 7-5 1z"/><path d="M16 19l6 8-6 1z"/></g>`
           : trunk + crown}</svg>`;
-        return `<div class="wx-wind" data-lv="${level}">${streaks}${leaves}${tree(7, 58)}${tree(38, 36, true)}${tree(74, 46)}</div>`;
+        return `<div class="wx-wind" data-lv="${level}">${streaks}${leaves}${overlay ? '' : `${tree(7, 58)}${tree(38, 36, true)}${tree(74, 46)}`}</div>`;
       };
       // 空を描き直す条件: 天気・風・昼夜と、焼け色の濃さ、星空 (10分ごとに回る)
-      const skySig = (w) => `${w.kind}${w.snow}${w.wind}${w.isDay}${getNow().getMonth()}|${w.sky.dawn ? 'a' : 'p'}${Math.round(w.sky.glow * 6)}|${w.sky.dark > 0 ? `${Math.round(w.sky.dark * 4)}-${Math.floor(getNow().getTime() / 600000)}` : 0}`;
+      const skySig = (w) => `${w.kind}${w.snow}${w.rainLv}${w.wind}${w.isDay}${getNow().getMonth()}|${w.sky.dawn ? 'a' : 'p'}${Math.round(w.sky.glow * 6)}|${w.sky.dark > 0 ? `${Math.round(w.sky.dark * 4)}-${Math.floor(getNow().getTime() / 600000)}` : 0}`;
       const buildSkyAstroHtml = (w) => {
         const a = w.sky;
-        const open = w.kind === 'clear' || w.kind === 'partly';
+        const open = w.kind === 'clear' || w.kind === 'partly' || w.kind === 'sky';
         let html = '';
         if (a.glow > 0 && (open || w.kind === 'cloudy')) {
           html += `<div class="wx-glow ${a.dawn ? 'is-dawn' : 'is-dusk'}" style="opacity:${(a.glow * (open ? 1 : 0.55)).toFixed(2)}"></div>`;
@@ -2855,27 +2985,101 @@
           html += `<div class="wx-night" style="opacity:${op}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${a.lines.map((l) =>
             `<line x1="${l.a.x.toFixed(1)}" y1="${l.a.y.toFixed(1)}" x2="${l.b.x.toFixed(1)}" y2="${l.b.y.toFixed(1)}" class="${l.big ? 'big' : ''}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
           html += a.stars.map((s, i) => `<i class="wx-star" style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%;width:${px(s.mag)}px;height:${px(s.mag)}px;animation-delay:-${((i * 0.37) % 3).toFixed(2)}s"></i>`).join('');
+          // 惑星: またたかない少し大きな点に輪をつけ、拡大ウィンドウでは名前も出して、星と見分けられるようにする
+          html += a.planets.map((q) => { const px = Math.max(3.2, 3.2 - q.mag * 0.5).toFixed(1); return `<span class="wx-planet" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;width:${px}px;height:${px}px"><em class="wx-cname planet">${q.name}</em></span>`; }).join('');
+          if (a.moon) html += `<span class="wx-moon" style="left:${a.moon.x.toFixed(1)}%;top:${a.moon.y.toFixed(1)}%">${moonPhaseSvg(a.moon.elong)}<em class="wx-cname">月</em></span>`;
           html += a.names.map((n) => `<span class="wx-cname${n.big ? ' big' : ''}" style="left:${n.x.toFixed(1)}%;top:${n.y.toFixed(1)}%">${n.name}</span>`).join('');
           html += '</div>';
         }
         return html;
       };
+      // 雲: 凸凹の上辺とゆるやかな底をもつ、1つずつ形の違う輪郭 (大きな山の間に小さな山、端ほど低い)。
+      // 下を暗く上を明るくして立体感を出し、縁は軽くぼかす
+      const buildCloudsHtml = (w, overlay) => {
+        const rnd = (i, k) => { const x = Math.sin(i * 17.531 + k * 41.7) * 31415.9265; return x - Math.floor(x); };
+        const base = { partly: 3, cloudy: 6, fog: 4, snow: 6, drizzle: 6, rain: 7, thunder: 7, hail: 7, storm: 8 }[w.kind] || 0;
+        const clouds = Array.from({ length: base ? base + (overlay ? 2 : 0) : 0 }, (_, i) => {
+          const fog = w.kind === 'fog';
+          const flat = fog || ['cloudy', 'rain', 'drizzle', 'snow', 'storm'].includes(w.kind) && rnd(i, 19) < 0.2; // どんより系は、ときどき低く広がる雲
+          const ratio = fog ? 5 + rnd(i, 20) * 2 : flat ? 3.6 + rnd(i, 20) * 1.2 : 1.8 + rnd(i, 20) * 0.9;
+          const width = fog ? 60 + rnd(i, 21) * 50 : flat ? 40 + rnd(i, 21) * 45 : 20 + rnd(i, 21) * 32;
+          const cd = 38 + rnd(i, 23) * 60;
+          // 上辺: 幅の違う山を並べ、真ん中ほど高く、端ほど低くする
+          const n = 5 + Math.floor(rnd(i, 25) * 4);
+          const ws = Array.from({ length: n }, (_, j) => 0.55 + rnd(i * 13 + j, 10));
+          const total = ws.reduce((t, v) => t + v, 0);
+          const y0 = 64;
+          let pos = 0, d = `M0 ${y0}`;
+          ws.forEach((wv, j) => {
+            // 丸い弧を並べる。弧と弧の継ぎ目にできるくぼみが、もくもくした輪郭になる
+            const wd = (wv / total) * 100, cx = pos + wd / 2;
+            const mid = 1 - (Math.abs(cx - 50) / 50) * 0.55;
+            const h = (14 + rnd(i * 13 + j, 30) * 30) * mid * (flat ? 0.5 : 1);
+            const endY = j === n - 1 ? y0 : y0 - rnd(i * 13 + j, 31) * 9 * mid;
+            d += ` A${(wd * 0.56).toFixed(1)} ${h.toFixed(1)} 0 0 1 ${(pos + wd).toFixed(1)} ${endY.toFixed(1)}`;
+            pos += wd;
+          });
+          const full = `${d} L100 ${y0} Q50 ${(y0 + 14 + rnd(i, 32) * 6).toFixed(1)} 0 ${y0}Z`;
+          return `<svg class="wx-cloud" viewBox="0 0 100 80" preserveAspectRatio="none" style="aspect-ratio:${ratio.toFixed(2)};top:${(rnd(i, 22) * (overlay ? 78 : 56)).toFixed(0)}%;width:${width.toFixed(0)}%;--cd:${cd.toFixed(0)}s;--co:${(0.7 + rnd(i, 30) * 0.3).toFixed(2)};animation-delay:-${(rnd(i, 24) * cd).toFixed(1)}s" aria-hidden="true"><path class="cl" d="${full}"/><path class="hl" d="${full}" transform="translate(6 -5) scale(.86 .8)"/></svg>`;
+        }).join('');
+        return `<div class="wx-clouds">${clouds}</div>`;
+      };
       const buildWeatherSkyHtml = (w) => {
         const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-        const count = { rain: 26, thunder: 30, drizzle: 16, snow: 14 + w.snow * 8, hail: 22, storm: 40, clear: 16, partly: 10 }[w.kind] || 0;
+        const count = { rain: [14, 26, 56][(w.rainLv || 2) - 1], thunder: 30, drizzle: 16, snow: 14 + w.snow * 8, hail: 22, storm: 40, clear: 16, partly: 10 }[w.kind] || 0;
         const stars = false;
         const fall = (stars || count) ? Array.from({ length: stars ? 16 : count }, (_, i) => {
-          const dur = w.kind === 'snow' ? 3.5 + rnd(i, 3) * 3 : 0.6 + rnd(i, 3) * 0.5;
+          const dur = (w.kind === 'snow' ? 3.5 + rnd(i, 3) * 3 : 0.6 + rnd(i, 3) * 0.5) * (w.rainLv === 3 ? 0.65 : 1);
           const style = stars
             ? `left:${(rnd(i, 1) * 100).toFixed(1)}%;top:${(rnd(i, 2) * 85).toFixed(1)}%;animation-delay:-${(rnd(i, 4) * 3).toFixed(2)}s`
             : `left:${(rnd(i, 1) * 100).toFixed(1)}%;animation-delay:-${(rnd(i, 2) * 5).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s`;
           return `<i style="${style}"></i>`;
         }).join('') : '';
-        return `<div class="weather-sky" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-sig="${skySig(w)}" aria-hidden="true"><div class="wx-clouds"><b></b><b></b><b></b></div><div class="wx-fall">${fall}</div><div class="wx-flash"></div>${buildSkyAstroHtml(w)}${w.wind ? buildWindHtml(w.wind) : ''}${w.kind === 'snow' ? buildSnowGroundHtml(w.snow, w.sky.alt) : ''}</div>`;
+        return `<div class="weather-sky" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-snow="${w.snow}" data-rl="${w.rainLv}" data-sig="${skySig(w)}" aria-hidden="true">${buildCloudsHtml(w, false)}<div class="wx-fall">${fall}</div><div class="wx-flash"></div>${buildSkyAstroHtml(w)}${w.wind ? buildWindHtml(w.wind) : ''}${w.kind === 'snow' ? buildSnowGroundHtml(w.snow, w.sky.alt) : ''}</div>`;
       };
 
-      const applyWeatherSky = () => {
+      // 桜の見ごろ (満開から散りはじめ)。開花日は東京で3月24日ごろ、緯度が1°北で約4.5日遅れ、南で約3日早い。日本の外では出さない
+      const isSakuraSeason = (date) => {
+        if (OBSERVER.lat < 30 || OBSERVER.lat > 46 || OBSERVER.lon < 127 || OBSERVER.lon > 146) return false;
+        const shift = (OBSERVER.lat - 35.7) * (OBSERVER.lat >= 35.7 ? 4.5 : 3);
+        const day = (new Date(date.getFullYear(), date.getMonth(), date.getDate()) - new Date(date.getFullYear(), 2, 24)) / 86400000 - shift;
+        return day >= 5 && day <= 16;
+      };
+      // カレンダー全体に重ねる天気: 色つきで薄く透け、雨・雪・雲・風・桜吹雪がカレンダーの上を流れる
+      const buildOverlayHtml = (w) => {
+        const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+        const n = { rain: [45, 90, 210][(w.rainLv || 2) - 1], thunder: 110, drizzle: 55, snow: 50 + w.snow * 15, hail: 80, storm: 150 }[w.kind] || 0;
+        const fall = Array.from({ length: n }, (_, i) => {
+          const dur = (w.kind === 'snow' ? 6 + rnd(i, 3) * 6 : 0.7 + rnd(i, 3) * 0.5) * (w.rainLv === 3 ? 0.6 : 1);
+          return `<i style="left:${(rnd(i, 1) * 100).toFixed(1)}%;animation-delay:-${(rnd(i, 2) * 8).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s"></i>`;
+        }).join('');
+        const dx = [4, 30, 75][w.wind];
+        const petals = w.sakura ? Array.from({ length: 40 }, (_, i) => `<i style="left:${(rnd(i, 8) * (w.wind ? 85 : 100) - (w.wind ? 15 : 0)).toFixed(1)}%;--s:${(10 + rnd(i, 9) * 10).toFixed(1)}px;--dx:${(dx + (rnd(i, 12) - 0.5) * (w.wind ? 20 : 14)).toFixed(1)}vw;animation-duration:${((w.wind ? 4.5 : 9) + rnd(i, 10) * 9).toFixed(1)}s;animation-delay:-${(rnd(i, 11) * 16).toFixed(1)}s"><b style="--sa:${(6 + rnd(i, 13) * 26).toFixed(0)}px;--sd:${(1.1 + rnd(i, 14) * 2.6).toFixed(2)}s;--sdel:-${(rnd(i, 15) * 3).toFixed(2)}s;--r0:${(-70 + rnd(i, 16) * 60).toFixed(0)}deg;--r1:${(10 + rnd(i, 17) * 90).toFixed(0)}deg;--fx:${(20 + rnd(i, 18) * 70).toFixed(0)}deg"></b></i>`).join('') : '';
+        return `<div class="weather-sky wx-overlay" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-snow="${w.snow}" data-rl="${w.rainLv}" data-sig="${w.kind}${w.snow}${w.rainLv}${w.wind}${w.sakura ? 's' : ''}${w.isDay}" aria-hidden="true">${buildCloudsHtml(w, true)}<div class="wx-fall">${fall}</div><div class="wx-flash"></div>${w.wind ? buildWindHtml(w.wind, true) : ''}</div>${petals ? `<div class="wx-petals" aria-hidden="true">${petals}</div>` : ''}`;
+      };
+      let overlayOn = loadJson('cb_wx_overlay', false) === true;
+      const applyWeatherOverlay = () => {
+        const host = $('wx-overlay');
+        $('header-wx-btn').textContent = `WEATHER: ${overlayOn ? 'ON' : 'OFF'}`;
+        const w = overlayOn ? getWeather() : null;
+        const cur = host.firstElementChild;
+        const html = w ? buildOverlayHtml(w) : '';
+        const sig = w ? html.match(/data-sig="([^"]*)"/)[1] : '';
+        if ((cur?.dataset.sig || '') === sig) return;
+        host.innerHTML = html;
+      };
+      $('header-wx-btn').addEventListener('click', () => {
+        overlayOn = !overlayOn;
+        localStorage.setItem('cb_wx_overlay', JSON.stringify(overlayOn));
+        refreshWeather();
+      });
+      // オーバーレイ中は、セルの空から天気の演出 (雲・雨・雪・風) を外し、朝焼け・夕焼けと夜の星空だけ残す
+      const cellSkyWeather = () => {
         const w = getWeather();
+        return w && overlayOn ? { ...w, kind: 'sky', snow: 0, wind: 0, sakura: false } : w;
+      };
+      const applyWeatherSky = () => {
+        const w = cellSkyWeather();
         const sig = w ? skySig(w) : '';
         [document.querySelector('.main-calendar-matrix .matrix-cell.is-today')].forEach((host) => {
           if (!host) return;
@@ -2900,7 +3104,7 @@
         weatherBadgeEl.querySelector('.wx-note').textContent = note;
         weatherBadgeEl.title = `${w.label} ${Math.round(w.temp)}°C ・ ${w.rain.text}`;
       };
-      const refreshWeather = () => { applyWeatherSky(); updateWeatherBadge(); };
+      const refreshWeather = () => { applyWeatherSky(); updateWeatherBadge(); applyWeatherOverlay(); };
 
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
       /* 表記は「英字+数字」で統一: Y年 M月 W週 D日 Q四半期 */
@@ -3401,7 +3605,7 @@
       };
 
       app.getWeather = () => { const w = getWeather(); return w && { ...w, icon: weatherIconSvg(w.kind, w.isDay) }; };
-      app.weatherSkyHtml = () => { const w = getWeather(); return w ? buildWeatherSkyHtml(w) : ''; };
+      app.weatherSkyHtml = () => { const w = cellSkyWeather(); return w ? buildWeatherSkyHtml(w) : ''; };
       app.getToday = () => {
         const now = getNow();
         const isOff = isOffDay(now);
@@ -3646,6 +3850,7 @@
       let openSource = null; // 開いた元の要素 (閉じるときに、ここへ縮んで戻る)
       let closing = null; // 閉じるアニメーション中のウィンドウ { el, timer }
       let hoverOpen = false; // 開いているウィンドウが、当日セルへのマウスオーバーで開いたもの
+      let pinned = false; // ピン留め中: 外のクリックや Esc、セルから外れても閉じない
       const place = (el, box) => Object.entries(box).forEach(([k, v]) => { el.style[k] = `${v}px`; });
       // 閉じ終わり: ウィンドウを消し、隠していたカードを戻す (次のウィンドウが開いていれば戻さない)
       const restoreCards = () => {
@@ -3663,6 +3868,7 @@
       const closeWindow = (animate = true) => {
         clearInterval(clockTimer);
         hoverOpen = false;
+        pinned = false;
         finishClosing();
         const el = win;
         win = null;
@@ -3985,6 +4191,12 @@
         win = make(document.body, 'div', 'today-window');
         const bar = make(make(win, 'div', 'today-window-head'), 'div', 'today-window-bar');
         ['tab', 'clock', 'date'].forEach((part) => make(bar, 'div', `today-window-${part}`));
+        // ピン: 押すとウィンドウを留める。もう一度押すと外して閉じる
+        const pin = make(bar, 'button', 'today-window-pin');
+        pin.type = 'button';
+        pin.title = 'ピン留め';
+        pin.setAttribute('aria-pressed', 'false');
+        pin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg>';
         make(win, 'div', 'today-window-body');
 
         // マスの位置から始め、画面内に収まる大きさへ広げる
@@ -4008,6 +4220,17 @@
         clockTimer = setInterval(refresh, 1000);
         win.refresh = refresh;
       };
+      const setPinned = (value) => {
+        if (!win) return;
+        pinned = value;
+        win.classList.toggle('is-pinned', value);
+        const pin = win.querySelector('.today-window-pin');
+        pin.setAttribute('aria-pressed', String(value));
+        pin.title = value ? 'ピン解除' : 'ピン留め';
+        // ピンを外したら閉じる。マウスオーバーで開いたウィンドウは、留めている間だけクリックできる
+        if (!value) { closeWindow(); return; }
+        if (hoverOpen) win.style.pointerEvents = '';
+      };
       // デバッグや CFG の操作はすぐ反映し、その画面のクリックでは閉じない
       document.addEventListener('input', () => win?.refresh?.());
       // 当日セルはマウスオーバーで開き、セルから外れると閉じる (開くとき浮かび上がりつつ拡大する)。
@@ -4028,14 +4251,22 @@
           win.style.pointerEvents = 'none'; // ウィンドウがセルを覆っても、セルの上にいる扱いのままにする
         }, 120);
       });
+      // マウスオーバーで開いたウィンドウは、セルからピンへ移る間に閉じないよう、少し待ってから閉じる
+      let leaveTimer = 0;
+      const inHoverZone = (el) => el?.closest?.(`${todayCellSel}, .today-window-pin`);
+      document.addEventListener('pointerover', (e) => { if (inHoverZone(e.target)) clearTimeout(leaveTimer); });
       document.addEventListener('pointerout', (e) => {
-        if (!e.target.closest?.(todayCellSel) || e.relatedTarget?.closest?.(todayCellSel)) return;
+        if (!inHoverZone(e.target) || inHoverZone(e.relatedTarget)) return;
         clearTimeout(hoverTimer);
-        if (hoverOpen) closeWindow();
+        clearTimeout(leaveTimer);
+        if (hoverOpen && !pinned) leaveTimer = setTimeout(() => { if (hoverOpen && !pinned) closeWindow(); }, 350);
       });
       document.addEventListener('click', (e) => {
         if (e.target.closest('.os-floating-window, .debug-toggle-btn')) { win?.refresh?.(); return; }
-        // マウスオーバーで開いたウィンドウは、クリックでは閉じない。ボイドの帯のクリックだけは、帯の詳細に切り替える
+        if (win && e.target.closest('.today-window-pin')) { setPinned(!pinned); return; }
+        // ピン留め中は、ピン以外のクリックでは何も起きない
+        if (win && pinned) return;
+        // マウスオーバーで開いたウィンドウは、ピン以外のクリックでは閉じない。ボイドの帯のクリックだけは、帯の詳細に切り替える
         if (win && hoverOpen) {
           if (!e.target.closest('.void-bar i[data-void]')) return;
           closeWindow(false);
@@ -4062,7 +4293,7 @@
         if (card) card.style.visibility = 'hidden';
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeWindow();
+        if (e.key === 'Escape' && !pinned) closeWindow();
         // 時計はキーボードでも開ける
         if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.clock-display, .weather-badge')) { e.preventDefault(); e.target.click(); }
       });
