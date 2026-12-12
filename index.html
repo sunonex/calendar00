@@ -436,7 +436,7 @@
     .footer-tools { display: flex; gap: 10px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
     .moon-icon { width: 100%; height: 100%; display: block; }
-    .today-next { font-size: var(--fs-min); font-weight: 400; letter-spacing: 0; white-space: nowrap; margin-right: 6px; color: var(--text-sub); }
+    .today-next { font-size: calc(var(--fs-min) - 1px); font-weight: 400; letter-spacing: 0; white-space: nowrap; margin-right: 4px; color: var(--text-sub); }
     @media (max-width: 1100px) { .today-next { display: none; } }
     .today-moon { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
 
@@ -2797,7 +2797,7 @@
         $('card-moon').classList.toggle('is-void', voidNow);
         setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: voidNow
           ? `VOID NOW ・ ENDS IN ${spanText(voidNext.end - now)}`
-          : `VOID STARTS IN ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
+          : `VOID STARTS IN ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? '新月' : '満月'}まであと${nextDays}日`, value: moonAge.toFixed(1) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
@@ -4844,7 +4844,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           while (getMoonPhaseTime(k) < now) k += 0.5;
           const newK = Number.isInteger(k) ? k : k + 0.5;
           const fullK = Number.isInteger(k) ? k + 0.5 : k;
-          const when = (kk) => { const t = getMoonPhaseTime(kk); return `${formatFull(t)} (IN ${dayDiff(new Date(t))}D)`; };
+          const when = (kk) => { const t = getMoonPhaseTime(kk); return `${formatFull(t)} (あと${dayDiff(new Date(t))}日)`; };
           const marks = [[0, 'NEW'], [0.25, 'FIRST QTR'], [0.5, 'FULL'], [0.75, 'LAST QTR'], [1, 'NEW']].map(([ph, label]) =>
             `<div class="cd-moon-mark" style="left:${ph * 100}%">${buildMoonSvgHtml(ph % 1)}<span>${label}</span></div>`);
           const period = app.getPeriod();
