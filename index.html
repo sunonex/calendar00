@@ -28,8 +28,10 @@
       --solar-curve-stroke: rgba(15, 23, 42, 0.16);
       --solar-base-line: rgba(15, 23, 42, 0.08);
       --solar-night-fill: rgba(0, 0, 0, 0.08);
-      --solar-shadow-core: rgba(15, 23, 42, 0.22);
-      --solar-shadow-ambient: rgba(15, 23, 42, 0.10);
+      /* 太陽: ダークの反転。ダークは「明るい中心 + 淡い白のにじみ (0.35 / 0.15)」なので、ライトは「濃い中心 + 淡い黒のにじみ (同じ濃さ)」 */
+      --solar-shadow-core: rgba(15, 23, 42, 0.35);
+      --solar-shadow-ambient: rgba(15, 23, 42, 0.15);
+      --solar-disc: #fff; /* 中心は白 (ダークは文字色のまま) */
 
       /* 動的レイアウト・サイズ制御用変数 */
       --viewport-width-vw: 96vw;
@@ -54,6 +56,7 @@
       --solar-night-fill: rgba(0, 0, 0, 0.35);
       --solar-shadow-core: rgba(255, 255, 255, 0.35);
       --solar-shadow-ambient: rgba(255, 255, 255, 0.15);
+      --solar-disc: var(--text-main);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -77,20 +80,6 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
-    }
-
-    body.debug-active::after {
-      content: "DEBUG MODE";
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-      font-size: 3.5rem;
-      color: var(--past-badge-text);
-      opacity: 0.35;
-      letter-spacing: 6px;
-      pointer-events: none;
-      z-index: 999;
-      font-weight: 800;
     }
 
     /* 1. TOP TASKBAR */
@@ -313,6 +302,7 @@
       padding: 3px 7px; font-size: var(--fs-min); letter-spacing: -0.2px; user-select: none; z-index: 4;
     }
     .moon-svg-container { width: 20px; height: 20px; flex-shrink: 0; }
+    .moon-svg-badge.is-other, .moon-svg-pip.is-other { opacity: 0.4; } /* 今月以外 (前回・次回) の新月・満月は薄く */
     .moon-svg-pip { position: absolute; bottom: 4px; right: 4px; width: 14px; height: 14px; pointer-events: none; z-index: 4; }
 
     .matrix-cell.is-holiday .day-num { color: var(--holiday-text) !important; }
@@ -382,10 +372,8 @@
     .debug-toggle-btn { background: transparent; border: none; font-family: inherit; font-size: var(--fs-min); font-weight: 700; cursor: crosshair; opacity: 0.6; }
     .debug-toggle-btn:hover { opacity: 1; }
     /* 新月・満月のバッジと同じ形: 丸いアイコン + 小さな文字 */
-    .debug-toggle-btn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px; }
-    .debug-toggle-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-    body.debug-active #debug-trigger { opacity: 1; }
-    body.debug-active #debug-trigger svg { filter: drop-shadow(0 0 3px currentColor); }
+    .debug-toggle-btn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px; letter-spacing: -0.2px; }
+    .debug-toggle-btn svg { width: 20px; height: 20px; flex-shrink: 0; } /* 新月・満月のバッジ (.moon-svg-container) と同じ 20px */
 
     /* OS Windows (Debug / Config)共通スタイル */
     .os-floating-window {
@@ -554,7 +542,6 @@
 
       .os-floating-window { top: 8px !important; left: 8px !important; width: calc(100% - 16px); }
       .os-win-body { max-height: 70dvh; }
-      body.debug-active::after { font-size: 1.5rem; right: 10px; }
     }
 
     @media (max-width: 430px) {
@@ -1003,24 +990,34 @@
     .today-window-work span:nth-child(2) { letter-spacing: 2px; font-weight: 600; color: var(--ink); }
     .today-window-moon { position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-min); color: var(--dim); white-space: nowrap; }
     .today-window-moon .moon-icon { width: 48px; height: 48px; }
+    .today-window-month { font-size: 0.45em; font-weight: 400; letter-spacing: 3px; margin-left: 10px; white-space: nowrap; }
     .today-window-clock { white-space: nowrap; align-self: center; margin-left: auto; padding-right: 12px; font-size: 1.5rem; font-weight: 300; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
     .today-window-close { align-self: stretch; flex: none; width: 46px; padding: 12px; border: 0; background: none; color: inherit; cursor: pointer; opacity: 0.7; pointer-events: auto; }
     .today-window-close svg { display: block; width: 100%; height: 100%; }
     .today-window-close:hover { opacity: 1; background: color-mix(in srgb, var(--pane) 18%, transparent); }
     /* 当日ウィンドウ: 左に当月のカレンダー・当日セル・カード、右に当日の詳細。スクロールバーは出さない */
     .day-layout { flex: 1; min-height: 0; display: flex; }
-    .day-left { flex: none; width: 480px; display: flex; flex-direction: column; gap: 8px; padding: 8px 0 8px 12px; min-height: 0; }
+    .day-left { flex: none; width: 480px; display: flex; flex-direction: column; gap: 8px; padding: 8px 0 0 0; min-height: 0; } /* 左と下は、図とカレンダーをウィンドウの端につけるので、余白なし */
     .day-layout > .day-detail { flex: 1; min-width: 0; }
-    .win-minical { flex: 1 1 auto; min-height: 264px; display: flex; flex-direction: column; } /* 当日セルの図は縦横比が決まっているので、余った高さはカレンダーが使う */
+    .win-minical { order: 2; align-self: stretch; width: 100%; margin: 0; flex: 1 1 auto; min-height: 264px; display: flex; flex-direction: column; } /* 当日セルの図と時刻の軸の下に置く */ /* 当日セルの図は縦横比が決まっているので、余った高さはカレンダーが使う */
     .win-minical .tac-window { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    .win-minical .sub-calendar-matrix { flex: 1; min-height: 0; gap: 0; background: var(--pane); grid-template-rows: 26px repeat(6, 1fr) !important; }
+    .win-minical .sub-calendar-matrix { flex: 1; min-height: 0; gap: 1px; background: var(--grid-line); grid-template-rows: 26px repeat(6, 1fr) !important; }
     .win-minical .sub-calendar-matrix .matrix-cell .day-num { font-size: 1.5rem; }
     .win-minical .sub-calendar-matrix .matrix-th { font-size: var(--fs-min); }
     .win-minical .sub-calendar-matrix .matrix-cell { align-items: center; justify-content: center; }
     .win-minical .goto-month { font-weight: 700; letter-spacing: 1px; }
-    .main-calendar-matrix.win-cell { display: block; flex: none; height: 270px; position: relative; grid-template-columns: none; gap: 0; background: none; border: 0; overflow: visible; }
+    .main-calendar-matrix.win-cell { display: block; flex: none; align-self: stretch; width: 100%; height: 270px; position: relative; z-index: 2; grid-template-columns: none; gap: 0; background: none; border: 0; overflow: visible; } /* z-index: 下のカレンダーに影が隠れないよう、手前に出す */
+    /* 当日ウィンドウの当日セルは、浮かせず平らに置く (図の座標と時刻の軸をぴったり合わせるため)。薄い灰色の枠だけで区切る */
+    .today-window .main-calendar-matrix.win-cell, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today.is-holiday, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today.is-holiday-today { background: color-mix(in srgb, var(--ink) 12%, var(--pane)) !important; } /* 浮かせない代わりに、セルの背景をグレーにして区切る (他の当日セルの背景指定に負けないよう、優先度を上げている) */
     .win-cell .matrix-cell.is-today { position: absolute; inset: 0; cursor: default; transform: none !important; --today-offset: 0px !important; --today-zoom: 1 !important; box-shadow: 0 0 0 1px var(--hair); }
+    /* 当日ウィンドウのカレンダー: 当日は枠線や日付の黒塗りではなく、浮き上がりだけで表す */
+    /* 当日ウィンドウの中には、ドロップシャドウをつけない */
     .win-cell .matrix-cell.is-today::before { display: none; }
+    /* 当日マスは、左上へずれたカードの縁を薄い灰色の線で見せる (縁も影もないと、カードが背景に溶けて数字だけがずれて見える) */
+    .win-minical .sub-calendar-matrix .matrix-cell.is-today { overflow: visible; } /* マスの overflow: hidden が、左上へずれたカードの縁を切って、数字だけがずれて見えていた */
+    .win-minical .sub-calendar-matrix .matrix-cell.is-today::before { border: 1px solid var(--hair); background: var(--pane); box-shadow: 0 0 3px rgba(0, 0, 0, 0.18), 4px 6px 12px rgba(0, 0, 0, 0.3); }
+    .win-minical .sub-calendar-matrix .matrix-cell.is-today .day-num,
+    .win-minical .sub-calendar-matrix .matrix-cell.is-holiday.is-today .day-num { background: none; padding: 0; color: var(--ink) !important; }
     .win-cell-ov { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
     .win-cell .matrix-cell.is-today .day-num { transform: none; }
     .today-window-date { align-self: center; padding-right: 12px; font-size: var(--fs-min); letter-spacing: 2px; }
@@ -1053,6 +1050,26 @@
     .weather-sky { container-type: size; position: absolute; left: 0; top: 0; right: 0; height: 52%; overflow: hidden; pointer-events: none; z-index: 1; }
     /* SUN カードの拡大: 南中高度グラフの、最低高度の線より上を空にする */
     .main-calendar-matrix .matrix-cell.is-today > .weather-sky { position: absolute; z-index: 2; opacity: 0.5; } /* 太陽の軌跡 (z-index 3) や黄道より目立たないよう、全体を薄くする */
+    /* 当日セルの夜空: 全体を薄くする指定 (0.5) のままだと、ライトの白い背景に透けて灰色に見えるので、夜の晴れ・薄雲・星空だけ濃くする */
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="clear"],
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="partly"],
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="sky"],
+    .cd-dayplot > .weather-sky[data-day="0"][data-wx="clear"],
+    .cd-dayplot > .weather-sky[data-day="0"][data-wx="partly"],
+    .cd-dayplot > .weather-sky[data-day="0"][data-wx="sky"] { opacity: 0.88; }
+    /* 夜空が濃いときは、太陽の軌道 (黄道) の線・地平線・点線を明るくして、暗い空に埋もれないようにする (悪目立ちしない程度) */
+    /* 夜空の当日セル: 「FULL IN 12D」の灰色の文字が暗い空に沈むので、明るくする */
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="clear"] ~ .cell-header .today-next,
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="partly"] ~ .cell-header .today-next,
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="sky"] ~ .cell-header .today-next { color: rgba(255, 255, 255, 0.85); }
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="clear"] ~ .solar-telemetry-bg,
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="partly"] ~ .solar-telemetry-bg,
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky[data-day="0"][data-wx="sky"] ~ .solar-telemetry-bg,
+    .cd-dayplot > .weather-sky[data-day="0"][data-wx="clear"] ~ .solar-telemetry-bg,
+    .cd-dayplot > .weather-sky[data-day="0"][data-wx="partly"] ~ .solar-telemetry-bg,
+    .cd-dayplot > .weather-sky[data-day="0"][data-wx="sky"] ~ .solar-telemetry-bg {
+      --solar-curve-stroke: rgba(255, 255, 255, 0.5); --solar-base-line: rgba(255, 255, 255, 0.28); --dim: rgba(255, 255, 255, 0.55);
+    }
     .weather-sky[data-wx="clear"][data-day="1"] { background: linear-gradient(180deg, rgba(100, 160, 230, 0.32), rgba(255, 210, 140, 0.10)); }
     .weather-sky[data-wx="sky"] .wx-clouds { display: none; }
     .weather-sky[data-wx="clear"][data-day="0"], .weather-sky[data-wx="sky"][data-day="0"] { background: linear-gradient(180deg, rgba(6, 10, 34, 0.94), rgba(28, 30, 70, 0.82)); }
@@ -1088,7 +1105,7 @@
     .weather-sky[data-wx="rain"] .wx-fall i, .weather-sky[data-wx="drizzle"] .wx-fall i, .weather-sky[data-wx="thunder"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i {
       top: -18%; width: 1px; height: 14%; background: linear-gradient(transparent, rgba(185, 210, 255, 0.9)); --tilt: 10deg; transform: rotate(calc(var(--tilt) * -1)); animation: wxRain 0.8s linear infinite; }
     .weather-sky[data-wx="drizzle"] .wx-fall i { height: 8%; opacity: 0.7; animation-duration: 1.2s; }
-    .weather-sky[data-wind="1"] .wx-fall i { --tilt: 24deg; }
+    .weather-sky[data-wind="1"] .wx-fall i { --tilt: 34deg; }
     .weather-sky[data-wind="2"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i { --tilt: 42deg; animation-duration: 0.45s; }
     .weather-sky[data-wx="hail"] .wx-fall i { top: -8%; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(150, 180, 230, 0.9); animation: wxHail 0.55s ease-in infinite; }
     @keyframes wxHail { from { top: -8%; } to { top: 100%; } }
@@ -1113,14 +1130,28 @@
     .wx-cname { display: none; position: absolute; transform: translate(-50%, -50%); font-size: max(9px, var(--fs-min)); letter-spacing: 1px; white-space: nowrap; color: rgba(210, 225, 255, 0.75); }
     .wx-cname.big { color: #fff; font-weight: 700; }
     .today-window-plot .wx-cname, .cd-sky .wx-cname { display: block; }
+    .win-cell .wx-cname { display: block; } /* 当日ウィンドウの当日セルの夜空にも、星座名・惑星名・月の名前を出す */
     /* 天気オーバーレイ中: 画面右端から出る黒い帯に、天気の情報を出す */
-    #wx-band { position: fixed; right: 0; bottom: 44px; z-index: 56; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 14px; row-gap: 0; padding: 10px 40px 10px 44px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); color: #fff; pointer-events: none; transform: translateX(105%); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);  }
+    /* 右端の帯 (天気・デバッグ): 長さをそろえ、下がデバッグ、その上が天気。どちらも先端だけを出し、クリックで伸びる */
+    :root { --band-w: 300px; --band-h: 76px; }
+    #dbg-band { position: fixed; right: 0; bottom: 44px; z-index: 56; width: var(--band-w); height: var(--band-h); box-sizing: border-box; display: flex; align-items: center; padding: 0 40px 0 44px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; cursor: pointer; transform: translateX(calc(100% - 26px)); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    body.debug-active #dbg-band { transform: translateX(0); }
+    #dbg-band .dbg-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #cfcfcf; background: #000; user-select: none; }
+    body.debug-active #dbg-band .dbg-band-tag { color: #fff; }
+    #dbg-band .dbg-band-text { font-size: 1.7rem; font-weight: 700; letter-spacing: 4px; white-space: nowrap; }
+    body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
+    @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
+    #wx-band { position: fixed; right: 0; bottom: calc(44px + var(--band-h) + 6px); width: var(--band-w); height: var(--band-h); z-index: 56; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 14px; row-gap: 0; padding: 0 40px 0 44px; box-sizing: border-box; align-content: center; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; pointer-events: none; transform: translateX(105%); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);  }
+    /* 天気が取れているあいだは、先端だけを右端に出す (OFF)。クリックで伸びて、天気の演出が始まる (ON) */
+    #wx-band.is-tip { transform: translateX(calc(100% - 26px)); pointer-events: auto; cursor: pointer; }
     #wx-band.is-on { transform: translateX(0); }
+    #wx-band .wx-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #cfcfcf; background: #000; user-select: none; }
+    #wx-band.is-on .wx-band-tag { color: #fff; }
     #wx-band .wx-band-icon { grid-row: 1 / 3; } #wx-band .wx-band-note { grid-column: 2 / 4; }
     #wx-band .wx-band-icon svg { display: block; width: 30px; height: 30px; }
     #wx-band .wx-band-temp { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.5px; }
     #wx-band .wx-band-label { font-size: 1rem; font-weight: 400; }
-    #wx-band .wx-band-note { font-size: var(--fs-min); color: #b8b8b8; letter-spacing: 0; white-space: nowrap; }
+    #wx-band .wx-band-note { font-size: var(--fs-min); color: #b8b8b8; letter-spacing: 0; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     @keyframes wxFadeIn { from { opacity: 0; } }
     .wx-fadein { animation: wxFadeIn 2.5s ease both; }
     .wx-gen { position: absolute; inset: 0; }
@@ -1128,13 +1159,32 @@
     .weather-sky.wx-overlay { inset: 0; height: 100%; z-index: auto; opacity: 0.55; }
     .wx-overlay[data-wx="rain"], .wx-overlay[data-wx="drizzle"], .wx-overlay[data-wx="snow"], .wx-overlay[data-wx="storm"], .wx-overlay[data-wx="thunder"], .wx-overlay[data-wx="hail"] { opacity: 0.72; }
     .wx-overlay[data-wx="clear"], .wx-overlay[data-wx="partly"] { background: none; }
+    .weather-sky.wx-overlay[data-day="0"][data-wx="clear"], .weather-sky.wx-overlay[data-day="0"][data-wx="partly"] { opacity: 0.9; } /* 夜空は星が見えるよう、濃く */
+    /* 全画面の夜空の星: 点では埋もれるので、大きく・光らせ、またたいても消えないようにする。星座線も明るく */
+    .wx-overlay .wx-star { scale: 2.6; box-shadow: 0 0 5px 1.5px rgba(210, 225, 255, 0.95); animation-name: wxTwinkleOv; }
+    @keyframes wxTwinkleOv { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+    .wx-overlay .wx-night line { stroke: rgba(210, 225, 255, 0.32); stroke-width: 0.8; }
+    .wx-overlay .wx-night line.big { stroke: rgba(255, 255, 255, 0.5); }
     .wx-overlay .wx-fall i { height: 44px; }
-    .wx-overlay[data-wx="drizzle"] .wx-fall i { height: 26px; }
+    .wx-overlay[data-wx="drizzle"] .wx-fall i { height: 30px; width: 1.4px; opacity: 1; }
+    /* ライトモードは明るい背景なので、雨粒は濃い青灰色にして見えるようにする */
+    :root:not([data-theme="dark"]) .wx-overlay[data-wx="rain"] .wx-fall i,
+    :root:not([data-theme="dark"]) .wx-overlay[data-wx="drizzle"] .wx-fall i,
+    :root:not([data-theme="dark"]) .wx-overlay[data-wx="thunder"] .wx-fall i,
+    :root:not([data-theme="dark"]) .wx-overlay[data-wx="storm"] .wx-fall i { background: linear-gradient(transparent, rgba(50, 78, 130, 0.9)); }
+    /* 大雨: 太く・長く・大量に、画面全体を暗く */
+    .weather-sky.wx-overlay[data-wx="rain"][data-rl="3"] { opacity: 0.9; background: linear-gradient(180deg, rgba(24, 32, 56, 0.7), rgba(44, 56, 90, 0.5)); }
+    .wx-overlay[data-wx="rain"][data-rl="3"] .wx-fall i { width: 2.4px; height: 110px; }
+    :root[data-theme="dark"] .wx-overlay[data-wx="rain"][data-rl="3"] .wx-fall i { background: linear-gradient(transparent, rgba(130, 160, 210, 0.5)); }
+    /* 霧: 全体を白灰色に曇らせ、ぼかす */
+    .weather-sky.wx-overlay[data-wx="fog"] { opacity: 1; background: linear-gradient(180deg, rgba(190, 196, 204, 0.62), rgba(210, 215, 222, 0.78)); backdrop-filter: blur(2.5px); }
+    :root[data-theme="dark"] .weather-sky.wx-overlay[data-wx="fog"] { background: linear-gradient(180deg, rgba(120, 128, 140, 0.55), rgba(140, 148, 160, 0.7)); }
+    .weather-sky.wx-overlay[data-wx="drizzle"] { opacity: 0.85; }
     .wx-overlay[data-wx="snow"] .wx-fall i { width: 5px; height: 5px; opacity: 0.95; box-shadow: 0 0 3px rgba(190, 210, 240, 0.9); }
     .wx-leaf svg, .wx-petals b svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .wx-overlay .wx-leaf { z-index: 1; filter: drop-shadow(0 1px 2px rgba(40, 30, 10, 0.4)); }
     /* 強風のすじ: ライトモードでは白だと見えないので、青みのある濃い色で描く */
-    .wx-overlay .wx-streak path { stroke: rgba(70, 90, 120, 0.55); stroke-width: 1.8; }
+    .wx-overlay .wx-streak path { stroke: rgba(70, 90, 120, 0.65); stroke-width: 2.6; }
     [data-theme="dark"] .wx-overlay .wx-streak path { stroke: rgba(255, 255, 255, 0.8); }
     /* 雹: 降ってくる粒を大きく見やすく、フッターの上に積もる */
     .wx-overlay[data-wx="hail"] .wx-fall i { width: 12px; height: 11px; clip-path: polygon(8% 38%, 30% 6%, 62% 0, 94% 28%, 100% 64%, 70% 96%, 30% 100%, 2% 72%); background: conic-gradient(from 30deg at 45% 45%, #fff, #d6e3f3 25%, #f4f8fd 48%, #c8d9ec 72%, #fff); filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)); animation-duration: 0.5s !important; }
@@ -1167,7 +1217,7 @@
     @keyframes wxStone4 { 0%, 6.0% { opacity: 0; transform: translateY(-70px); } 6.7% { opacity: 1; transform: translateY(0); } 6.95% { transform: translateY(-4px); } 7.2%, 76% { opacity: 1; transform: translateY(0); } 76.35% { opacity: 1; transform: translate(calc(var(--rx, 20px) * 0.6), 3px); } 76.7%, 100% { opacity: 0; transform: translate(var(--rx, 20px), 14px); } }
     @keyframes wxStone5 { 0% { opacity: 0; transform: translateY(-70px); } 18% { opacity: 1; transform: translateY(0); } 19.5% { transform: translateY(-5px); } 21%, 53% { opacity: 1; transform: translateY(0); } 59% { opacity: 1; transform: translate(calc(var(--rx, 20px) * 0.6), 3px); } 64%, 100% { opacity: 0; transform: translate(var(--rx, 20px), 14px); } }
     /* 雪の山: ぼやけた塊を重ねる。崩れるときは、潰れながら手前へふわっと広がって溶けるように消える */
-    .wx-snowpile { position: fixed; left: 0; right: 0; bottom: calc(30px * var(--footer-height-multiplier, 1)); height: 150px; pointer-events: none; z-index: 56; filter: drop-shadow(0 -1px 1.5px rgba(100, 120, 160, 0.22)); }
+    .wx-snowpile { position: fixed; left: 0; right: 0; bottom: calc(30px * var(--footer-height-multiplier, 1)); height: 150px; pointer-events: none; z-index: 56; filter: blur(1.3px) drop-shadow(0 -1px 1.5px rgba(100, 120, 160, 0.22)); } /* 積もった雪の上端の輪郭を、少しぼかす */
     .wx-snowpile svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .wx-snowpile .wx-snowbase { position: absolute; left: -1%; bottom: 0; width: 102%; height: 64px; }
     .wx-slumps { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; }
@@ -1206,7 +1256,20 @@
       17.5% { opacity: 1; transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); }
       22%, 100% { opacity: 0; transform: translate(calc(var(--sx) * 1.2), calc(var(--sy) + 34px)) rotate(var(--sr)); }
     }
-    @media (prefers-reduced-motion: reduce) { .wx-hailnear { display: none; } }
+    /* フッターに当たる細かい雹: 当たった点の閃光と、低く跳ねる氷のかけら (硬いものが当たって弾ける感じ) */
+    .wx-hailhit { position: fixed; inset: 0; pointer-events: none; z-index: 57; overflow: hidden; filter: drop-shadow(0 1px 1.5px rgba(40, 60, 100, 0.5)); }
+    .wx-hailhit i { position: absolute; bottom: calc(30px * var(--footer-height-multiplier, 1) + 18px); width: 0; height: 0; }
+    .wx-hailhit s { position: absolute; left: -10px; bottom: -2px; width: 20px; height: 4px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%); opacity: 0; animation: wxHitFlash var(--per, 1s) var(--del, 0s) linear infinite; }
+    .wx-hailhit b { position: absolute; left: 0; bottom: 0; background: linear-gradient(135deg, #fff, #c3d5ea); opacity: 0; animation: wxHitBit var(--per, 1s) var(--del, 0s) infinite; }
+    @keyframes wxHitFlash { 0% { opacity: 0; transform: scaleX(0.3); } 3% { opacity: 1; transform: scaleX(0.6); } 14% { opacity: 0; transform: scaleX(1.5); } 100% { opacity: 0; } }
+    @keyframes wxHitBit {
+      0% { opacity: 0; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+      2% { opacity: 1; }
+      20% { opacity: 1; transform: translate(calc(var(--sx) * 0.6), calc(var(--sy) * -1)) rotate(calc(var(--sr) * 0.5)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6); }
+      40% { opacity: 1; transform: translate(var(--sx), 0) rotate(var(--sr)); }
+      42%, 100% { opacity: 0; transform: translate(var(--sx), 0) rotate(var(--sr)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .wx-hailnear, .wx-hailhit { display: none; } }
     @media (prefers-reduced-motion: reduce) { .wx-hailpile i, .wx-petalpile i, .wx-band-pile i { animation: none; opacity: 1; } }
     .wx-petals { position: absolute; inset: 0; opacity: 0.9; }
     @media (prefers-reduced-motion: reduce) { .wx-petals * { animation: none !important; } }
@@ -1231,17 +1294,17 @@
     @keyframes wxPetalTumble { from { transform: rotateX(0deg) rotateY(var(--ty0, 0deg)); } to { transform: rotateX(var(--td, 360deg)) rotateY(calc(var(--ty0, 0deg) + var(--td, 360deg) * 0.6)); } }
     .wx-wind { position: absolute; inset: 0; }
     .wx-streak { position: absolute; left: -35%; height: 12px; overflow: visible; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 70%, transparent); animation: wxStreak var(--sd, 1.3s) linear infinite, wxStreakBob calc(var(--sd, 1.3s) * 0.7) ease-in-out infinite alternate; }
-    .wx-streak path { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .wx-streak path { fill: none; stroke: rgba(255, 255, 255, 0.9); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
     .wx-leaf { position: absolute; left: -6%; animation: wxLeafX var(--d, 3s) linear infinite, wxLeafY calc(var(--d, 3s) / var(--yk, 3)) ease-in-out infinite alternate; }
     @keyframes wxLeafX { from { left: -6%; } to { left: 106%; } }
     /* 葉は風車のようにぐるぐる回らない: 進む向きを保ったまま、小さく傾きを揺らし、葉の長い軸まわりにひらひら裏返るだけ */
     @keyframes wxLeafY { from { transform: perspective(240px) translateY(calc(var(--ya, 9px) * -1)) rotate(var(--r0, -10deg)) rotateX(0deg); } to { transform: perspective(240px) translateY(var(--ya, 9px)) rotate(var(--r1, 25deg)) rotateX(var(--fx, 100deg)); } }
     @keyframes wxStreak { from { left: -35%; } to { left: 110%; } }
     @keyframes wxStreakBob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
-    .wx-tree { position: absolute; bottom: 0; width: auto; transform-origin: 50% 100%; animation: wxSway 1.4s ease-in-out infinite alternate; --bend: 10deg; }
-    .wx-wind[data-lv="2"] .wx-tree { --bend: 24deg; animation-duration: 0.5s; }
+    .wx-tree { position: absolute; bottom: 0; width: auto; transform-origin: 50% 100%; animation: wxSway 0.8s ease-in-out infinite alternate; --bend: 20deg; }
+    .wx-wind[data-lv="2"] .wx-tree { --bend: 32deg; animation-duration: 0.4s; }
     @keyframes wxSway { from { transform: rotate(calc(var(--bend) * 0.4)); } to { transform: rotate(var(--bend)); } }
-    .wx-ground { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; }
+    .wx-ground { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; filter: blur(0.7px); }
     .wx-snowman { position: absolute; right: 16%; height: 46%; width: auto; }
     /* 大雪: 数が段違いに多く、重みのある大きな雪の塊が、ゆっくり揺れながら落ちる。全体が白くかすむ。ふつうの雪とは見た目の種類から違う */
     .weather-sky[data-wx="snow"][data-snow="4"] .wx-fall i { animation-name: wxBlizzard; width: 5px; height: 5px; filter: blur(0.5px); }
@@ -1257,7 +1320,6 @@
     @keyframes wxHazeBlow { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
     @keyframes wxBlizzard { from { top: -8%; margin-left: -5cqh; } 25% { margin-left: 1cqh; } 55% { margin-left: -1cqh; } to { top: 106%; margin-left: 6cqh; } }
     @keyframes wxSnow { from { top: -6%; margin-left: 0; } 50% { margin-left: 6px; } to { top: 104%; margin-left: -4px; } }
-    .weather-sky[data-day="0"][data-wx="clear"] .wx-fall i, .weather-sky[data-day="0"][data-wx="partly"] .wx-fall i { width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: wxTwinkle 3s ease-in-out infinite; }
     @keyframes wxTwinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.95; } }
     .wx-flash { display: none; position: absolute; inset: 0; background: rgba(255, 255, 255, 0.75); opacity: 0; }
     .weather-sky[data-wx="thunder"] .wx-flash { display: block; animation: wxFlash 7s infinite; }
@@ -1323,6 +1385,10 @@
     .day-plot .today-window-work, .day-plot .today-window-void { z-index: 3; }
     .day-sol-label { position: absolute; transform: translate(-50%, -115%); font-size: var(--fs-min); letter-spacing: 1px; color: var(--dim); opacity: 0.8; white-space: nowrap; }
     .day-sol-label.is-below { transform: translate(-50%, 160%); }
+    .day-hour { position: absolute; transform: translate(-50%, 3px); font-size: var(--fs-min); letter-spacing: 1px; color: var(--dim); opacity: 0.85; white-space: nowrap; }
+    .day-hour.is-first { transform: translate(0, 3px); padding-left: 4px; }
+    .day-hour.is-last { transform: translate(-100%, 3px); padding-right: 4px; }
+    .day-sol { position: absolute; transform: translate(-50%, calc(-100% - 2px)); font-size: var(--fs-min); letter-spacing: 1px; color: var(--dim); opacity: 0.9; white-space: nowrap; }
     .sun-labels { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
     .sun-labels .day-sun-mark { top: auto; bottom: 3px; height: auto; padding: 0 4px; } /* 日の出・日の入りの時刻は下端に (上の夏至・冬至のラベルと重ならない) */
     .sun-labels .day-sun-mark.is-set { padding: 0 4px; }
@@ -1339,19 +1405,17 @@
     .day-bars .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); }
     /* 地下鉄: 横線の線路に駅と電車を並べる */
     .day-subway { display: flex; flex-direction: column; gap: 8px; }
-    .sub-target { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font-size: var(--fs-min); letter-spacing: 0; color: var(--dim); vertical-align: middle; }
-    .sub-sel { font: inherit; font-size: var(--fs-min); padding: 2px 4px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
     .day-subway .sub-note { margin-left: 12px; letter-spacing: 0; color: var(--dim); }
     .sub-track { position: relative; height: 172px; }
     .sub-line { position: absolute; left: 3%; right: 3%; top: 36px; height: 3px; background: var(--ink); opacity: 0.6; border-radius: 2px; }
     .sub-st { position: absolute; top: 0; width: 0; height: 100%; }
     .sub-st.has-tt { cursor: pointer; }
     .sub-st i { position: absolute; left: -4px; top: 33px; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); }
-    .sub-st span { position: absolute; left: -6px; top: 70px; writing-mode: vertical-rl; font-size: var(--fs-min); letter-spacing: 1px; color: var(--ink); white-space: nowrap; }
+    .sub-st span { position: absolute; left: 0; transform: translateX(-50%); top: 70px; writing-mode: vertical-rl; font-size: var(--fs-min); letter-spacing: 1px; color: var(--ink); white-space: nowrap; }
     /* 使う駅だけを特に目立たせる: 縦の帯・大きな丸・色を反転した駅名 */
     .sub-st.is-sel::before { content: ''; position: absolute; left: -17px; top: 8px; width: 34px; height: calc(100% - 8px); background: var(--ink); opacity: 0.1; border-radius: 4px; }
     .sub-st.is-sel i { left: -9px; top: 28px; width: 18px; height: 18px; background: var(--ink); border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--ink); }
-    .sub-st.is-sel span { left: -9px; top: 64px; padding: 5px 3px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: var(--fs-min); letter-spacing: 2px; }
+    .sub-st.is-sel span { left: 0; top: 64px; padding: 5px 3px 3px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: var(--fs-min); letter-spacing: 2px; }
     /* 電車: 先頭が斜めの車両のアイコン。富沢行 (左へ) は上の段、泉中央行 (右へ) は下の段 */
     .sub-train { position: absolute; width: 30px; height: 14px; margin-left: -15px; color: var(--ink); opacity: 0.22; } /* 次の電車だけ濃く、他は薄く */
     .sub-train.is-up { top: 21px; transform: scaleX(-1); } /* 線路の上を走る: 車輪が線に乗る */
@@ -1362,7 +1426,7 @@
     .sub-train svg { display: block; width: 100%; height: 100%; }
     .sub-train.is-next2 { opacity: 0.38; }
     .sub-train.is-next { opacity: 1; }
-    .sub-train.is-next { filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.35)); }
+    .sub-train.is-next { filter: none; } /* 当日ウィンドウの中のドロップシャドウは、当日セルだけ */
     .sub-train.is-next2 b { opacity: 0.6; }
     .sub-train b { position: absolute; left: 6px; font-size: var(--fs-min); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
     .sub-train.is-up b { top: -13px; transform: scaleX(-1); left: 11px; }
@@ -1378,17 +1442,17 @@
     .day-sec { padding: 0 0 2px; font-size: var(--fs-min); letter-spacing: 2px; color: var(--dim); border-bottom: 1px solid var(--hair); }
     /* 当日ウィンドウの曲線の図にマウスを重ねたときの、星空の拡大 (星座が小さくて見づらいため) */
     .today-window .win-cell { cursor: zoom-in; }
+    .sky-zoom { position: fixed; z-index: 70; background: var(--pane); border: 1px solid var(--hair); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4); transform-origin: 0 0; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: zoom-out; }
     .sky-big { padding: 14px 16px 10px; }
     .sky-big .cd-dayplot, .sky-big .cd-dayaxis { width: 100%; }
-    .sky-big .cd-dayplot > .weather-sky { opacity: 1; }
-    /* 星座は、明るい背景の上でも読めるよう、濃い色で描く (小さい図は白っぽい薄い色) */
-    .sky-big .wx-cname { display: block; font-size: 15px; letter-spacing: 1.5px; color: #26365f; font-weight: 600; }
-    .sky-big .wx-cname.big { color: #111c3c; }
-    .sky-big .wx-night line { stroke: rgba(38, 54, 95, 0.6); }
-    .sky-big .wx-night line.big { stroke: rgba(17, 28, 60, 0.85); }
-    .sky-big .wx-star { scale: 1.8; background: #2c4380; box-shadow: none; }
-    .sky-big .wx-planet { background: #8a2a2a; box-shadow: none; }
-    .sky-big .wx-planet .wx-cname { color: #6e1f1f; }
+    /* 星空は濃紺の夜空の上に出るので、星・線・文字は明るい色にする。惑星は星と見分けられるよう、金色にする */
+    .sky-big .wx-cname { display: block; font-size: 15px; letter-spacing: 1.5px; color: rgba(214, 226, 255, 0.9); font-weight: 600; }
+    .sky-big .wx-cname.big { color: #fff; }
+    .sky-big .wx-night line { stroke: rgba(200, 215, 255, 0.4); }
+    .sky-big .wx-night line.big { stroke: rgba(255, 255, 255, 0.6); }
+    .sky-big .wx-star { scale: 1.8; }
+    .sky-big .wx-planet { background: #ffd27a; box-shadow: 0 0 0 1.5px rgba(255, 210, 122, 0.35), 0 0 6px rgba(255, 210, 122, 0.85); }
+    .sky-big .wx-planet .wx-cname { color: #ffd98f; }
     .sky-big .wx-planet { scale: 1.6; }
     .sky-big .wx-moon { width: 34px; height: 34px; }
     .sky-big .wx-night line { stroke-width: 1.3; }
@@ -1442,7 +1506,8 @@
 </head>
 <body>
   <div id="wx-overlay" aria-hidden="true"></div>
-  <div id="wx-band" aria-hidden="true"><div class="wx-band-pile"></div><i class="wx-band-cap"></i><div class="wx-band-manbox"></div><span class="wx-band-icon"></span><span class="wx-band-label"></span><span class="wx-band-temp"></span><span class="wx-band-note"></span></div>
+  <div id="dbg-band" role="button" tabindex="0" title="クリックでデバッグモードを ON / OFF"><span class="dbg-band-tag">DEBUG</span><span class="dbg-band-text">DEBUG MODE</span></div>
+  <div id="wx-band" role="button" tabindex="0" title="クリックで天気の演出 (カレンダーへの重ね表示) を ON / OFF"><span class="wx-band-tag">WEATHER</span><div class="wx-band-pile"></div><i class="wx-band-cap"></i><div class="wx-band-manbox"></div><span class="wx-band-icon"></span><span class="wx-band-label"></span><span class="wx-band-temp"></span><span class="wx-band-note"></span></div>
 
   <svg id="moon-defs" width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
@@ -1459,7 +1524,6 @@
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
         <button id="header-skin-btn" class="header-btn" type="button" hidden></button>
-        <button id="header-wx-btn" class="header-btn" type="button" title="天気の演出をカレンダーに重ねる">WEATHER: OFF</button>
       </div>
     </div>
     <nav class="header-nav" aria-label="表示期間">
@@ -1474,7 +1538,7 @@
         <span class="wx-icon"></span><span class="wx-temp"></span><span class="wx-note"></span>
       </div>
       <div class="clock-display">
-        <span id="live-date-time">----.--.-- --:--</span>
+        <span id="live-date-time">yyyy-mm-dd --:--</span>
         <span id="live-day" class="clock-day-tag">---</span>
       </div>
     </div>
@@ -1497,8 +1561,7 @@
     <div class="footer-right-status">
       <div id="next-holiday"></div>
       <div class="footer-tools">
-        <button id="config-trigger" class="debug-toggle-btn" type="button" title="CFG (設定)" aria-label="CFG (設定)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><g stroke="var(--solid, #000)" stroke-width="1.6" stroke-linecap="round"><path d="M5 7h10M5 13h10"/></g><circle cx="7.5" cy="7" r="1.8" fill="var(--solid, #000)" stroke="currentColor" stroke-width="1"/><circle cx="12.5" cy="13" r="1.8" fill="var(--solid, #000)" stroke="currentColor" stroke-width="1"/></svg><span>CFG</span></button>
-        <button id="debug-trigger" class="debug-toggle-btn" type="button" title="DBG (デバッグモード)" aria-label="DBG (デバッグモード)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><g stroke="var(--solid, #000)" stroke-width="1.4" stroke-linecap="round"><path d="M10 3.5v3M10 13.5v3M3.5 10h3M13.5 10h3"/></g><circle cx="10" cy="10" r="2.4" fill="none" stroke="var(--solid, #000)" stroke-width="1.3"/></svg><span>DBG</span></button>
+        <button id="config-trigger" class="debug-toggle-btn" type="button" title="CFG (設定)" aria-label="CFG (設定)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/><g fill="var(--solid, #000)"><circle cx="12" cy="12" r="4.8"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(45 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(90 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(135 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(180 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(225 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(270 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>CFG</span></button>
       </div>
     </div>
   </footer>
@@ -1721,7 +1784,6 @@
       const headerThemeBtn = $('header-theme-btn');
       const dynamicFaviconEl = $('dynamic-favicon');
       
-      const debugTrigger = $('debug-trigger');
       const debugWindow = $('debug-window');
       const debugClose = $('debug-close');
       const debugHeader = $('debug-header');
@@ -1948,14 +2010,20 @@
       makeDraggable(debugWindow, debugHeader);
       makeDraggable(configWindow, configHeader);
 
-      debugTrigger.addEventListener('click', () => {
+      // デバッグモードの切り替えは、右端のデバッグ帯のクリックだけ (フッターの DBG ボタンは廃止)
+      const toggleDebugMode = () => {
         debugModeActive = !debugModeActive;
         document.body.classList.toggle('debug-active', debugModeActive);
         debugWindow.style.display = debugModeActive ? 'block' : 'none';
         logMessage(debugModeActive ? 'Debug mode ON.' : 'Debug mode OFF.');
         updateLiveClock();
         render();
-      });
+      };
+
+      // 右端のデバッグ帯のクリックも、DBG ボタンと同じ切り替え
+      const dbgBand = $('dbg-band');
+      dbgBand.addEventListener('click', toggleDebugMode);
+      dbgBand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDebugMode(); } });
 
       debugClose.addEventListener('click', () => {
         debugModeActive = false;
@@ -2108,8 +2176,10 @@
         };
       };
 
-      // 1日の太陽の高さの曲線。余弦の形を、南中の高度と日の出・日の入りの時刻 (地平線を横切る点) に合わせて通す。
       // 実際の高度の式そのままだと、夏は山が尖った三角形に見えるため。高度1°あたりの縦の長さは上下で同じにする
+      const solarAltSpan = () => Math.min(90, 90 - OBSERVER.lat + 23.44); // 夏至の南中高度 (約 78°) を上端にする。元に戻すなら 90 を返す
+      // 高度を図の高さの割合にする (べき乗 1 = 直線 = 元の尺度)
+      const solarAltFrac = (alt) => Math.sign(alt) * Math.pow(Math.min(1.2, Math.abs(alt) / solarAltSpan()), 1);
       const SOLAR_HORIZON_Y = 52; // 太陽の軌道の図で、地平線の高さ (%)。空の天気の高さ (.weather-sky) と同じ
       const solarYAt = (xPct, noonPct, dec) => {
         const theta = ((xPct - noonPct) / 100) * 2 * Math.PI;
@@ -2125,7 +2195,7 @@
           alt = Math.asin(sinD(OBSERVER.lat) * sinD(dec) + cosD(OBSERVER.lat) * cosD(dec) * Math.cos(theta)) / RAD;
         }
         // 高度に比例 (上下で同じ尺度)。地平線を図の 52% の高さに置き、真夜中の側 (地平線の下) も下の縁に潰れずに収める
-        return Math.min(99, SOLAR_HORIZON_Y - (alt / 90) * (SOLAR_HORIZON_Y - 6));
+        return Math.min(99, SOLAR_HORIZON_Y - solarAltFrac(alt) * (SOLAR_HORIZON_Y - 6));
       };
       const computePureSineY = (xPct, noonPct, baselineY, peakY, bottomY) => {
         const angle = ((xPct - noonPct) / 100) * 2 * Math.PI;
@@ -2249,6 +2319,9 @@
       /* 二十四節気: 黄経を15度ごとに区切った名前。春分から始まる */
       const SOLAR_TERMS = ['春分', '清明', '穀雨', '立夏', '小満', '芒種', '夏至', '小暑', '大暑', '立秋', '処暑', '白露',
         '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒', '立春', '雨水', '啓蟄'];
+      const SOLAR_TERM_YOMI = ['しゅんぶん', 'せいめい', 'こくう', 'りっか', 'しょうまん', 'ぼうしゅ', 'げし', 'しょうしょ', 'たいしょ', 'りっしゅう', 'しょしょ', 'はくろ',
+        'しゅうぶん', 'かんろ', 'そうこう', 'りっとう', 'しょうせつ', 'たいせつ', 'とうじ', 'しょうかん', 'だいかん', 'りっしゅん', 'うすい', 'けいちつ'];
+      const termText = (i) => `${SOLAR_TERMS[i]}（${SOLAR_TERM_YOMI[i]}）`; // 節気は読みつき (大雪が天気の大雪と紛らわしいため)
       /* 今の黄経と節気、次の節気とその日 (次の節気に入る瞬間を二分法で求める) */
       const getSunSeason = (now) => {
         const lambda = getSolarLongitude(now.getTime());
@@ -2263,7 +2336,7 @@
         }
         const at = new Date(hi);
         const days = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-        return { lambda, index, term: SOLAR_TERMS[index], nextTerm: SOLAR_TERMS[(index + 1) % 24], nextAt: at,
+        return { lambda, index, term: SOLAR_TERMS[index], termYomi: termText(index), nextTerm: SOLAR_TERMS[(index + 1) % 24], nextTermYomi: termText((index + 1) % 24), nextAt: at,
           nextIn: Math.round((days(at) - days(now)) / 86400000) };
       };
       /* 今の太陽高度 (度)。地平線の下ならマイナス */
@@ -2301,7 +2374,7 @@
         const topLimitY = 6;
         const bottomLimitY = 94;
 
-        const peakY = baselineY - (Math.min(90, Math.max(10, maxAlt)) / 90) * (baselineY - topLimitY);
+        const peakY = baselineY - solarAltFrac(Math.max(10, maxAlt)) * (baselineY - topLimitY);
         const bottomY = baselineY + (Math.min(90, Math.max(10, Math.abs(minAlt))) / 90) * (bottomLimitY - baselineY);
 
         const steps = 100;
@@ -2322,6 +2395,9 @@
               <filter id="${sunUid}-blur" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="4" />
               </filter>
+              <filter id="${sunUid}-soft" x="-150%" y="-150%" width="400%" height="400%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="0.9" />
+              </filter>
               <radialGradient id="${sunUid}-ambient" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="var(--solar-shadow-core)" />
                 <stop offset="60%" stop-color="var(--solar-shadow-ambient)" />
@@ -2331,9 +2407,9 @@
 
             <rect class="solar-prog-rect" x="0" y="0" width="${nowPct.toFixed(2)}" height="100" fill="var(--solar-progress-fill)" />
             <rect x="0" y="${baselineY}" width="100" height="${100 - baselineY}" fill="var(--solar-night-fill)" />
-            <line x1="0" y1="${baselineY}" x2="100" y2="${baselineY}" stroke="var(--solar-base-line)" stroke-width="0.7" />
+            <line x1="0" y1="${baselineY}" x2="100" y2="${baselineY}" stroke="var(--solar-base-line)" stroke-width="1" vector-effect="non-scaling-stroke" />
             ${buildWorkLinesSvg(now)}
-            <path class="solar-orbit-path" d="${pathD}" fill="none" stroke="var(--solar-curve-stroke)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="solar-orbit-path" d="${pathD}" fill="none" stroke="var(--solar-curve-stroke)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" />
             ${!detail ? '' : (() => {
               // 夏至・冬至の日の軌道 (薄い点線) と、日の出・日の入りの縦線。当日セル・当日ウィンドウ・SUN カードで共通
               const yy = now.getFullYear(), ds = new Date(yy, now.getMonth(), now.getDate()).getTime(), so = getSolarOrbitParams(now);
@@ -2343,7 +2419,7 @@
             })()}
             <circle cx="${sunX.toFixed(2)}" cy="${sunY.toFixed(2)}" r="10" fill="url(#${sunUid}-ambient)" filter="url(#${sunUid}-blur)" />
             <circle cx="${sunX.toFixed(2)}" cy="${sunY.toFixed(2)}" r="5.5" fill="url(#${sunUid}-ambient)" opacity="0.8" />
-            <circle cx="${sunX.toFixed(2)}" cy="${sunY.toFixed(2)}" r="2.2" fill="var(--text-main)" stroke="var(--bg-window)" stroke-width="0.6" />
+            <circle cx="${sunX.toFixed(2)}" cy="${sunY.toFixed(2)}" r="2.2" fill="var(--solar-disc, var(--text-main))" filter="url(#${sunUid}-soft)" />
           </svg>
         `;
       };
@@ -2352,7 +2428,7 @@
       const getSolarCurve = (date) => {
         const { noonPct, maxAlt, minAlt, dec } = getSolarOrbitParams(date);
         const baselineY = SOLAR_HORIZON_Y, topLimitY = 6, bottomLimitY = 94;
-        const peakY = baselineY - (Math.min(90, Math.max(10, maxAlt)) / 90) * (baselineY - topLimitY);
+        const peakY = baselineY - solarAltFrac(Math.max(10, maxAlt)) * (baselineY - topLimitY);
         const bottomY = baselineY + (Math.min(90, Math.max(10, Math.abs(minAlt))) / 90) * (bottomLimitY - baselineY);
         let d = '';
         for (let i = 0; i <= 100; i++) {
@@ -2362,14 +2438,18 @@
         return { d, peakY, noonPct, maxAlt };
       };
 
-      /* 太陽の軌道の図に重ねる文字 (夏至・冬至の高度、日の出・日の入りの時刻)。図は縦横別々に引き伸ばされるので、文字は図の外に HTML で重ねる */
-      const buildSolarLabelsHtml = (now) => {
-        const yy = now.getFullYear(), ds = new Date(yy, now.getMonth(), now.getDate()).getTime(), so = getSolarOrbitParams(now);
-        const pc = (t) => Math.min(100, Math.max(0, (Number(t) - ds) / 86400000 * 100)).toFixed(2);
-        const cur = [['夏至', new Date(yy, 5, 21)], ['冬至', new Date(yy, 11, 22)]].map(([label, d]) => ({ label, ...getSolarCurve(d) }));
-        const lowY = Math.max(...cur.map((x) => x.peakY));
-        return `<div class="sun-labels">${cur.map((c) => `<span class="day-sol-label${c.peakY === lowY ? ' is-below' : ''}" style="left:${c.noonPct}%;top:${c.peakY}%">${c.label} ${Math.round(c.maxAlt)}°</span>`).join('')}`
-          + `<div class="day-sun-mark" style="left:${pc(so.rise)}%">↑ ${formatTime(so.rise)}</div><div class="day-sun-mark is-set" style="left:${pc(so.set)}%">${formatTime(so.set)} ↓</div></div>`;
+      /* 太陽の軌道の図に重ねる時刻の目盛り (00〜24)。図は縦横別々に引き伸ばされるので、文字は図の外に HTML で重ねる。
+         図の外に別の軸を置くと離れて何の目盛りか分からないので、図の中の地平線のすぐ下に出す。
+         図そのものは、4か所 (当日セル・当日ウィンドウ・その拡大・SUN カード) とも、メインの当日セルと同じ描画にそろえている */
+      const buildHourTicksHtml = (detail = false) => {
+        // detail: 夏至・冬至の点線の山の頂点に、ラベルを添える (何の線か分かるように)
+        const yy = getNow().getFullYear();
+        const sol = !detail ? '' : [[new Date(yy, 5, 21), '夏至'], [new Date(yy, 11, 22), '冬至']].map(([d, t]) => {
+          const c = getSolarCurve(d);
+          return `<span class="day-sol" style="left:${c.noonPct.toFixed(1)}%;top:${c.peakY.toFixed(1)}%">${t}</span>`;
+        }).join('');
+        return `<div class="sun-labels">` + ['00', '06', '12', '18', '24'].map((h, i) => `<span class="day-hour${i === 0 ? ' is-first' : i === 4 ? ' is-last' : ''}" style="left:${i * 25}%;top:${SOLAR_HORIZON_Y}%">${h}</span>`).join('') + sol
+          + '</div>';
       };
       /* 朔望の時刻 (Jean Meeus "Astronomical Algorithms" 49章)
          k: 整数=新月 / 整数+0.5=満月 */
@@ -2685,7 +2765,7 @@
         const altMax = Math.max(...solsticeAlts);
         const sunPct = altMax > altMin ? clamp(((sun.maxAlt - altMin) / (altMax - altMin)) * 100) : 0;
         // 目盛りは二十四節気を冬至から数えて24個。印が今の節気
-        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm} IN ${season.nextIn}D`, value: sun.maxAlt.toFixed(1), sub: `${season.term} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
+        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm} IN ${season.nextIn}D`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
         $('card-sun').title = `南中高度 ${sun.maxAlt.toFixed(1)}° (冬至 ${altMin.toFixed(1)}° 〜 夏至 ${altMax.toFixed(1)}°)`;
 
         const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
@@ -2723,6 +2803,9 @@
         if (todayCell) {
           const oldSvg = todayCell.querySelector('.solar-telemetry-bg');
           if (oldSvg) oldSvg.outerHTML = buildSolarSvgHtml(now);
+          // 図は縦横別々に引き伸ばされるので、太陽の丸が潰れないよう楕円で打ち消す
+          const newSvg = todayCell.querySelector('.solar-telemetry-bg');
+          if (newSvg && newSvg.offsetWidth && newSvg.offsetHeight) roundSun(newSvg, newSvg.offsetHeight / newSvg.offsetWidth);
           // 帯に現在位置の目印を置き、今ボイドの最中ならその区間を強調する
           todayCell.classList.toggle('is-void-now', voidNow);
           markTodayPeriod(todayCell, now);
@@ -2768,7 +2851,7 @@
         const min = String(now.getMinutes()).padStart(2, '0');
         const day = WEEKDAYS[now.getDay()];
 
-        liveDateTimeEl.textContent = `${yyyy}.${mm}.${dd} ${hh}:${min}`; // 秒は拡大ウィンドウの中だけに出す
+        liveDateTimeEl.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`; // 秒は拡大ウィンドウの中だけに出す
         liveDayEl.textContent = day;
 
         document.title = `${ENV_LABEL ? `[${ENV_LABEL}] ` : ''}${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
@@ -3244,8 +3327,9 @@
       //   size: 最小の長さ(px)  sizeSpread: 大きさの幅  mixed: 大きさを偏らせる  speed: 風レベル1/2で横切る秒数  bob: [上下の揺れの最小, 幅](px)
       const LEAF_STYLE = {
         ratio: 0.8, // 葉の縦横比 (細長くしない)
-        cell: { colors: ['#444', '#666', '#888', '#555', '#777'], base: 6, perLevel: 6, size: 6, sizeSpread: 5, mixed: false, speed: [3.2, 1.6], bob: [4, 16] },
-        overlay: { colors: null, base: 12, perLevel: 10, size: 22, sizeSpread: 22, mixed: false, speed: [3.2, 1.6], bob: [4, 16] }, // colors: null なら季節の色
+        // 強風 (レベル1) でも「ちょっと強い」で済まないよう、数を増やし、速く横切らせ、上下の乱れも大きくする
+        cell: { colors: ['#444', '#666', '#888', '#555', '#777'], base: 8, perLevel: 12, size: 6, sizeSpread: 6, mixed: false, speed: [1.8, 0.9], bob: [6, 24] },
+        overlay: { colors: null, base: 16, perLevel: 22, size: 22, sizeSpread: 26, mixed: false, speed: [1.8, 0.9], bob: [6, 26] }, // colors: null なら季節の色
         damage: { spring: 0.12, summer: 0.18, autumn: 0.5, winter: 0.95 }, // 傷み (虫食い・欠け・穴): 枯れ葉ほど多い
         seasons: {
           spring: ['#9bc54a', '#b7d66a', '#7fb03e', '#c9dd7c', '#8fbf55'], // 若葉
@@ -3361,12 +3445,12 @@
         // 整数のハッシュで乱数を作る (sin を使う簡易な乱数は、項目ごとに値が似て、同じ並び・同じ向きの葉がそろってしまう)
         const rnd = (i, k) => { let h = Math.imul(i + 1, 0x9E3779B1) ^ Math.imul(k + 7, 0x85EBCA6B); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); h = Math.imul(h ^ (h >>> 12), 0x297A2D39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
         // 風のすじ: 直線ではなく、うねる曲線。長さ・速さ・うねり方・高さを1本ごとに変える
-        const streaks = Array.from({ length: overlay ? 10 : 6 }, (_, i) => {
-          const amp = level === 2 ? 9 : 6;
+        const streaks = Array.from({ length: overlay ? 24 : 11 }, (_, i) => {
+          const amp = level === 2 ? 14 : 10;
           let dPath = `M0 ${(6 + (rnd(i, 12) - 0.5) * amp).toFixed(1)}`;
           for (let k = 1; k <= 5; k++) dPath += ` Q${((k - 0.5) * 20).toFixed(0)} ${(6 + (rnd(i * 9 + k, 13) - 0.5) * amp * 2).toFixed(1)} ${k * 20} ${(6 + (rnd(i * 9 + k, 14) - 0.5) * amp).toFixed(1)}`;
-          const sd = (level === 2 ? 0.45 : 0.9) * (0.7 + rnd(i, 15) * 1.1);
-          return `<svg class="wx-streak" viewBox="0 0 100 12" preserveAspectRatio="none" style="top:${(6 + rnd(i, 1) * 80).toFixed(0)}%;width:${(14 + rnd(i, 2) * 26).toFixed(0)}%;--sd:${sd.toFixed(2)}s;animation-delay:-${(rnd(i, 3) * 3).toFixed(2)}s" aria-hidden="true"><path d="${dPath}"/></svg>`;
+          const sd = (level === 2 ? 0.3 : 0.55) * (0.7 + rnd(i, 15) * 1.1);
+          return `<svg class="wx-streak" viewBox="0 0 100 12" preserveAspectRatio="none" style="top:${(6 + rnd(i, 1) * 80).toFixed(0)}%;width:${(22 + rnd(i, 2) * 40).toFixed(0)}%;--sd:${sd.toFixed(2)}s;animation-delay:-${(rnd(i, 3) * 3).toFixed(2)}s" aria-hidden="true"><path d="${dPath}"/></svg>`;
         }).join('');
         const ls = LEAF_STYLE[overlay ? 'overlay' : 'cell'];
         const mo = getNow().getMonth() + 1;
@@ -3477,7 +3561,7 @@
       };
       const buildWeatherSkyHtml = (w) => {
         const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-        const count = { rain: [14, 26, 56][(w.rainLv || 2) - 1], thunder: 30, drizzle: 16, snow: (14 + w.snow * 8) * (w.snow >= 4 ? 4 : 1), hail: 22, storm: 40, clear: 16, partly: 10 }[w.kind] || 0;
+        const count = { rain: [14, 26, 110][(w.rainLv || 2) - 1], thunder: 30, drizzle: 24, snow: (14 + w.snow * 8) * (w.snow >= 4 ? 4 : 1), hail: 22, storm: 40 }[w.kind] || 0;
         const stars = false;
         const fall = (stars || count) ? Array.from({ length: stars ? 16 : count }, (_, i) => {
           const dur = (w.kind === 'snow' ? (3.5 + rnd(i, 3) * 3) * (w.snow >= 4 ? 1.7 : 1) : (w.kind === 'hail' ? 0.3 + rnd(i, 3) * 0.3 : 0.6 + rnd(i, 3) * 0.5)) * (w.rainLv === 3 ? 0.65 : 1);
@@ -3499,11 +3583,14 @@
       // カレンダー全体に重ねる天気: 色つきで薄く透け、雨・雪・雲・風・桜吹雪がカレンダーの上を流れる
       const buildOverlayHtml = (w) => {
         const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-        const n = { rain: [45, 90, 210][(w.rainLv || 2) - 1], thunder: 110, drizzle: 55, snow: (50 + w.snow * 15) * (w.snow >= 4 ? 4.5 : 1), hail: 80, storm: 150 }[w.kind] || 0;
-        const fall = Array.from({ length: n }, (_, i) => {
+        const n = { rain: [45, 90, 460][(w.rainLv || 2) - 1], thunder: 110, drizzle: 150, snow: (50 + w.snow * 15) * (w.snow >= 4 ? 4.5 : 1), hail: 150, storm: 150 }[w.kind] || 0;
+        // 雨は斜めに流れるので、画面の左右の外側からも降らせる (そうしないと右上・左下に降らない)
+        const slant = ['rain', 'drizzle', 'thunder', 'storm'].includes(w.kind);
+        const lo = slant ? (w.kind === 'storm' || w.wind >= 1 ? -60 : -24) : 0, span = 100 - lo * 2;
+        const fall = Array.from({ length: slant ? Math.round(n * span / 100) : n }, (_, i) => {
           const rush = false;
-          const depth = rnd(i, 8), dur = rush ? (0.8 - depth * 0.45) * (0.75 + rnd(i, 3) * 0.4) : (w.kind === 'snow' ? (6 + rnd(i, 3) * 6) * (w.snow >= 4 ? 1.5 : 1) : (w.kind === 'hail' ? 0.32 + rnd(i, 3) * 0.3 : 0.7 + rnd(i, 3) * 0.5)) * (w.rainLv === 3 ? 0.6 : 1);
-          return `<i${rush ? ` class="fv${Math.floor(rnd(i, 95) * 8)}"` : ''} style="left:${(rnd(i, 1) * 100).toFixed(1)}%;animation-delay:-${(rnd(i, 2) * 8).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s${w.kind === 'snow' && !rush ? softFlake(rnd, i) : ''}${rush ? `;rotate:${(rnd(i, 96) * 360).toFixed(0)}deg;scale:${(0.75 + rnd(i, 97) * 0.7).toFixed(2)} ${(0.6 + rnd(i, 98) * 0.7).toFixed(2)}` : ''}${rush ? (() => { const th = rnd(i, 9) * Math.PI * 2, rr = 100 + rnd(i, 12) * 40, f = Math.pow(rnd(i, 17), 0.8) * 0.75, ex = Math.cos(th) * rr, ey = Math.sin(th) * rr; return `;top:${(28 + rnd(i, 16) * 40).toFixed(1)}%;--ox:${(30 + rnd(i, 18) * 40).toFixed(1)}%;--sx:${(ex * f).toFixed(1)}vw;--sy:${(ey * f).toFixed(1)}vh;--s0:${(0.25 + f * 1.1).toFixed(2)};--sz:${(5 + Math.pow(depth, 1.5) * 13).toFixed(1)}px;--ex:${ex.toFixed(1)}vw;--ey:${ey.toFixed(1)}vh;--rk:${rnd(i, 15).toFixed(3)}`; })() : ''}"></i>`;
+          const depth = rnd(i, 8), dur = rush ? (0.8 - depth * 0.45) * (0.75 + rnd(i, 3) * 0.4) : (w.kind === 'snow' ? (6 + rnd(i, 3) * 6) * (w.snow >= 4 ? 1.5 : 1) : (w.kind === 'hail' ? 0.32 + rnd(i, 3) * 0.3 : 0.7 + rnd(i, 3) * 0.5)) * (w.rainLv === 3 ? 0.42 : 1);
+          return `<i${rush ? ` class="fv${Math.floor(rnd(i, 95) * 8)}"` : ''} style="left:${(lo + rnd(i, 1) * span).toFixed(1)}%;animation-delay:-${(rnd(i, 2) * 8).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s${w.kind === 'snow' && !rush ? softFlake(rnd, i) : ''}${rush ? `;rotate:${(rnd(i, 96) * 360).toFixed(0)}deg;scale:${(0.75 + rnd(i, 97) * 0.7).toFixed(2)} ${(0.6 + rnd(i, 98) * 0.7).toFixed(2)}` : ''}${rush ? (() => { const th = rnd(i, 9) * Math.PI * 2, rr = 100 + rnd(i, 12) * 40, f = Math.pow(rnd(i, 17), 0.8) * 0.75, ex = Math.cos(th) * rr, ey = Math.sin(th) * rr; return `;top:${(28 + rnd(i, 16) * 40).toFixed(1)}%;--ox:${(30 + rnd(i, 18) * 40).toFixed(1)}%;--sx:${(ex * f).toFixed(1)}vw;--sy:${(ey * f).toFixed(1)}vh;--s0:${(0.25 + f * 1.1).toFixed(2)};--sz:${(5 + Math.pow(depth, 1.5) * 13).toFixed(1)}px;--ex:${ex.toFixed(1)}vw;--ey:${ey.toFixed(1)}vh;--rk:${rnd(i, 15).toFixed(3)}`; })() : ''}"></i>`;
         }).join('');
         const dx = [4, 30, 75][w.wind];
         // 雹: フッターの上に積もり、粒ごとにばらばらのタイミングで崩れて (転がって) 消え、また積もる
@@ -3543,13 +3630,22 @@
             return `<i style="left:${t.x.toFixed(2)}%;bottom:${t.y.toFixed(1)}px;width:${t.s.toFixed(1)}px;height:${(t.s * (0.7 + rnd(i, 51) * 0.3)).toFixed(1)}px;clip-path:polygon(${poly});background:${bg};--rx:${((rnd(i, 36) - 0.5) * 60).toFixed(0)}px;animation-name:wxStone${[0, 2, 4][t.rank]};animation-duration:${cy.toFixed(1)}s;animation-delay:-${(rnd(t.g, 37) * cy + (rnd(i, 38) - 0.5) * 0.8).toFixed(2)}s"></i>`;
           }).join('')}</div>`;
           // 手前に落ちてくる大きな雹: 奥から手前へ大きくなりながら落ち、フッターの上に積もった雹に当たって跳ね返り、砕けるように消える
-          near = `<div class="wx-hailnear" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => {
+          // 細かい雹がフッターに当たる音のような表現: 当たった点で白く閃き、小さな氷のかけらが低く跳ねて落ちる。粒ごとに周期がばらばらで、絶え間なく当たる
+          const hits = `<div class="wx-hailhit" aria-hidden="true">${Array.from({ length: 150 }, (_, i) => {
+            const per = 0.35 + rnd(i, 100) * 0.8; /* 周期を短く、数を多くして、ひっきりなしに当たる */
+            const bits = Array.from({ length: 3 }, (_, j) => {
+              const sd = (rnd(i * 5 + j, 104) - 0.5) * 2, bs = 2 + rnd(i * 5 + j, 105) * 2.5;
+              return `<b style="width:${bs.toFixed(1)}px;height:${(bs * (0.6 + rnd(i * 5 + j, 106) * 0.5)).toFixed(1)}px;clip-path:polygon(${(rnd(i * 5 + j, 107) * 30).toFixed(0)}% 0,100% ${(rnd(i * 5 + j, 108) * 50).toFixed(0)}%,${(40 + rnd(i * 5 + j, 109) * 50).toFixed(0)}% 100%);--sx:${(sd * (8 + rnd(i * 5 + j, 110) * 14)).toFixed(0)}px;--sy:${(5 + rnd(i * 5 + j, 111) * 13).toFixed(0)}px;--sr:${(rnd(i * 5 + j, 112) * 540 - 270).toFixed(0)}deg"></b>`;
+            }).join('');
+            return `<i style="left:${(1 + rnd(i, 101) * 98).toFixed(1)}%;--per:${per.toFixed(2)}s;--del:-${(rnd(i, 102) * per).toFixed(2)}s"><s></s>${bits}</i>`;
+          }).join('')}</div>`;
+          near = hits + `<div class="wx-hailnear" aria-hidden="true">${Array.from({ length: 48 }, (_, i) => {
             const n = 7 + Math.floor(rnd(i, 70) * 4), rot = rnd(i, 71) * 6.28;
             const poly = Array.from({ length: n }, (_, k) => {
               const ang = rot + (k + (rnd(i * 11 + k, 72) - 0.5) * 0.7) / n * 6.2832, r = 0.55 + rnd(i * 11 + k, 73) * 0.45;
               return `${(50 + 50 * r * Math.cos(ang)).toFixed(1)}% ${(50 + 50 * r * Math.sin(ang)).toFixed(1)}%`;
             }).join(',');
-            const sz = 16 + rnd(i, 74) * 20, per = 3.5 + rnd(i, 75) * 2.5;
+            const sz = 16 + rnd(i, 74) * 20, per = 2.2 + rnd(i, 75) * 2.2;
             // 欠片: 当たった瞬間に鋭く飛び散る小さな三角〜四角の氷
             const shards = Array.from({ length: 6 }, (_, j) => {
               const ss = 3 + rnd(i * 9 + j, 83) * 5, sd = (rnd(i * 9 + j, 84) - 0.5) * 2;
@@ -3570,7 +3666,11 @@
           const sty = `left:${left.toFixed(1)}%;z-index:${Math.round(z * 10)};--s:${size.toFixed(1)}px;--dx:${dxi.toFixed(1)}vw;--k0:${k0.toFixed(2)};--k1:${k1.toFixed(2)};--g:${(0.7 + rnd(i, 24) * 0.6).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(rnd(i, 11) * 16).toFixed(1)}s;opacity:${(0.5 + z * 0.5).toFixed(2)};filter:blur(${blur}px)`;
           return `<i data-rk="${rnd(i, 70).toFixed(3)}" style="${sty}"><b style="--ar:${(1.35 + rnd(i, 60) * 0.3).toFixed(2)};--spin:${(rnd(i, 14) < 0.5 ? -1 : 1) * (360 * (2 + Math.floor(rnd(i, 13) * 3)))}deg;--sd:${((0.35 + rnd(i, 25) * 0.55) * (2 + Math.floor(rnd(i, 13) * 3)) * (w.wind ? 0.7 : 1)).toFixed(2)}s;--td:${(rnd(i, 26) < 0.5 ? -360 : 360)}deg;--ty0:${(rnd(i, 27) * 360).toFixed(0)}deg;--tdur:${(0.5 + rnd(i, 28) * 0.9).toFixed(2)}s;--sdel:-${(rnd(i, 15) * 3).toFixed(2)}s;--r0:${(-150 + rnd(i, 16) * 110).toFixed(0)}deg;--r1:${(20 + rnd(i, 17) * 160).toFixed(0)}deg;--fx:${(25 + rnd(i, 18) * 35).toFixed(0)}deg">${petalSvg(rnd, i)}</b></i>`;
         }).join('') : '';
-        return `<div class="weather-sky wx-overlay" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-snow="${w.snow}" data-rl="${w.rainLv}" data-sig="${w.kind}${w.snow}${w.rainLv}${w.wind}${w.sakura ? 's' : ''}${w.isDay}m${getNow().getMonth()}" aria-hidden="true">${buildCloudsHtml(w, true)}<div class="wx-fall">${fall}</div><div class="wx-flash"></div>${w.wind ? buildWindHtml(w.wind, true, false) : ''}</div>${petals ? `<div class="wx-petals" aria-hidden="true">${petals}</div>` : ''}${pile}${near}`;
+        // 夜に晴れているときは、その時刻の夜空 (星・星座線・惑星・月) を出す。星の位置は動くので、10分ごとに描き直す
+        const nightSky = (w.kind === 'clear' || w.kind === 'partly') && w.sky.dark > 0;
+        const astro = nightSky ? buildSkyAstroHtml(w) : '';
+        const astroSig = nightSky ? `n${Math.round(w.sky.dark * 4)}-${Math.floor(getNow().getTime() / 600000)}` : '';
+        return `<div class="weather-sky wx-overlay" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-snow="${w.snow}" data-rl="${w.rainLv}" data-sig="${w.kind}${w.snow}${w.rainLv}${w.wind}${w.sakura ? 's' : ''}${w.isDay}m${getNow().getMonth()}${astroSig}" aria-hidden="true">${buildCloudsHtml(w, true)}<div class="wx-fall">${fall}</div><div class="wx-flash"></div>${astro}${w.wind ? buildWindHtml(w.wind, true, false) : ''}</div>${petals ? `<div class="wx-petals" aria-hidden="true">${petals}</div>` : ''}${pile}${near}`;
       };
       let overlayOn = loadJson('cb_wx_overlay', false) === true;
       // 大雪の積もった雪: 降ってくる雪の粒と連動して育つ。粒が地面に着いた瞬間に、その場所の雪面が粒の大きさに応じて盛り上がり、
@@ -3831,7 +3931,6 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       };
       const applyWeatherOverlay = () => {
         const host = $('wx-overlay');
-        $('header-wx-btn').textContent = `WEATHER: ${overlayOn ? 'ON' : 'OFF'}`;
         const w = overlayOn ? getWeather() : null;
         const cur = host.querySelector(':scope > .wx-gen:not(.wx-leaving) > .weather-sky');
         const html = w ? buildOverlayHtml(w) : '';
@@ -3847,11 +3946,14 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         startSnowSim(gen);
         startPetalPile(gen);
       };
-      $('header-wx-btn').addEventListener('click', () => {
+      // 黒帯のクリックで、天気の演出 (カレンダーへの重ね表示) を切り替える
+      const toggleWeatherOverlay = () => {
         overlayOn = !overlayOn;
         localStorage.setItem('cb_wx_overlay', JSON.stringify(overlayOn));
         refreshWeather();
-      });
+      };
+      $('wx-band').addEventListener('click', toggleWeatherOverlay);
+      $('wx-band').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleWeatherOverlay(); } });
       // オーバーレイ中は、セルの空から天気の演出 (雲・雨・雪・風) を外し、朝焼け・夕焼けと夜の星空だけ残す
       const cellSkyWeather = () => {
         const w = getWeather();
@@ -3889,8 +3991,10 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       };
       const wxBandEl = $('wx-band');
       const updateWxBand = () => {
-        const w = overlayOn ? getWeather() : null;
-        wxBandEl.classList.toggle('is-on', !!w);
+        const w = getWeather();
+        wxBandEl.classList.toggle('is-tip', !!w); // 天気が取れていれば、先端だけ出す
+        wxBandEl.classList.toggle('is-on', !!w && overlayOn);
+        wxBandEl.setAttribute('aria-pressed', String(!!w && overlayOn));
         if (!w) return;
         const note = (w.rain.state === 'dry' ? '' : `${w.rain.text}`) + (w.wind && w.kind !== 'storm' && w.label !== '強風' ? `${w.rain.state === 'dry' ? '' : ' ・ '}強風` : '');
         wxBandEl.querySelector('.wx-band-icon').innerHTML = weatherIconSvg(w.kind, w.isDay);
@@ -4021,9 +4125,11 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
 
           let moonHtml = '';
           if (moonEvent && !isToday) {
-            moonHtml = (isMain && !isOtherMonth)
-              ? `<div class="moon-svg-badge" ${moonAttrs}><div class="moon-svg-container">${buildMoonSvgHtml(moonEvent.phase)}</div><span>${moonEvent.type}</span></div>`
-              : `<div class="moon-svg-pip" ${moonAttrs}>${buildMoonSvgHtml(moonEvent.phase)}</div>`;
+            // メインは前月・翌月の日 (前回・次回の新月・満月) も今月と同じバッジにし、今月以外は薄くする
+            const dim = isOtherMonth ? ' is-other' : '';
+            moonHtml = isMain
+              ? `<div class="moon-svg-badge${dim}" ${moonAttrs}><div class="moon-svg-container">${buildMoonSvgHtml(moonEvent.phase)}</div><span>${moonEvent.type}</span></div>`
+              : `<div class="moon-svg-pip${dim}" ${moonAttrs}>${buildMoonSvgHtml(moonEvent.phase)}</div>`;
           }
 
           let voidHtml = '';
@@ -4556,10 +4662,10 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       // 当日ウィンドウの曲線の図 (太陽の軌道と、背景の星空) を、そのまま拡大して見るための HTML
       app.getDayPlotHtml = () => {
         const now = getNow(), tc = document.querySelector('.main-calendar-matrix .matrix-cell.is-today'), wx = cellSkyWeather() || getWeather();
-        return `<div class="cd-dayplot" style="aspect-ratio:${tc && tc.offsetHeight ? `${tc.offsetWidth} / ${tc.offsetHeight}` : '1.86'}">${wx ? buildWeatherSkyHtml(wx) : ''}${buildSolarSvgHtml(now, true)}${buildSolarLabelsHtml(now)}</div><div class="day-axis cd-dayaxis">${['00', '06', '12', '18', '24'].map((h) => `<span>${h}</span>`).join('')}</div>`;
+        return `<div class="cd-dayplot" style="aspect-ratio:${tc && tc.offsetHeight ? `${tc.offsetWidth} / ${tc.offsetHeight}` : '1.86'}">${wx ? buildWeatherSkyHtml(wx) : ''}${buildSolarSvgHtml(now, true)}${buildHourTicksHtml(true)}</div>`; // メインの当日セルと同じ描画 (時刻の目盛りは図の中)
       };
       app.getNow = () => getNow(); // 窓の側 (別のブロック) からも、デバッグの日時指定を反映した今を使う
-      app.getSolarLabelsHtml = () => buildSolarLabelsHtml(getNow());
+      app.getSolarLabelsHtml = () => buildHourTicksHtml(true);
       app.getMiniCalendar = () => {
         const n = getNow(), y = n.getFullYear(), m = n.getMonth();
         return `<div class="tac-window"><div class="tac-window-header"><div><b class="goto-month">${monthCode(m)} ${y}</b></div>${buildDayCountHtml(y, m)}</div><div class="sub-calendar-matrix">${buildMonthMatrixHtml(y, m, false)}</div></div>`;
@@ -4580,6 +4686,9 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const daylightMin = Math.round((sun.set - sun.rise) / 60000);
         const season = getSunSeason(now);
         return {
+          titleLeft: `${monthCode(m)}/D${String(now.getDate()).padStart(2, '0')}`,
+          titleLeftSub: `/ ${MONTH_NAMES[m]} ${y}`,
+          stamp: `${formatDateKey(y, m, now.getDate())} ${formatTime(now)}:${String(now.getSeconds()).padStart(2, '0')}`,
           sunAlt: getSunAltitude(now),
           sunMaxAlt: sun.maxAlt,
           sunNoon: formatTime(sun.transit),
@@ -4700,7 +4809,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           const wxNow = getWeather();
           // 今日の太陽の軌道: 当日セル・当日ウィンドウと同じ図 (縦横比もメインのセルに合わせる)
           const tc = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
-          const dayPlot = `<div class="cd-dayplot" style="aspect-ratio:${tc && tc.offsetHeight ? `${tc.offsetWidth} / ${tc.offsetHeight}` : '1.86'}">${wxNow ? buildWeatherSkyHtml(wxNow) : ''}${buildSolarSvgHtml(now, true)}${buildSolarLabelsHtml(now)}</div><div class="day-axis cd-dayaxis">${['00', '06', '12', '18', '24'].map((h) => `<span>${h}</span>`).join('')}</div>`;
+          const dayPlot = `<div class="cd-dayplot" style="aspect-ratio:${tc && tc.offsetHeight ? `${tc.offsetWidth} / ${tc.offsetHeight}` : '1.86'}">${wxNow ? buildWeatherSkyHtml(wxNow) : ''}${buildSolarSvgHtml(now, true)}${buildHourTicksHtml(true)}</div>`;
           const visual = `${dayPlot}<svg class="cd-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
             <line x1="${x0}" y1="${Y(hi)}" x2="${x1}" y2="${Y(hi)}" class="guide" /><line x1="${x0}" y1="${Y(lo)}" x2="${x1}" y2="${Y(lo)}" class="guide" />
             <text x="${x0}" y="${Y(hi) - 4}" class="dim">${hiName} ${hi.toFixed(0)}°</text><text x="${x0}" y="${Y(lo) + 11}" class="dim">${loName} ${lo.toFixed(0)}°</text>
@@ -4721,7 +4830,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
               ['RANGE', `${loName} ${lo.toFixed(1)}° 〜 ${hiName} ${hi.toFixed(1)}° (今日は ${sunCard.percent.toFixed(1)}%)`],
               ['SUN', `↑${hm(today.rise)} ↓${hm(today.set)}`],
               ['DAYLIGHT', `${p2(Math.floor(len / 60))}:${p2(len % 60)} ・ 明日まで ${delta >= 0 ? '+' : '-'}${Math.floor(Math.abs(delta) / 60)}m${p2(Math.abs(delta) % 60)}s`],
-              ['SEASON', `${season.term} (λ${season.lambda.toFixed(1)}°)`],
+              ['SEASON', `節気: ${season.termYomi} (λ${season.lambda.toFixed(1)}°)`],
               ['NEXT TERM', `${season.nextTerm} ${p2(season.nextAt.getMonth() + 1)}.${p2(season.nextAt.getDate())} (IN ${season.nextIn}D)`]
             ]
           };
@@ -4827,6 +4936,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       let openedAt = 0;
       let openSource = null; // 開いた元の要素 (閉じるときに、ここへ縮んで戻る)
       let closing = null; // 閉じるアニメーション中のウィンドウ { el, timer }
+      let skyZoom = null; // 当日ウィンドウの図の拡大 (重ねて出す。当日ウィンドウとは別に閉じる)
       const place = (el, box) => Object.entries(box).forEach(([k, v]) => { el.style[k] = `${v}px`; });
       // 閉じ終わり: ウィンドウを消し、隠していたカードを戻す (次のウィンドウが開いていれば戻さない)
       const restoreCards = () => {
@@ -4842,6 +4952,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       };
       // 開くときの逆: タイトルバーが先に沈み、そのあと本体が元の位置と大きさへ縮む
       const closeWindow = (animate = true) => {
+        closeSkyZoom(false);
         clearInterval(clockTimer);
         finishClosing();
         const el = win;
@@ -4880,11 +4991,39 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         ellipse.setAttribute('rx', c.getAttribute('r') * scale * aspect);
         c.replaceWith(ellipse);
       });
+      // 夜空の星座名の重なりをなくす: 描いたあとに実際の寸法を測り、重なる名前を隠す。
+      //  惑星・月の名前は常に残す。星座名は図の中心に近いものを優先 (主要な星座は少し優先)。残した名前・惑星・月の点と重なるもの、図からはみ出すものは隠す
+      const declutterSkyNames = (root) => root.querySelectorAll('.weather-sky').forEach((sky) => {
+        const sr = sky.getBoundingClientRect();
+        const names = [...sky.querySelectorAll('.wx-cname')].filter((el) => getComputedStyle(el).display !== 'none');
+        if (!sr.width || !names.length) return;
+        names.forEach((el) => { el.style.visibility = ''; });
+        const pad = 3, cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
+        const hit = (a, b) => a.left < b.right + pad && a.right + pad > b.left && a.top < b.bottom + pad && a.bottom + pad > b.top;
+        const rect = (el) => el.getBoundingClientRect();
+        const isFixed = (el) => el.closest('.wx-planet, .wx-moon');
+        const placed = [...sky.querySelectorAll('.wx-planet, .wx-moon')].map(rect); // 惑星・月の点も避ける
+        names.filter(isFixed).forEach((el) => placed.push(rect(el)));
+        names.filter((el) => !isFixed(el)).map((el) => {
+          const r = rect(el), dx = ((r.left + r.right) / 2 - cx) / (sr.width / 2), dy = ((r.top + r.bottom) / 2 - cy) / (sr.height / 2);
+          return { el, r, score: Math.hypot(dx, dy) - (el.classList.contains('big') ? 0.3 : 0) };
+        }).sort((p, q) => p.score - q.score).forEach(({ el, r }) => {
+          const inside = r.left >= sr.left && r.right <= sr.right && r.top >= sr.top && r.bottom <= sr.bottom;
+          if (inside && !placed.some((b) => hit(r, b))) placed.push(r);
+          else el.style.visibility = 'hidden';
+        });
+      });
       // ヘッダーの日時の拡大: 今日に関する情報をまとめる。上段は図 (月・太陽の軌道・勤務・ボイド)、中段は進み具合、下段は文字情報
       const DAY_PAD = 14, DAY_GAP = 14;
       let keepUntil = 0; // 駅やボタンを押した直後の click は無視する (押した時点で中身を作り直すので、click の対象が外れて「ウィンドウの外をクリックした」と見なされ閉じてしまうため)
       const keepOpen = () => { keepUntil = Date.now() + 700; };
       const DAY_LEFT_W = 492; // 左の列 (カレンダー・当日セル・カード) の幅 + 余白
+      // 当日ウィンドウの図の太陽の大きさ (画面上の px)。拡大やカードの図は、これより大きくならないよう、同じ px にそろえる
+      const windowSunPx = () => {
+        const c = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
+        const aspect = c && c.offsetHeight ? c.offsetWidth / c.offsetHeight : 1.6;
+        return 1.4 * Math.round((DAY_LEFT_W - 12) / aspect);
+      };
       // 毎秒作り直す要素のアニメーションを、作り直す前の続きから見せる (全要素の位相を時計に合わせる)
       const syncPhase = (root) => root.querySelectorAll('*').forEach((el) => {
         const cs = getComputedStyle(el);
@@ -4893,12 +5032,11 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       });
       const fillDay = (width, height) => {
         if (!win) return;
-        if (document.activeElement?.classList?.contains('sub-sel') && win.contains(document.activeElement)) { win.querySelector('.today-window-clock').textContent = app.getToday().timeSec; return; } // プルダウンを操作中は作り直さない
         const today = app.getToday();
         const { work, day, month, year, moon } = app.cards;
         const period = app.getPeriod();
-        win.querySelector('.today-window-tab').textContent = `${today.month}.${today.day}`;
-        win.querySelector('.today-window-clock').textContent = today.timeSec;
+        { const tab = win.querySelector('.today-window-tab'); tab.textContent = today.titleLeft; const sp = document.createElement('span'); sp.className = 'today-window-month'; sp.textContent = today.titleLeftSub; tab.appendChild(sp); }
+        win.querySelector('.today-window-clock').textContent = today.stamp;
         win.querySelector('.today-window-date').textContent = today.weekday;
         const body = win.querySelector('.today-window-body');
         const scrollTop = body.querySelector('.day-detail')?.scrollTop || 0; // 毎秒作り直すので、スクロール位置を戻す
@@ -4915,7 +5053,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const cellSrc = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         // 当日セルの高さ: カレンダーの下の残りいっぱい (窓の高さに合わせる)
         // 太陽の軌道の図は縦横別々に引き伸ばされるので、曲線の形 (山の曲がり方) をメインのセルと同じにするには、縦横比を同じにする
-        const cellW = DAY_LEFT_W - 24, cellAspect = cellSrc && cellSrc.offsetHeight ? cellSrc.offsetWidth / cellSrc.offsetHeight : 1.6;
+        const cellW = DAY_LEFT_W - 12, cellAspect = cellSrc && cellSrc.offsetHeight ? cellSrc.offsetWidth / cellSrc.offsetHeight : 1.6;
         const DAY_CELL_H = Math.round(cellW / cellAspect);
         const cellBox = make(left, 'div', 'main-calendar-matrix win-cell');
         cellBox.style.height = `${DAY_CELL_H}px`;
@@ -4941,10 +5079,9 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           }
           // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる (セルの寸法は固定)
           const svgBg = cellBox.querySelector('.solar-telemetry-bg');
-          if (svgBg) roundSun(svgBg, DAY_CELL_H / cellW, 1.8);
+          if (svgBg) roundSun(svgBg, DAY_CELL_H / cellW, 1.4);
+          declutterSkyNames(cellBox);
         }
-        const axis = make(left, 'div', 'day-axis');
-        ['00', '06', '12', '18', '24'].forEach((h) => make(axis, 'span', '', h));
         syncPhase(left);
         const wrap = make(layout, 'div', `day-detail${narrow ? ' is-narrow' : ''}`);
 
@@ -4974,7 +5111,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const sunBox = make(hero, 'div', 'day-moon day-sun');
         sunBox.innerHTML = today.sunDial; // アプリ内で組み立てた SVG
         make(sunBox, 'div', 'day-moon-age', `ALT ${Math.round(today.sunAlt)}°`);
-        make(sunBox, 'div', 'day-moon-name', season.term);
+        make(sunBox, 'div', 'day-moon-name', `節気: ${season.termYomi}`);
         make(sunBox, 'div', 'day-moon-next', `${season.nextTerm} IN ${season.nextIn}D`);
 
         // ---- 中段: 勤務・日・月・年の進み具合 ----
@@ -5007,7 +5144,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           ]],
           ['SUN / MOON', [
             ['ALT', `NOW ${today.sunAlt.toFixed(1)}° ・ MAX ${today.sunMaxAlt.toFixed(1)}° (${today.sunNoon})`],
-            ['SEASON', `${season.term} (λ${season.lambda.toFixed(1)}°) → ${season.nextTerm} ${season.nextDate}`],
+            ['SEASON', `節気: ${season.termYomi} (λ${season.lambda.toFixed(1)}°) → ${season.nextTerm} ${season.nextDate}`],
             ['DAYLIGHT', today.daylight]
           ]]
         ];
@@ -5027,14 +5164,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         if (sub) {
           const box = make(wrap, 'div', 'day-subway');
           const head = make(box, 'div', 'day-sec', 'SUBWAY ・ 仙台市地下鉄南北線');
-          const tg = make(head, 'span', 'sub-target');
-          make(tg, 'span', '', '基準駅');
-          const sel = make(tg, 'select', 'sub-sel');
-          sub.stations.forEach((x) => { const o = make(sel, 'option', '', x.hasTT ? x.name : `${x.name} (時刻表なし)`); o.value = x.id; o.disabled = !x.hasTT; });
-          sel.value = sub.station.id;
-          sel.addEventListener('pointerdown', keepOpen);
-          sel.addEventListener('change', () => { keepOpen(); app.setSubwayStation(sel.value); sel.blur(); fillDay(width, height); });
-          make(head, 'span', 'sub-note', '会社・自宅の駅は CFG');
+          make(head, 'span', 'sub-note', '駅をクリックで基準駅を選択 ・ 会社・自宅の駅は CFG');
           const last = sub.stations.length - 1;
           const left = (i) => `${3 + 94 * i / last}%`;
           const track = make(box, 'div', 'sub-track');
@@ -5128,8 +5258,9 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         // SUN カードの当日の図: 縦横別々に引き伸ばされるので、太陽の丸を楕円で打ち消して真円に見せる
         visualEl.querySelectorAll('.cd-dayplot').forEach((pl) => {
           const svg = pl.querySelector('.solar-telemetry-bg');
-          if (svg && pl.offsetWidth && pl.offsetHeight) roundSun(svg, pl.offsetHeight / pl.offsetWidth, 1.8);
+          if (svg && pl.offsetWidth && pl.offsetHeight) roundSun(svg, pl.offsetHeight / pl.offsetWidth, windowSunPx() / pl.offsetHeight);
         });
+        declutterSkyNames(visualEl);
         // 窓は毎秒つくり直すので、天気の動きが頭に戻らないよう、時計に合わせて位相をそろえる
         visualEl.querySelectorAll('.weather-sky, .weather-sky *').forEach((el) => {
           const d = parseFloat(getComputedStyle(el).animationDelay) || 0;
@@ -5202,6 +5333,8 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       // ウィンドウの中を押した直後は、毎秒の作り直しで click の対象が外れても「外のクリック」と見なさない
       document.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.today-window')) keepUntil = Date.now() + 700; }, true);
       document.addEventListener('click', (e) => {
+        // 当日ウィンドウの図の拡大が開いているときは、どこをクリックしても、その拡大図だけを閉じる (当日ウィンドウは残す)
+        if (skyZoom) { e.skyHandled = true; closeSkyZoom(); return; }
         if (Date.now() < keepUntil) return;
         if (e.target.closest('.os-floating-window, .debug-toggle-btn')) { win?.refresh?.(); return; }
         // 開いている間は、ウィンドウの外をクリックしたときだけ閉じる (中は操作できる。閉じるのはタイトルバー右端のボタンでも)
@@ -5222,32 +5355,57 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         // 拡大中は元のカードを隠し、カード自体が大きくなったように見せる
         if (card) card.style.visibility = 'hidden';
       });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWindow(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (skyZoom) closeSkyZoom(); else closeWindow(); } });
       window.addEventListener('resize', () => closeWindow(false));
       // 当日ウィンドウの曲線の図 (太陽の軌道) をクリックすると、その背景の星空 (星座・惑星・月) を大きく見るウィンドウを開く
-      const fillSky = () => {
-        if (!win) return;
-        const n = app.getNow(), key = `${n.getHours()}:${n.getMinutes()}`;
-        win.querySelector('.today-window-tab').textContent = 'SKY';
-        win.querySelector('.today-window-clock').textContent = formatTimeShort(n);
-        win.querySelector('.today-window-date').textContent = app.getToday().weekday;
-        const body = win.querySelector('.today-window-body');
-        if (body.dataset.key === key) return; // 毎秒は作り直さない (星のまたたきが途切れるため)。星空は1分ごとに更新
-        body.dataset.key = key;
-        body.replaceChildren();
-        const box = make(body, 'div', 'sky-big');
-        box.innerHTML = app.getDayPlotHtml(); // アプリ内で組み立てた HTML (当日ウィンドウの曲線の図と同じもの)
-        // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる (作り直すたびに必要)
-        const pl = box.querySelector('.cd-dayplot'), svg = pl?.querySelector('.solar-telemetry-bg');
-        if (svg && pl.offsetWidth && pl.offsetHeight) roundSun(svg, pl.offsetHeight / pl.offsetWidth, 1.8);
+      // 図だけが、元の位置から大きく広がって重なる (タイトルバーなし)。閉じるときは図だけが元の位置へ縮み、当日ウィンドウは残る
+      const SKY_ZOOM_MS = 280;
+      const closeSkyZoom = (animate = true) => {
+        const z = skyZoom;
+        if (!z) return;
+        skyZoom = null;
+        clearInterval(z.tick);
+        const src = document.querySelector('.today-window .win-cell');
+        const r = src ? src.getBoundingClientRect() : z.from;
+        if (!animate || !r.width) { z.el.remove(); return; }
+        z.el.style.transform = `translate(${r.left - z.left}px, ${r.top - z.top}px) scale(${r.width / z.width})`;
+        setTimeout(() => z.el.remove(), SKY_ZOOM_MS + 40);
       };
-      const formatTimeShort = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const openSkyZoom = (source) => {
+        if (skyZoom) return;
+        const from = source.getBoundingClientRect();
+        const el = document.body.appendChild(document.createElement('div'));
+        el.className = 'sky-zoom';
+        const box = make(el, 'div', 'sky-big');
+        const width = Math.min(980, window.innerWidth - 24);
+        el.style.width = `${width}px`;
+        let lastKey = '';
+        const build = () => {
+          const n = app.getNow(), key = `${n.getHours()}:${n.getMinutes()}`;
+          if (key === lastKey) return; // 毎秒は作り直さない (星のまたたきが途切れるため)。星空は1分ごとに更新
+          lastKey = key;
+          box.innerHTML = app.getDayPlotHtml(); // アプリ内で組み立てた HTML (当日ウィンドウの曲線の図と同じもの)
+          // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる (作り直すたびに必要)
+          const pl = box.querySelector('.cd-dayplot'), svg = pl?.querySelector('.solar-telemetry-bg');
+          if (svg && pl.offsetWidth && pl.offsetHeight) roundSun(svg, pl.offsetHeight / pl.offsetWidth, windowSunPx() / pl.offsetHeight);
+          declutterSkyNames(box);
+        };
+        build();
+        const height = el.offsetHeight;
+        const left = Math.round((window.innerWidth - width) / 2), top = Math.max(12, Math.round((window.innerHeight - height) / 2));
+        el.style.left = `${left}px`; el.style.top = `${top}px`;
+        // 元の図の位置と大きさから始めて、中央へ広げる
+        el.style.transition = 'none';
+        el.style.transform = `translate(${from.left - left}px, ${from.top - top}px) scale(${from.width / width})`;
+        el.getBoundingClientRect();
+        el.style.transition = '';
+        el.style.transform = 'none';
+        skyZoom = { el, left, top, width, from, tick: setInterval(build, 1000) };
+      };
       document.addEventListener('click', (e) => {
+        if (e.skyHandled) return; // 同じクリックで拡大図を閉じたときは、開き直さない
         const plot = e.target.closest?.('.today-window .win-cell');
-        if (!plot) return;
-        const cell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
-        closeWindow(false);
-        openWindow(cell || document.body, fillSky, 980, 596, 'center');
+        if (plot) openSkyZoom(plot);
       });
     })();
 
