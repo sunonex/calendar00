@@ -1141,20 +1141,20 @@
     /* 天気オーバーレイ中: 画面右端から出る黒い帯に、天気の情報を出す */
     /* 右端の帯 (天気・デバッグ): 長さをそろえ、下がデバッグ、その上が天気。どちらも先端だけを出し、クリックで伸びる */
     :root { --band-w: 300px; --band-h: 76px; }
-    #dbg-band { position: fixed; right: 0; bottom: 44px; z-index: 56; width: var(--band-w); height: var(--band-h); box-sizing: border-box; display: flex; align-items: center; padding: 0 40px 0 44px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; cursor: pointer; transform: translateX(calc(100% - 26px)); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    /* 2 本の帯に共通の見た目。位置・中の並び・出し入れだけを、それぞれで指定する */
+    #dbg-band, #wx-band { position: fixed; right: 0; z-index: 56; width: var(--band-w); height: var(--band-h); box-sizing: border-box; align-items: center; padding: 0 40px 0 44px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    :root:not([data-theme="dark"]) :is(#dbg-band, #wx-band) { background: rgba(0, 0, 0, 0.72); } /* ライトは下の白が透けて文字が沈むので濃くする */
+    #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #cfcfcf; background: #000; user-select: none; }
+    body.debug-active #dbg-band .dbg-band-tag, #wx-band.is-on .wx-band-tag { color: #fff; }
+    #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - 26px)); }
     body.debug-active #dbg-band { transform: translateX(0); }
-    #dbg-band .dbg-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #cfcfcf; background: #000; user-select: none; }
-    body.debug-active #dbg-band .dbg-band-tag { color: #fff; }
     #dbg-band .dbg-band-text { font-size: 1.7rem; font-weight: 700; letter-spacing: 4px; white-space: nowrap; }
     body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
-    #wx-band { position: fixed; right: 0; bottom: calc(44px + var(--band-h) + 6px); width: var(--band-w); height: var(--band-h); z-index: 56; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 14px; row-gap: 0; padding: 0 40px 0 44px; box-sizing: border-box; align-content: center; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; pointer-events: none; transform: translateX(105%); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);  }
-    :root:not([data-theme="dark"]) #wx-band { background: rgba(0, 0, 0, 0.72); } /* ライトは下の白が透けて文字が沈むので濃くする */
+    #wx-band { bottom: calc(44px + var(--band-h) + 6px); display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; row-gap: 0; align-content: center; pointer-events: none; transform: translateX(105%); }
     /* 天気が取れているあいだは、先端だけを右端に出す (OFF)。クリックで伸びて、天気の演出が始まる (ON) */
     #wx-band.is-tip { transform: translateX(calc(100% - 26px)); pointer-events: auto; cursor: pointer; }
     #wx-band.is-on { transform: translateX(0); }
-    #wx-band .wx-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #cfcfcf; background: #000; user-select: none; }
-    #wx-band.is-on .wx-band-tag { color: #fff; }
     #wx-band .wx-band-icon { grid-row: 1 / 3; } #wx-band .wx-band-note { grid-column: 2 / 4; }
     #wx-band .wx-band-icon svg { display: block; width: 30px; height: 30px; }
     #wx-band .wx-band-temp { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.5px; }
