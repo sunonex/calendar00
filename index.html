@@ -2765,7 +2765,7 @@
         const altMax = Math.max(...solsticeAlts);
         const sunPct = altMax > altMin ? clamp(((sun.maxAlt - altMin) / (altMax - altMin)) * 100) : 0;
         // 目盛りは二十四節気を冬至から数えて24個。印が今の節気
-        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm} IN ${season.nextIn}D`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
+        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm}まであと${season.nextIn}日`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
         $('card-sun').title = `南中高度 ${sun.maxAlt.toFixed(1)}° (冬至 ${altMin.toFixed(1)}° 〜 夏至 ${altMax.toFixed(1)}°)`;
 
         const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
@@ -4831,7 +4831,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
               ['SUN', `↑${hm(today.rise)} ↓${hm(today.set)}`],
               ['DAYLIGHT', `${p2(Math.floor(len / 60))}:${p2(len % 60)} ・ 明日まで ${delta >= 0 ? '+' : '-'}${Math.floor(Math.abs(delta) / 60)}m${p2(Math.abs(delta) % 60)}s`],
               ['SEASON', `節気: ${season.termYomi} (λ${season.lambda.toFixed(1)}°)`],
-              ['NEXT TERM', `${season.nextTerm} ${p2(season.nextAt.getMonth() + 1)}.${p2(season.nextAt.getDate())} (IN ${season.nextIn}D)`]
+              ['NEXT TERM', `${season.nextTerm} ${p2(season.nextAt.getMonth() + 1)}.${p2(season.nextAt.getDate())} (あと${season.nextIn}日)`]
             ]
           };
         }
@@ -5112,7 +5112,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         sunBox.innerHTML = today.sunDial; // アプリ内で組み立てた SVG
         make(sunBox, 'div', 'day-moon-age', `ALT ${Math.round(today.sunAlt)}°`);
         make(sunBox, 'div', 'day-moon-name', `節気: ${season.termYomi}`);
-        make(sunBox, 'div', 'day-moon-next', `${season.nextTerm} IN ${season.nextIn}D`);
+        make(sunBox, 'div', 'day-moon-next', `${season.nextTerm}まであと${season.nextIn}日`);
 
         // ---- 中段: 勤務・日・月・年の進み具合 ----
         const bars = make(wrap, 'div', 'day-bars');
