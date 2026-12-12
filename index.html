@@ -2704,12 +2704,15 @@
 
       // 空の層。粒の位置は決まった乱数で並べるので、同じ天気なら同じ見た目になる
       // 積もった雪と雪だるま。量は4段階で、盛り上がりと雪だるまの埋まり具合に出る
-      const buildSnowGroundHtml = (level) => {
-        const g = [10, 17, 27, 40][level - 1];
+      const buildSnowGroundHtml = (level, sunAlt) => {
+        // 昼は太陽の高さ (%≒度) より上に積もりも雪だるまも出さない。低い冬の太陽ほど、積雪は控えめに見せる
+        const limit = sunAlt > 0 ? Math.max(sunAlt, 12) : 100;
+        const g = [10, 17, 27, 40][level - 1] * Math.min(1, (limit - 6) * 0.8 / 40);
+        const manH = Math.max(26, Math.min(46, limit - g * 0.6 - 4));
         // 線は使わない (太陽の軌道の線と見分けがつかなくなる)。面の色の違いだけで、ゆるやかな起伏の雪面にする
-        const ground = `<svg class="wx-ground" style="height:${g}%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxSnowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bccee6"/></linearGradient></defs><path d="M0 22Q12 4 26 16T54 12T80 18T100 10V100H0Z" fill="url(#wxSnowG)"/><path d="M0 60Q20 44 42 54T100 46V100H0Z" fill="#d3e0f1" opacity=".85"/></svg>`;
+        const ground = `<svg class="wx-ground" style="height:${g}%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wxSnowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3fa"/></linearGradient></defs><path d="M0 22Q12 4 26 16T54 12T80 18T100 10V100H0Z" fill="url(#wxSnowG)"/><path d="M0 60Q20 44 42 54T100 46V100H0Z" fill="#ffffff" opacity=".9"/></svg>`;
         // 雪だるま: 縁取りなし。白い体に、影の側だけ青みを足して丸みを出す
-        const man = level >= 2 ? `<svg class="wx-snowman" style="bottom:calc(${g}% * 0.6)" viewBox="0 0 24 34" aria-hidden="true"><path d="M5.5 19L1.5 14.5M18.5 19l4-4.5" stroke="#555" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="26" r="7.5" fill="#fff"/><circle cx="12" cy="15.5" r="5.5" fill="#fff"/><circle cx="12" cy="7.5" r="4.2" fill="#fff"/><path d="M12 33.5a7.5 7.5 0 0 0 7.2-9.7A7.5 7.5 0 0 1 12 33.5z" fill="#d3d6db"/><path d="M15.4 17.8a5.5 5.5 0 0 0 1.6-5 5.5 5.5 0 0 1-1.6 5z" fill="#d3d6db"/><path d="M8.6 12.2c2 1.4 4.8 1.4 6.8 0l.5 1.8c-2.4 1.6-5.4 1.6-7.8 0z" fill="#555"/><path d="M12 7.6l4.4 1.1-4.4.9z" fill="#888"/><circle cx="10.4" cy="6.4" r=".7" fill="#2b2f36"/><circle cx="13.6" cy="6.4" r=".7" fill="#2b2f36"/></svg>` : '';
+        const man = level >= 2 ? `<svg class="wx-snowman" style="bottom:calc(${g}% * 0.6);height:${manH.toFixed(0)}%" viewBox="0 0 24 34" aria-hidden="true"><path d="M5.5 19L1.5 14.5M18.5 19l4-4.5" stroke="#555" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="26" r="7.5" fill="#fff"/><circle cx="12" cy="15.5" r="5.5" fill="#fff"/><circle cx="12" cy="7.5" r="4.2" fill="#fff"/><path d="M12 33.5a7.5 7.5 0 0 0 7.2-9.7A7.5 7.5 0 0 1 12 33.5z" fill="#d3d6db"/><path d="M15.4 17.8a5.5 5.5 0 0 0 1.6-5 5.5 5.5 0 0 1-1.6 5z" fill="#d3d6db"/><path d="M8.6 12.2c2 1.4 4.8 1.4 6.8 0l.5 1.8c-2.4 1.6-5.4 1.6-7.8 0z" fill="#555"/><path d="M12 7.6l4.4 1.1-4.4.9z" fill="#888"/><circle cx="10.4" cy="6.4" r=".7" fill="#2b2f36"/><circle cx="13.6" cy="6.4" r=".7" fill="#2b2f36"/></svg>` : '';
         return ground + man;
       };
       /* ===== 空の天文 (朝焼け・夕焼けと、観測地から見える星空) ===== */
@@ -2800,21 +2803,33 @@
       // 強風: 横に走る風のすじ、空全体に散って流れる葉、地面で大きくしなる木。風の強さ (1=強風 2=暴風) で速さとしなりが変わる
       const buildWindHtml = (level) => {
         const rnd = (i, k) => { const x = Math.sin(i * 39.3468 + k * 11.135) * 24634.6345; return x - Math.floor(x); };
+        // 季節: 春=花 (淡い樹冠に白い花、白い花びらが舞う) 夏=濃い緑 秋=まばらな樹冠と多めの落ち葉 冬=葉のない枝 (南半球は半年ずらす)
+        const month = (getNow().getMonth() + (OBSERVER.lat < 0 ? 6 : 0)) % 12;
+        const season = month >= 2 && month <= 4 ? 'spring' : month <= 7 && month >= 5 ? 'summer' : month >= 8 && month <= 10 ? 'autumn' : 'winter';
         const streaks = Array.from({ length: 6 }, (_, i) => `<i class="wx-streak" style="top:${(8 + rnd(i, 1) * 62).toFixed(0)}%;width:${(18 + rnd(i, 2) * 22).toFixed(0)}%;animation-delay:-${(rnd(i, 3) * 2).toFixed(2)}s"></i>`).join('');
-        const leafColors = ['#444', '#666', '#888', '#555', '#777'];
-        const leaves = Array.from({ length: level * 6 + 6 }, (_, i) => {
+        const leafColors = { spring: ['#fff', '#f2f2f2', '#e6e6e6'], summer: ['#444', '#555', '#666'], autumn: ['#666', '#888', '#555', '#777', '#999'], winter: ['#777', '#999'] }[season];
+        const leafCount = Math.round((level * 6 + 6) * { spring: 1.3, summer: 0.5, autumn: 1.2, winter: 0.35 }[season]);
+        const leaves = Array.from({ length: leafCount }, (_, i) => {
           const d = (level === 2 ? 1.6 : 3.2) * (0.7 + rnd(i, 6) * 0.9); // 葉ごとに速さを変える
-          const size = 4 + rnd(i, 7) * 4;
-          return `<i class="wx-leaf" style="top:${(4 + rnd(i, 4) * 88).toFixed(0)}%;width:${size.toFixed(1)}px;height:${(size * 0.6).toFixed(1)}px;background:${leafColors[i % leafColors.length]};--d:${d.toFixed(2)}s;animation-delay:-${(rnd(i, 5) * 6).toFixed(2)}s"></i>`;
+          const size = season === 'spring' ? 3 + rnd(i, 7) * 2.5 : 4 + rnd(i, 7) * 4;
+          const shape = season === 'spring' ? `width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;border-radius:50%;box-shadow:0 0 1px #777;` : `width:${size.toFixed(1)}px;height:${(size * 0.6).toFixed(1)}px;`;
+          return `<i class="wx-leaf" style="top:${(4 + rnd(i, 4) * 88).toFixed(0)}%;${shape}background:${leafColors[i % leafColors.length]};--d:${d.toFixed(2)}s;animation-delay:-${(rnd(i, 5) * 6).toFixed(2)}s"></i>`;
         }).join('');
-        // 木: 先細りの幹と枝、明暗2色の葉の塊 (広葉樹)、段になった針葉樹
+        const trunk = '<path d="M14 48c.6-7 .8-12 .4-19h3.2c-.4 7 0 12 .6 19z" fill="#404040"/><path d="M15.6 36l-6-7M16.4 33l6-8" stroke="#404040" stroke-width="1.6" fill="none"/>';
+        const crown = {
+          spring: '<g fill="#cfcfcf"><circle cx="16" cy="14" r="10"/><circle cx="8" cy="22" r="7"/><circle cx="24" cy="22" r="7"/><circle cx="16" cy="25" r="8"/></g><g fill="#fff"><circle cx="19" cy="10" r="3"/><circle cx="11" cy="16" r="2.6"/><circle cx="24" cy="19" r="2.4"/><circle cx="16" cy="21" r="2.6"/><circle cx="8" cy="24" r="2.2"/><circle cx="14" cy="8" r="2"/><circle cx="21" cy="25" r="2.2"/></g>',
+          summer: '<g fill="#3c3c3c"><circle cx="16" cy="14" r="10"/><circle cx="8" cy="22" r="7"/><circle cx="24" cy="22" r="7"/><circle cx="16" cy="25" r="8"/></g><g fill="#6a6a6a"><circle cx="19" cy="10" r="6"/><circle cx="11" cy="17" r="4.5"/><circle cx="25" cy="19" r="4"/><circle cx="17" cy="22" r="4"/></g>',
+          autumn: '<g fill="#777" opacity=".85"><circle cx="16" cy="14" r="8"/><circle cx="8" cy="22" r="5"/><circle cx="24" cy="21" r="5.5"/></g><g fill="#aaa"><circle cx="18" cy="11" r="3.6"/><circle cx="10" cy="20" r="3"/><circle cx="24" cy="19" r="3"/></g>',
+          winter: '<g stroke="#404040" stroke-width="1.1" fill="none" stroke-linecap="round"><path d="M16 29V10M16 22l-7-9M16 19l8-8M16 14l-4-8M16 12l5-7M9 13l-3-1M24 11l3-2M12 6l-2-3M21 5l2-3"/></g><g stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M9 13l-3-1M24 11l3-2M12 6l-2-3M21 5l2-3"/></g>'
+        }[season];
+        // 木: 先細りの幹と枝に、季節の樹冠。針葉樹は常緑 (冬は雪をのせる)
         const tree = (left, h, pine) => `<svg class="wx-tree" style="left:${left}%;height:${h}%" viewBox="0 0 32 48" aria-hidden="true">${pine
-          ? `<path d="M15 48l.6-10h.8l.6 10z" fill="#3a3a3a"/><g fill="#3c3c3c"><path d="M16 2l9 14H7z"/><path d="M16 10l11 15H5z"/><path d="M16 19l13 17H3z"/></g><g fill="#666"><path d="M16 2l4 6-4 1z"/><path d="M16 10l5 7-5 1z"/><path d="M16 19l6 8-6 1z"/></g>`
-          : `<path d="M14 48c.6-7 .8-12 .4-19h3.2c-.4 7 0 12 .6 19z" fill="#404040"/><path d="M15.6 36l-6-7M16.4 33l6-8" stroke="#404040" stroke-width="1.6" fill="none"/><g fill="#3c3c3c"><circle cx="16" cy="14" r="10"/><circle cx="8" cy="22" r="7"/><circle cx="24" cy="22" r="7"/><circle cx="16" cy="25" r="8"/></g><g fill="#6a6a6a"><circle cx="19" cy="10" r="6"/><circle cx="11" cy="17" r="4.5"/><circle cx="25" cy="19" r="4"/><circle cx="17" cy="22" r="4"/></g>`}</svg>`;
+          ? `<path d="M15 48l.6-10h.8l.6 10z" fill="#3a3a3a"/><g fill="#3c3c3c"><path d="M16 2l9 14H7z"/><path d="M16 10l11 15H5z"/><path d="M16 19l13 17H3z"/></g><g fill="${season === 'winter' ? '#fff' : '#666'}"><path d="M16 2l4 6-4 1z"/><path d="M16 10l5 7-5 1z"/><path d="M16 19l6 8-6 1z"/></g>`
+          : trunk + crown}</svg>`;
         return `<div class="wx-wind" data-lv="${level}">${streaks}${leaves}${tree(7, 58)}${tree(38, 36, true)}${tree(74, 46)}</div>`;
       };
       // 空を描き直す条件: 天気・風・昼夜と、焼け色の濃さ、星空 (10分ごとに回る)
-      const skySig = (w) => `${w.kind}${w.snow}${w.wind}${w.isDay}|${w.sky.dawn ? 'a' : 'p'}${Math.round(w.sky.glow * 6)}|${w.sky.dark > 0 ? `${Math.round(w.sky.dark * 4)}-${Math.floor(getNow().getTime() / 600000)}` : 0}`;
+      const skySig = (w) => `${w.kind}${w.snow}${w.wind}${w.isDay}${getNow().getMonth()}|${w.sky.dawn ? 'a' : 'p'}${Math.round(w.sky.glow * 6)}|${w.sky.dark > 0 ? `${Math.round(w.sky.dark * 4)}-${Math.floor(getNow().getTime() / 600000)}` : 0}`;
       const buildSkyAstroHtml = (w) => {
         const a = w.sky;
         const open = w.kind === 'clear' || w.kind === 'partly';
@@ -2844,7 +2859,7 @@
             : `left:${(rnd(i, 1) * 100).toFixed(1)}%;animation-delay:-${(rnd(i, 2) * 5).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s`;
           return `<i style="${style}"></i>`;
         }).join('') : '';
-        return `<div class="weather-sky" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-sig="${skySig(w)}" aria-hidden="true"><div class="wx-clouds"><b></b><b></b><b></b></div><div class="wx-fall">${fall}</div><div class="wx-flash"></div>${buildSkyAstroHtml(w)}${w.wind ? buildWindHtml(w.wind) : ''}${w.kind === 'snow' ? buildSnowGroundHtml(w.snow) : ''}</div>`;
+        return `<div class="weather-sky" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-sig="${skySig(w)}" aria-hidden="true"><div class="wx-clouds"><b></b><b></b><b></b></div><div class="wx-fall">${fall}</div><div class="wx-flash"></div>${buildSkyAstroHtml(w)}${w.wind ? buildWindHtml(w.wind) : ''}${w.kind === 'snow' ? buildSnowGroundHtml(w.snow, w.sky.alt) : ''}</div>`;
       };
 
       const applyWeatherSky = () => {
