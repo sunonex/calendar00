@@ -14,6 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
   <style>
+    /* 当日セルの浮かび上がり量。em のままだと、使う場所 (文字が小さい VOID の帯など) の文字サイズで値が変わってずれるので、
+       <length> として登録し、セルの上で px に確定させる (CFG の --today-float-offset を元に、セルごとに計算する) */
+    @property --today-offset { syntax: '<length>'; inherits: true; initial-value: 0px; }
     :root {
 
       /* 影の濃さ (テーマの --window-shadow が参照) */
@@ -28,17 +31,18 @@
       --solar-shadow-ambient: rgba(15, 23, 42, 0.10);
 
       /* 動的レイアウト・サイズ制御用変数 */
-      --viewport-width-vw: 82vw;
-      --viewport-max-width: 1400px;
+      --viewport-width-vw: 96vw;
+      --viewport-max-width: 1800px;
       --header-height-multiplier: 1.0;
       --telemetry-height-multiplier: 1.0;
       --footer-height-multiplier: 1.0;
       --today-float-offset: 0.45em;
-      --side-column-width: 22.5%;
-      --cell-day-font-size: 2.0rem;
-      --sub-cell-day-font-size: 1.0rem;
+      --today-scale: 1.2;
+      --side-column-width: 19%;
+      --cell-day-font-size: 1.5rem;
+      --sub-cell-day-font-size: 0.65rem;
       --year-cell-day-font-size: 0.85rem;
-      --cell-day-font-weight: 400;
+      --cell-day-font-weight: 300;
     }
 
     [data-theme="dark"] {
@@ -141,6 +145,7 @@
       display: flex;
       align-items: baseline;
       gap: 6px;
+      cursor: crosshair;
     }
     .clock-day-tag {
       font-size: 0.72rem;
@@ -272,8 +277,8 @@
     .main-calendar-matrix .matrix-cell.is-today::before {
       content: '';
       position: absolute;
-      top: calc(-1 * var(--today-float-offset)); left: calc(-1 * var(--today-float-offset));
-      right: var(--today-float-offset); bottom: var(--today-float-offset);
+      top: calc(-1 * var(--today-offset)); left: calc(-1 * var(--today-offset));
+      right: var(--today-offset); bottom: var(--today-offset);
       z-index: 1; pointer-events: none;
     }
     [data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
@@ -283,7 +288,7 @@
     .main-calendar-matrix .matrix-cell.is-today .cell-header,
     .main-calendar-matrix .matrix-cell.is-today .moon-svg-badge,
     .main-calendar-matrix .matrix-cell.is-today .solar-telemetry-bg {
-      transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset)));
+      transform: translate(calc(-1 * var(--today-offset)), calc(-1 * var(--today-offset)));
     }
     .main-calendar-matrix .matrix-cell.is-today .day-num { 
       background: var(--today-badge-bg); 
@@ -377,13 +382,14 @@
 
     /* OS Windows (Debug / Config)共通スタイル */
     .os-floating-window {
-      display: none; position: fixed; top: 60px; width: 420px;
+      display: none; position: fixed; top: 60px; width: min(420px, calc(100vw - 16px));
       background: var(--bg-window); 
       z-index: 9999; font-family: inherit; font-size: 0.72rem; user-select: none;
     }
     .os-win-header {
       padding: 6px 10px;
       cursor: crosshair; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+      touch-action: none; /* タッチでもドラッグできるように */
     }
     .os-win-close {
       background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;
@@ -405,8 +411,10 @@
     #cfg-rows { display: flex; flex-direction: column; gap: 8px; }
 
 
-    #debug-window { left: calc(50% - 220px); }
-    #config-window { left: calc(50% + 15px); }
+    /* 2枚を並べて開いても重ならない位置。狭い画面では左端に寄せる (ドラッグで動かせる) */
+    #debug-window { left: calc(50% - 425px); }
+    #config-window { left: calc(50% + 5px); }
+    @media (max-width: 900px) { #debug-window, #config-window { left: 8px; } }
     .os-note { font-size: 0.65rem; color: var(--accent-gray); line-height: 1.3; }
     .os-stack { display: flex; flex-direction: column; gap: 4px; }
     .os-label { color: var(--text-sub); }
@@ -575,7 +583,7 @@
     /* 発光モニター */
     body { background: var(--paper); font-weight: 400; }
 
-    .screen-top-taskbar { clip-path: none; height: calc(44px * var(--header-height-multiplier)); min-height: 34px; align-items: center; margin-bottom: 10px; }
+    .screen-top-taskbar { clip-path: none; height: calc(38px * var(--header-height-multiplier)); align-items: center; margin-bottom: 10px; }
     .taskbar-left { height: auto; font-size: 0.75rem; letter-spacing: 2px; }
     .status-indicator { box-shadow: none; }
     .header-btn { border-radius: 4px 4px 0 0; }
@@ -594,7 +602,6 @@
     .tactical-viewport { margin-bottom: 12px; }
     .tac-window-header { padding: 2px 8px; font-size: 0.7rem; font-weight: 500; letter-spacing: 2px; }
     .matrix-th { font-weight: 500 !important; letter-spacing: 1px; }
-    .sub-calendar-matrix .day-num, .year-month-window .day-num { font-weight: 400 !important; }
     .main-calendar-matrix .cell-tag { font-weight: 400; font-size: 0.65rem; }
 
     /* 祝日は薄いグレーのベタ塗り */
@@ -611,7 +618,7 @@
     .event-row { display: flex; gap: 10px; border-bottom: 1px solid var(--hair); padding: 2px 0; white-space: nowrap; }
 
     /* 下端: 年間タイムライン */
-    .screen-bottom-taskbar { height: 36px; font-size: 0.68rem; font-weight: 400; gap: 18px; }
+    .screen-bottom-taskbar { height: calc(30px * var(--footer-height-multiplier)); font-size: 0.68rem; font-weight: 400; gap: 18px; }
     .footer-left-status { font-weight: 500; }
     .side-windows-column .event-window { display: flex; }
     .timeline { flex: 1; position: relative; height: 22px; display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 1px solid var(--line);
@@ -643,7 +650,7 @@
     .matrix-th, .matrix-th.weekend { background: var(--solid) !important; color: var(--on-solid) !important; }
     .matrix-th.weekend { color: var(--on-solid-dim) !important; }
 
-    .matrix-cell .day-num { font-weight: 300 !important; }
+    .matrix-cell .day-num { font-weight: var(--cell-day-font-weight) !important; }
     .main-calendar-matrix .matrix-cell.is-today::before, &[data-theme="dark"] .main-calendar-matrix .matrix-cell.is-today::before {
       background: var(--pane); }
     .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { color: var(--pane) !important; }
@@ -716,7 +723,7 @@
     /* 3px の線は狙いにくいので、上下左右に見えない当たり判定を広げる (クリックで情報を出す) */
     .void-bar i::before { content: ''; position: absolute; left: -6px; right: -6px; top: -9px; bottom: -3px; }
     /* 当日のボイドの帯は、浮かび上がったカードの下端に付いて一緒に動く */
-    .main-calendar-matrix .matrix-cell.is-today > .void-bar { transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset))); }
+    .main-calendar-matrix .matrix-cell.is-today > .void-bar { transform: translate(calc(-1 * var(--today-offset)), calc(-1 * var(--today-offset))); }
     .main-calendar-matrix .moon-svg-badge { bottom: 9px; }
 
     /* 前月・翌月は読める大きさを確保する */
@@ -744,14 +751,17 @@
     .is-today .void-bar::after { content: ''; position: absolute; left: var(--now, 0); bottom: 0; width: 1px; height: 5px; margin-left: -0.5px; background: var(--dim); opacity: 0.45; pointer-events: none; }
     :root[data-skin] .void-bar i.is-now { opacity: 1; background: var(--ink); animation: voidPulse 1.6s infinite ease-in-out; }
     @keyframes voidPulse { 50% { opacity: 0.45; } }
-    /* 当日セルがボイドの最中: 浮いたカードの下端に VOID の帯を付ける (下に残る細い帯は見えにくいので) */
+    /* 当日セルがボイドの最中: 浮いたカードの右下に、枠つきの VOID バッジを点滅させて出す (新月・満月のアイコンと同じ置き場) */
     .main-calendar-matrix .matrix-cell.is-today.is-void-now::after {
       content: 'VOID'; position: absolute; z-index: 4; pointer-events: none;
-      left: calc(-1 * var(--today-float-offset)); right: var(--today-float-offset); bottom: calc(var(--today-float-offset) + 3px);
-      padding: 1px 6px; font-size: 0.62rem; font-weight: 700; letter-spacing: 2px; line-height: 1.4; text-align: right;
-      background: var(--ink); color: var(--pane); animation: voidPulse 1.6s infinite ease-in-out;
-      transition: left 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out;
+      right: calc(var(--today-offset) + 8px); bottom: calc(var(--today-offset) + 9px);
+      padding: 2px 7px; border: 1px solid var(--ink); box-sizing: border-box;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 2px; line-height: 1.2;
+      background: var(--pane); color: var(--ink);
+      animation: voidBlink 1.4s infinite ease-in-out;
+      transition: right 0.25s ease-out, bottom 0.25s ease-out;
     }
+    @keyframes voidBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     /* 指標カード: ボイドの最中は MOON カードの副表示を反転 */
     #card-moon.is-void .gauge-sub-label { background: var(--ink); color: var(--pane); padding: 0 4px; }
 
@@ -920,30 +930,28 @@
 
     /* ----- FHD前後の画面: 余白と指標を詰めて、カレンダーを広く取る ----- */
     @media (min-width: 1101px) and (min-height: 501px) and (max-height: 1100px) {
-      /* CFG の値はインラインで入るので、変数は上書きせず下限・上限として指定する */
-      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(max(var(--viewport-width-vw), 96vw), 100% - 48px); max-width: max(var(--viewport-max-width), 1800px); }
-      :root[data-skin] .side-windows-column { width: min(var(--side-column-width), 19%); }
-      :root[data-skin] .screen-top-taskbar { height: 38px; margin-bottom: 10px; }
+      /* 寸法は CFG の変数だけで決める (ここで下限・上限を掛けない)。調整は CFG で行い、初期値を JS の CONFIG_ITEMS に反映する */
+      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(var(--viewport-width-vw), 100% - 48px); }
+      :root[data-skin] .side-windows-column { width: var(--side-column-width); }
       :root[data-skin] .tactical-viewport { margin-bottom: 10px; }
       :root[data-skin] .chrono-telemetry-panel { margin: 0 auto 10px; gap: 12px; }
-      :root[data-skin] .telemetry-card { padding: 9px 12px 4px; gap: 10px; }
+      :root[data-skin] .telemetry-card { padding: calc(9px * var(--telemetry-height-multiplier)) 12px 4px; gap: 10px; }
       :root[data-skin] .gauge-svg-container { width: 40px; height: 40px; }
       :root[data-skin] .gauge-value-main { font-size: 1.15rem; }
       :root[data-skin] .gauge-sub-label { margin-top: 0; }
-      /* 数字を控えめにして、マスに余白を持たせる (CFG の値は上限内で有効) */
-      :root[data-skin] .main-calendar-matrix .matrix-cell .day-num { font-size: min(var(--cell-day-font-size), 1.5rem); }
-      :root[data-skin] .side-windows-column .matrix-cell .day-num { font-size: min(calc(var(--sub-cell-day-font-size) * 0.85), 52cqi); }
       :root[data-skin] .month-title { font-size: 1.6rem; }
-      :root[data-skin] .screen-bottom-taskbar { height: 30px; }
     }
 
     /* ----- 当日セル: 普段は低く、重ねると浮き上がる。クリックで拡大 ----- */
     .main-calendar-matrix { --float-full: var(--today-float-offset); }
-    .main-calendar-matrix .matrix-cell.is-today { --today-float-offset: calc(var(--float-full) * 0.9); cursor: crosshair; }
+    /* 当日セルは浮かび上がるだけでなく、--today-scale (CFG: TODAY_SCALE) の倍率で拡大する。重ねると拡大も強まる。基点は右下で、左上に向かって広がる */
+    .main-calendar-matrix .matrix-cell.is-today { --today-offset: calc(var(--float-full) * 0.9); --today-zoom: var(--today-scale); cursor: crosshair; transform: scale(var(--today-zoom)); transform-origin: 100% 100%; transition: transform 0.25s ease-out; }
+    /* 日付の数字は拡大しない: セルの拡大を打ち消して、元の大きさのまま左上に置く */
+    .main-calendar-matrix .matrix-cell.is-today .day-num { transform: scale(calc(1 / var(--today-zoom))); transform-origin: 0 0; transition: transform 0.25s ease-out; }
     .main-calendar-matrix .matrix-cell.is-today::before,
     .main-calendar-matrix .matrix-cell.is-today > * { transition: transform 0.25s ease-out, top 0.25s ease-out, left 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out, box-shadow 0.25s ease-out; }
     @media (hover: hover) {
-      .main-calendar-matrix .matrix-cell.is-today:hover { --today-float-offset: calc(var(--float-full) * 1.35); }
+      .main-calendar-matrix .matrix-cell.is-today:hover { --today-offset: calc(var(--float-full) * 1.35); --today-zoom: calc(1 + (var(--today-scale) - 1) * 1.5); }
       :root[data-skin] .main-calendar-matrix .matrix-cell.is-today:not(:hover)::before { box-shadow: 0 0 5px rgba(0, 0, 0, 0.2), 12px 16px 28px rgba(0, 0, 0, 0.27); }
     }
     /* 当日の拡大ウィンドウ: 本体が広がり、日付タブ付きのタイトルバーが上へせり上がる */
@@ -963,12 +971,43 @@
     .today-window.is-open .today-window-bar { transform: none; }
     .today-window, .today-window-body { transition: left 0.28s, top 0.28s, width 0.28s, height 0.28s; }
     .today-window.is-open { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35)); }
+    /* 閉じるときは開くときの逆順: バーが先に沈み (遅延なし)、本体はそのあと縮む */
+    .today-window.is-closing { pointer-events: none; }
+    .today-window.is-closing .today-window-bar { transition-delay: 0s; }
+    .today-window.is-closing, .today-window.is-closing .today-window-body { transition-delay: 0.1s; }
     .today-window-void { position: absolute; bottom: 0; height: 10px; border: 1px solid var(--ink); box-sizing: border-box; pointer-events: none;
       background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 5px); }
     .today-window-void.is-now { background: var(--ink); animation: voidPulse 1.6s infinite ease-in-out; }
     .today-info { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 12px 14px; font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
     .today-info dt { color: var(--dim); }
     .today-info dd { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+    /* ヘッダーの日時の詳細: 上段=図、中段=進み具合、下段=文字情報。全体はスクロールできる */
+    .day-detail { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
+    .day-hero { display: grid; gap: 14px; }
+    .day-moon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; color: var(--dim); font-size: 0.7rem; letter-spacing: 1px; }
+    .day-moon .moon-icon { width: 112px; height: 112px; border-radius: 50%; margin-bottom: 6px; }
+    .day-moon.is-period .moon-icon { outline: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); outline-offset: 4px; box-shadow: 0 0 16px 3px rgba(120, 145, 200, 0.55); }
+    .day-moon.is-period.is-void .moon-icon { outline-style: dashed; box-shadow: none; }
+    .day-moon-age { font-size: 1.7rem; font-weight: 300; letter-spacing: 2px; color: var(--ink); line-height: 1.1; }
+    .day-moon-name { color: var(--ink); letter-spacing: 2px; }
+    .day-plot-box { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .day-plot { flex: none; border: 1px solid var(--hair); background: var(--pane); }
+    .day-plot .today-window-work, .day-plot .today-window-void { z-index: 3; }
+    .day-sun-mark { position: absolute; top: 0; bottom: 0; z-index: 3; padding: 3px 0 0 4px; border-left: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); font-size: 0.68rem; color: var(--dim); white-space: nowrap; pointer-events: none; }
+    .day-sun-mark.is-set { padding: 3px 4px 0 0; border-left: 0; border-right: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); transform: translateX(-100%); }
+    .day-axis { display: flex; justify-content: space-between; font-size: 0.62rem; letter-spacing: 1px; color: var(--dim); }
+    .day-bars { display: grid; grid-template-columns: 64px 1fr 60px minmax(0, 1.4fr); align-items: center; gap: 9px 12px; font-size: 0.75rem; }
+    .day-detail.is-narrow .day-bars { grid-template-columns: 56px 1fr 52px; }
+    .day-detail.is-narrow .day-bars .note { display: none; }
+    .day-bars .lbl { color: var(--dim); letter-spacing: 2px; }
+    .day-bar { position: relative; height: 10px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+    .day-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+    .day-bars .pct { text-align: right; font-size: 0.95rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .day-bars .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); }
+    .day-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 24px; }
+    .day-detail .today-info { padding: 4px 0 0; font-size: 0.82rem; }
+    .day-detail .today-info dd { white-space: normal; overflow: visible; }
+    .day-sec { padding: 0 0 2px; font-size: 0.65rem; letter-spacing: 2px; color: var(--dim); border-bottom: 1px solid var(--hair); }
     .today-window-plot { position: relative; flex: 1; min-height: 0; }
     /* ダークではタイトルバーを白く反転させず、暗いグレーにする */
     :root[data-skin][data-theme="dark"] .side-windows-column .tac-window-header,
@@ -978,8 +1017,8 @@
     :root[data-skin][data-theme="dark"][data-off-period] .main-window-column .tac-window-header { background: var(--hair); }
     /* 4Kなど大きな画面: 横幅の上限を外し、日付は画面の高さに合わせて大きくする */
     @media (min-width: 1801px) and (min-height: 1101px) {
-      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(max(var(--viewport-width-vw), 96vw), 100% - 64px); max-width: none; }
-      :root[data-skin] .side-windows-column { width: min(var(--side-column-width), 20%); }
+      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(var(--viewport-width-vw), 100% - 64px); max-width: none; }
+      :root[data-skin] .side-windows-column { width: var(--side-column-width); }
       :root[data-skin] .main-calendar-matrix .matrix-cell .day-num { font-size: max(var(--cell-day-font-size), 2.2vh); }
       :root[data-skin] .side-windows-column .matrix-cell .day-num { font-size: min(max(calc(var(--sub-cell-day-font-size) * 1.3), 1.4vh), 58cqi); }
     }
@@ -1013,7 +1052,7 @@
     @keyframes cardFill { from { background-size: 0% 100%, auto; } }
     .today-info dd.is-holiday-name { justify-self: start; padding: 0 6px; background: var(--ink); color: var(--pane); font-family: sans-serif; }
     /* 当日の祝日名も、浮くマスと一緒に持ち上げる */
-    .main-calendar-matrix .matrix-cell.is-today > .holiday-title { transform: translate(calc(-1 * var(--today-float-offset)), calc(-1 * var(--today-float-offset))); }
+    .main-calendar-matrix .matrix-cell.is-today > .holiday-title { transform: translate(calc(-1 * var(--today-offset)), calc(-1 * var(--today-offset))); }
   </style>
 </head>
 <body>
@@ -1043,7 +1082,7 @@
       <button id="toggle-view-btn" class="header-btn" type="button" title="月表示と年表示を切替"></button>
     </nav>
     <div class="taskbar-clock-section">
-      <div class="clock-display">
+      <div class="clock-display" role="button" tabindex="0" title="今日の詳細">
         <span id="live-date-time">----.--.-- --:--</span>
         <span id="live-day" class="clock-day-tag">---</span>
       </div>
@@ -1337,18 +1376,20 @@
       /* ===== 表示設定: 項目を増やすときはこの表に1行足すだけ =====
          key, ラベル, CSS変数, 最小, 最大, 刻み, 初期値, 単位, 表示桁 */
       const CONFIG_ITEMS = [
-        ['widthVw', 'VIEWPORT_WIDTH (vw)', '--viewport-width-vw', 50, 100, 1, 82, 'vw'],
-        ['widthPx', 'VIEWPORT_MAX_WIDTH', '--viewport-max-width', 1000, 4000, 50, 1400, 'px'],
-        ['sideWidth', 'SIDE_COLUMN_WIDTH (%)', '--side-column-width', 15, 40, 0.5, 22.5, '%'],
-        ['dayFont', 'MAIN_CELL_FONT_SIZE', '--cell-day-font-size', 1, 3.5, 0.1, 2, 'rem', 1],
-        ['subFont', 'SUB_CELL_FONT_SIZE', '--sub-cell-day-font-size', 0.6, 2, 0.1, 1, 'rem', 1],
+        ['widthVw', 'VIEWPORT_WIDTH (vw)', '--viewport-width-vw', 50, 100, 1, 96, 'vw'],
+        ['widthPx', 'VIEWPORT_MAX_WIDTH', '--viewport-max-width', 1000, 4000, 50, 1800, 'px'],
+        ['sideWidth', 'SIDE_COLUMN_WIDTH (%)', '--side-column-width', 15, 40, 0.5, 19, '%'],
+        ['dayFont', 'MAIN_CELL_FONT_SIZE', '--cell-day-font-size', 1, 3.5, 0.1, 1.5, 'rem', 1],
+        ['subFont', 'SUB_CELL_FONT_SIZE', '--sub-cell-day-font-size', 0.6, 2, 0.05, 0.65, 'rem', 2],
         ['yearFont', 'YEAR_CELL_FONT_SIZE', '--year-cell-day-font-size', 0.5, 1.5, 0.05, 0.85, 'rem', 2],
-        ['fontWeight', 'CELL_DAY_FONT_WEIGHT', '--cell-day-font-weight', 100, 900, 100, 400, ''],
+        ['fontWeight', 'CELL_DAY_FONT_WEIGHT', '--cell-day-font-weight', 100, 900, 100, 300, ''],
         ['headerScale', 'HEADER_HEIGHT', '--header-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
         ['telemetryScale', 'TELEMETRY_HEIGHT', '--telemetry-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
         ['footerScale', 'FOOTER_HEIGHT', '--footer-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
+        /* 注: 上の初期値が実際の既定。:root の CSS 変数 (冒頭) は JS が動く前の値なので、ここと揃えておく */
         ['shadowAlpha', 'SHADOW_INTENSITY', '--shadow-alpha', 0, 0.5, 0.01, 0.08, ''],
-        ['offset', 'TODAY_FLOAT_OFFSET', '--today-float-offset', 0, 1.5, 0.05, 0.45, 'em']
+        ['offset', 'TODAY_FLOAT_OFFSET', '--today-float-offset', 0, 1.5, 0.05, 0.45, 'em'],
+        ['todayScale', 'TODAY_SCALE', '--today-scale', 1, 1.5, 0.05, 1.2, '', 2, 'x']
       ].map(([key, label, cssVar, min, max, step, initial, unit, digits, suffix]) =>
         ({ key, label, cssVar, min, max, step, initial, unit, digits, suffix: suffix ?? unit }));
 
@@ -1469,8 +1510,10 @@
       updateSlotDropdownLabels();
 
       /* ========== デバッグ/設定ウィンドウ ========== */
+      let topZ = 9999;
       const makeDraggable = (winEl, headerEl) => {
         let offset = null;
+        winEl.addEventListener('pointerdown', () => { winEl.style.zIndex = ++topZ; }); // 触った窓を手前に
         headerEl.addEventListener('pointerdown', (e) => {
           if (e.target.closest('button')) return;
           offset = { x: e.clientX - winEl.offsetLeft, y: e.clientY - winEl.offsetTop };
@@ -1491,6 +1534,7 @@
         debugModeActive = !debugModeActive;
         document.body.classList.toggle('debug-active', debugModeActive);
         debugWindow.style.display = debugModeActive ? 'block' : 'none';
+        logMessage(debugModeActive ? 'Debug mode ON.' : 'Debug mode OFF.');
         updateLiveClock();
         render();
       });
@@ -1522,28 +1566,34 @@
       rangeTime.addEventListener('input', () => {
         rangeTime.dataset.active = 'true';
         valTime.textContent = formatMinsToHHMM(parseInt(rangeTime.value, 10));
+        logMessage(`Time override: ${valTime.textContent}`);
         updateLiveClock();
       });
 
       dateInput.addEventListener('input', () => {
+        logMessage(`Date override: ${dateInput.value || 'AUTO'}`);
         updateLiveClock();
         render();
       });
 
       rangeAge.addEventListener('input', () => {
         valAge.textContent = rangeAge.value === '0' ? 'AUTO' : Number(rangeAge.value).toFixed(1);
+        logMessage(`Moon age override: ${valAge.textContent}`);
         updateLiveClock();
         render();
       });
 
       ['dbg-holiday-date', 'dbg-holiday-name'].forEach((id) => $(id).addEventListener('input', () => {
+        logMessage(`Holiday override: ${$('dbg-holiday-date').value || 'none'} ${$('dbg-holiday-name').value}`.trim());
         updateLiveClock();
         render();
       }));
       $('dbg-newmoon-date').addEventListener('input', () => {
+        logMessage(`New moon override: ${$('dbg-newmoon-date').value || 'none'}`);
         render();
       });
       $('dbg-fullmoon-date').addEventListener('input', () => {
+        logMessage(`Full moon override: ${$('dbg-fullmoon-date').value || 'none'}`);
         render();
       });
       $('dbg-reset-btn').addEventListener('click', () => {
@@ -1557,6 +1607,7 @@
         $('dbg-fullmoon-date').value = '';
         rangeAge.value = '0';
         valAge.textContent = 'AUTO';
+        logMessage('Debug overrides reset.');
         updateLiveClock();
         render();
       });
@@ -2103,6 +2154,9 @@
       // 毎秒の呼び出し (force=false) では、分が変わるまで時計以外を作り直さない
       const updateLiveClock = (force = true) => {
         const now = getNow();
+        // 時計だけは毎秒書き換える (他は分が変わるまで作り直さない)
+        const p2 = (n) => String(n).padStart(2, '0');
+        liveDateTimeEl.textContent = `${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
         const minute = Math.floor(now.getTime() / 60000);
         if (!force && minute === lastMinute) return;
         lastMinute = minute;
@@ -2114,7 +2168,6 @@
         const min = String(now.getMinutes()).padStart(2, '0');
         const day = WEEKDAYS[now.getDay()];
 
-        liveDateTimeEl.textContent = `${yyyy}.${mm}.${dd} ${hh}:${min}`;
         liveDayEl.textContent = day;
 
         document.title = `${ENV_LABEL ? `[${ENV_LABEL}] ` : ''}${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
@@ -2746,11 +2799,51 @@
         };
       };
 
+      /* 今日は何の日: 日付が決まっている主な記念日・行事 (月-日)。祝日は API から来るのでここには入れない。増やすときは1行足す */
+      const ANNIVERSARIES = {
+        '01-07': ['人日の節句 (七草)'], '01-11': ['鏡開き'],
+        '02-03': ['節分 (年により前後)'], '02-14': ['バレンタインデー'], '02-22': ['猫の日'],
+        '03-03': ['ひな祭り'], '03-14': ['ホワイトデー'],
+        '04-01': ['エイプリルフール'],
+        '05-05': ['端午の節句'],
+        '06-10': ['時の記念日'],
+        '07-07': ['七夕'],
+        '08-06': ['広島原爆の日'], '08-09': ['長崎原爆の日'], '08-15': ['終戦の日'],
+        '09-01': ['防災の日'], '09-09': ['重陽の節句'],
+        '10-31': ['ハロウィン'],
+        '11-15': ['七五三'],
+        '12-24': ['クリスマスイブ'], '12-25': ['クリスマス'], '12-31': ['大晦日']
+      };
+
       app.getToday = () => {
         const now = getNow();
         const isOff = isOffDay(now);
         const { start, end } = workHours;
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const key = formatDateKey(y, m, now.getDate());
+        const dayStart = new Date(y, m, now.getDate()).getTime();
+        const phase = getMonthPhaseMap(y, m).get(key);
+        const sun = getSolarOrbitParams(now);
+        const pct = (ms) => Math.min(100, Math.max(0, (Number(ms) - dayStart) / (24 * HOUR) * 100));
+        const daylightMin = Math.round((sun.set - sun.rise) / 60000);
         return {
+          timeSec: `${formatTime(now)}:${String(now.getSeconds()).padStart(2, '0')}`,
+          nowPct: pct(now),
+          sunRise: formatTime(sun.rise), sunSet: formatTime(sun.set),
+          sunRisePct: pct(sun.rise), sunSetPct: pct(sun.set),
+          daylight: `${String(Math.floor(daylightMin / 60)).padStart(2, '0')}:${String(daylightMin % 60).padStart(2, '0')}`,
+          moonSvg: buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH),
+          solarSvg: buildSolarSvgHtml(now),
+          voidSpans: getVoidPeriods(dayStart, dayStart + 24 * HOUR).map((p) => ({ from: pct(p.start), to: pct(p.end), isNow: p.start <= now && now < p.end })),
+          year: y,
+          month: String(m + 1).padStart(2, '0'),
+          fiscalYear: m >= FISCAL_START_MONTH ? y : y - 1,
+          anniversaries: ANNIVERSARIES[key.slice(5)] || [],
+          // 今日が新月・満月の日なら、その種類と時刻
+          moonEvent: phase ? `${phase.type} MOON${phase.time ? ` ${phase.time}` : ''}` : '',
+          // 今日にかかるボイドの区間
+          voids: getVoidPeriods(dayStart, dayStart + 24 * HOUR).map((p) => `${formatMoment(p.start, now)} → ${formatMoment(p.end, now)}`),
           day: String(now.getDate()).padStart(2, '0'),
           time: formatTime(now),
           weekday: WEEKDAYS[now.getDay()],
@@ -2780,19 +2873,49 @@
       let win = null;
       let clockTimer = 0;
       let openedAt = 0;
-      const closeWindow = () => {
-        clearInterval(clockTimer);
-        document.querySelectorAll('.chrono-telemetry-panel .telemetry-card').forEach((card) => { card.style.visibility = ''; });
-        win?.remove();
-        win = null;
-      };
+      let openSource = null; // 開いた元の要素 (閉じるときに、ここへ縮んで戻る)
+      let closing = null; // 閉じるアニメーション中のウィンドウ { el, timer }
       const place = (el, box) => Object.entries(box).forEach(([k, v]) => { el.style[k] = `${v}px`; });
+      // 閉じ終わり: ウィンドウを消し、隠していたカードを戻す (次のウィンドウが開いていれば戻さない)
+      const finishClosing = () => {
+        if (!closing) return;
+        clearTimeout(closing.timer);
+        closing.el.remove();
+        closing = null;
+        if (!win) document.querySelectorAll('.chrono-telemetry-panel .telemetry-card').forEach((card) => { card.style.visibility = ''; });
+      };
+      // 開くときの逆: タイトルバーが先に沈み、そのあと本体が元の位置と大きさへ縮む
+      const closeWindow = (animate = true) => {
+        clearInterval(clockTimer);
+        finishClosing();
+        const el = win;
+        win = null;
+        if (!el) return;
+        if (!animate || !openSource?.isConnected) {
+          closing = { el, timer: 0 };
+          finishClosing();
+          return;
+        }
+        const r = openSource.getBoundingClientRect();
+        el.classList.add('is-closing');
+        el.classList.remove('is-open');
+        place(el, { left: r.left, top: r.top, width: r.width, height: r.height });
+        closing = { el, timer: setTimeout(finishClosing, 450) };
+      };
       const make = (parent, tag, className, text = '') => {
         const el = parent.appendChild(document.createElement(tag));
         el.className = className;
         el.textContent = text;
         return el;
       };
+      // 縦横別々に引き伸ばされる図の中の丸 (circle) を、縦横比 aspect (高さ/幅) を打ち消す楕円に置き換える
+      const roundSun = (plot, aspect, scale = 1) => plot.querySelectorAll('circle').forEach((c) => {
+        const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        [...c.attributes].filter((a) => a.name !== 'r').forEach((a) => ellipse.setAttribute(a.name, a.value));
+        ellipse.setAttribute('ry', c.getAttribute('r') * scale);
+        ellipse.setAttribute('rx', c.getAttribute('r') * scale * aspect);
+        c.replaceWith(ellipse);
+      });
       const fillToday = (width, height) => {
         // 日付を変えるとマスは描き直されるので、毎回取り直す
         const cell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
@@ -2855,20 +2978,113 @@
         });
 
         // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる
-        const aspect = (height - list.offsetHeight) / width;
-        plot.querySelectorAll('circle').forEach((c) => {
-          const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-          [...c.attributes].filter((a) => a.name !== 'r').forEach((a) => ellipse.setAttribute(a.name, a.value));
-          ellipse.setAttribute('ry', c.getAttribute('r'));
-          ellipse.setAttribute('rx', c.getAttribute('r') * aspect);
-          c.replaceWith(ellipse);
+        roundSun(plot, (height - list.offsetHeight) / width);
+      };
+      // ヘッダーの日時の拡大: 今日に関する情報をまとめる。上段は図 (月・太陽の軌道・勤務・ボイド)、中段は進み具合、下段は文字情報
+      const DAY_PAD = 14, DAY_GAP = 14, DAY_MOON_COL = 200, DAY_PLOT_H = 210;
+      const fillDay = (width) => {
+        if (!win) return;
+        const today = app.getToday();
+        const { work, day, month, year, moon } = app.cards;
+        const period = app.getPeriod();
+        win.querySelector('.today-window-tab').textContent = `${today.month}.${today.day}`;
+        win.querySelector('.today-window-clock').textContent = today.timeSec;
+        win.querySelector('.today-window-date').textContent = today.weekday;
+        const body = win.querySelector('.today-window-body');
+        const scrollTop = body.firstElementChild?.scrollTop || 0; // 毎秒作り直すので、スクロール位置を戻す
+        body.replaceChildren();
+        const narrow = width < 640;
+        const wrap = make(body, 'div', `day-detail${narrow ? ' is-narrow' : ''}`);
+
+        // ---- 上段: 月と、1日の太陽の軌道 ----
+        const hero = make(wrap, 'div', 'day-hero');
+        hero.style.gridTemplateColumns = narrow ? '1fr' : `${DAY_MOON_COL}px 1fr`;
+        const moonBox = make(hero, 'div', `day-moon${period ? ' is-period' : ''}${period?.isVoid ? ' is-void' : ''}`);
+        moonBox.innerHTML = today.moonSvg; // アプリ内で組み立てた SVG
+        make(moonBox, 'div', 'day-moon-age', `AGE ${moon.value}`);
+        make(moonBox, 'div', 'day-moon-name', moon.phaseName);
+        make(moonBox, 'div', 'day-moon-next', moon.head);
+        const plotBox = make(hero, 'div', 'day-plot-box');
+        const plot = make(plotBox, 'div', 'today-window-plot day-plot');
+        plot.style.height = `${DAY_PLOT_H}px`;
+        plot.innerHTML = today.solarSvg;
+        // 勤務時間の範囲 (平日のみ)
+        const toPct = (time) => (Number(time.slice(0, 2)) * 60 + Number(time.slice(3))) / 14.4;
+        if (today.hasWork && today.workStart && today.workEnd && today.workStart < today.workEnd) {
+          const range = make(plot, 'div', 'today-window-work');
+          range.style.left = `${toPct(today.workStart)}%`;
+          range.style.width = `${toPct(today.workEnd) - toPct(today.workStart)}%`;
+          [today.workStart, 'WORK', today.workEnd].forEach((text) => make(range, 'span', '', text));
+        }
+        // 日の出・日の入り
+        [['', today.sunRisePct, `↑ ${today.sunRise}`], ['is-set', today.sunSetPct, `${today.sunSet} ↓`]].forEach(([cls, left, text]) => {
+          const mark = make(plot, 'div', `day-sun-mark ${cls}`, text);
+          mark.style.left = `${left}%`;
         });
+        // ボイドの区間: 図の下端。今の最中なら塗りつぶして点滅
+        today.voidSpans.forEach((v) => {
+          const band = make(plot, 'div', `today-window-void${v.isNow ? ' is-now' : ''}`);
+          band.style.left = `${v.from}%`;
+          band.style.width = `${v.to - v.from}%`;
+        });
+        const axis = make(plotBox, 'div', 'day-axis');
+        ['00', '06', '12', '18', '24'].forEach((h) => make(axis, 'span', '', h));
+        // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる (開く途中の寸法ではなく、最終の寸法で計算)
+        const plotWidth = narrow ? width - 2 * DAY_PAD : width - 2 * DAY_PAD - DAY_GAP - DAY_MOON_COL;
+        roundSun(plot, DAY_PLOT_H / plotWidth, 1.8); // 大きな窓では太陽を大きめに
+
+        // ---- 中段: 勤務・日・月・年の進み具合 ----
+        const bars = make(wrap, 'div', 'day-bars');
+        [
+          ['WORK', work.percent, today.hasWork ? `${work.value}%` : 'OFF', `${work.head} ・ ${work.sub}`],
+          ['DAY', day.percent, `${day.value}%`, `${day.head} ・ ${day.sub}`],
+          ['MONTH', month.percent, `${month.value}%`, `${month.head} ・ ${month.sub}`],
+          ['YEAR', year.percent, `${year.value}%`, `${year.head} ・ ${year.sub}`]
+        ].forEach(([label, percent, text, note]) => {
+          make(bars, 'div', 'lbl', label);
+          make(make(bars, 'div', 'day-bar'), 'i').style.width = `${today.hasWork || label !== 'WORK' ? percent : 0}%`;
+          make(bars, 'div', 'pct', text);
+          make(bars, 'div', 'note', note);
+        });
+
+        // ---- 下段: 文字情報 ----
+        const blocks = [
+          ['DATE', [
+            ['DATE', `${today.year}.${today.month}.${today.day} ${today.weekday}`],
+            ...(today.holiday ? [['HOLIDAY', today.holiday]] : []),
+            ['TODAY IS', today.anniversaries.length ? today.anniversaries.join(' / ') : '--'],
+            ['CALENDAR', `FY${today.fiscalYear} ・ ${year.week} ・ DAY ${year.head}`]
+          ]],
+          ['EVENTS', [
+            ...(today.moonEvent ? [['MOON', today.moonEvent]] : []),
+            ...(period ? [['PERIOD', period.text]] : []),
+            ...today.voids.map((text) => ['VOID', text]),
+            ['SCHEDULE', '予定のカレンダー連携はまだありません']
+          ]],
+          ['SUN / MOON', [
+            ['SUN', `↑${today.sunRise} ↓${today.sunSet}`],
+            ['DAYLIGHT', today.daylight],
+            ['NEXT', moon.head],
+            ['VOID', moon.voidText]
+          ]]
+        ];
+        const grid = make(wrap, 'div', 'day-grid');
+        blocks.forEach(([title, rows]) => {
+          const block = make(grid, 'div', 'day-block');
+          make(block, 'div', 'day-sec', title);
+          const list = make(block, 'dl', 'today-info');
+          rows.forEach(([label, text]) => {
+            make(list, 'dt', '', label);
+            make(list, 'dd', label === 'HOLIDAY' ? 'is-holiday-name' : '', text);
+          });
+        });
+        wrap.scrollTop = scrollTop;
       };
       // ボイドの帯の拡大: 開始・終了・長さを出す。情報は帯の data-void に入っている
       const fillVoid = (bar) => () => {
         if (!win) return;
         const [start, end, span] = bar.dataset.void.split('|');
-        const now = Date.now();
+        const now = getNow().getTime(); // デバッグの日時指定を反映
         const vs = Number(bar.dataset.vs);
         const ve = Number(bar.dataset.ve);
         const hm = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m`; };
@@ -2916,7 +3132,10 @@
         copy.style.animationDelay = `-${Math.round(performance.now() - openedAt)}ms`;
         body.appendChild(copy);
       };
-      const openWindow = (source, fill, maxWidth, maxHeight) => {
+      // anchor='bottom-left': ヘッダーの時計用。時計の右端にそろえ、ヘッダーの下へ左下に向かって広げる
+      const openWindow = (source, fill, maxWidth, maxHeight, anchor = '') => {
+        finishClosing();
+        openSource = source;
         openedAt = performance.now();
         win = make(document.body, 'div', 'today-window');
         const bar = make(make(win, 'div', 'today-window-head'), 'div', 'today-window-bar');
@@ -2927,13 +3146,16 @@
         const r = source.getBoundingClientRect();
         place(win, { left: r.left, top: r.top, width: r.width, height: r.height });
         const width = Math.min(maxWidth, window.innerWidth - 24);
-        const height = Math.min(maxHeight, window.innerHeight - 70);
         const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const toBottomLeft = anchor === 'bottom-left';
+        // 上端のタイトルバー (46px) がヘッダーに収まるよう、本体はヘッダーの下に置く
+        const topMin = toBottomLeft ? document.querySelector('.screen-top-taskbar').getBoundingClientRect().bottom + 52 : 58;
+        const height = Math.min(maxHeight, window.innerHeight - (toBottomLeft ? topMin + 12 : 70));
         fill(width, height);
         win.getBoundingClientRect(); // 開始位置を確定させてから遷移する
         place(win, {
-          left: clamp(r.left + r.width / 2 - width / 2, 12, window.innerWidth - width - 12),
-          top: clamp(r.top, 58, window.innerHeight - height - 12),
+          left: clamp(toBottomLeft ? r.right - width : r.left + r.width / 2 - width / 2, 12, window.innerWidth - width - 12),
+          top: toBottomLeft ? topMin : clamp(r.top, topMin, window.innerHeight - height - 12),
           width, height
         });
         win.classList.add('is-open');
@@ -2946,6 +3168,10 @@
       document.addEventListener('click', (e) => {
         if (e.target.closest('.os-floating-window, .debug-toggle-btn')) { win?.refresh?.(); return; }
         if (win) { closeWindow(); return; }
+        if (e.target.closest('.clock-display')) {
+          openWindow(document.querySelector('.clock-display'), fillDay, 920, 690, 'bottom-left');
+          return;
+        }
         const voidBar = e.target.closest('.void-bar i[data-void]');
         if (voidBar) {
           openWindow(voidBar.closest('.matrix-cell'), fillVoid(voidBar), 420, 150);
@@ -2961,8 +3187,12 @@
         // 拡大中は元のカードを隠し、カード自体が大きくなったように見せる
         if (card) card.style.visibility = 'hidden';
       });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWindow(); });
-      window.addEventListener('resize', closeWindow);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeWindow();
+        // 時計はキーボードでも開ける
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.clock-display')) { e.preventDefault(); e.target.click(); }
+      });
+      window.addEventListener('resize', () => closeWindow(false));
     })();
 
     /* ===== 星座のデータ (新月・満月の演出で使う。並びは SIGNS と同じ) ===== */
