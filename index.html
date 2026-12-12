@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- CSP: 読み込み先を、自身・Google Fonts・holidays-jp API・data: (favicon と manifest) だけに絞る。
        スクリプトとスタイルはファイル内にあるため 'unsafe-inline' が要る。frame-ancestors は meta では効かない -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; manifest-src data:; connect-src https://holidays-jp.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; manifest-src data:; connect-src https://holidays-jp.github.io https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>CB TACTICAL TERMINAL</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
@@ -133,9 +133,10 @@
     .taskbar-clock-section {
       min-height: 28px;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-end;
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 16px;
     }
     .clock-display {
       font-size: 1.05rem;
@@ -287,7 +288,8 @@
     .main-calendar-matrix .matrix-cell.is-today > * { position: relative; z-index: 3; }
     .main-calendar-matrix .matrix-cell.is-today .cell-header,
     .main-calendar-matrix .matrix-cell.is-today .moon-svg-badge,
-    .main-calendar-matrix .matrix-cell.is-today .solar-telemetry-bg {
+    .main-calendar-matrix .matrix-cell.is-today .solar-telemetry-bg,
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky {
       transform: translate(calc(-1 * var(--today-offset)), calc(-1 * var(--today-offset)));
     }
     .main-calendar-matrix .matrix-cell.is-today .day-num { 
@@ -991,6 +993,72 @@
     .today-info { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 12px 14px; font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
     .today-info dt { color: var(--dim); }
     .today-info dd { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+    /* ===== 天気 ===== */
+    .weather-badge { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; letter-spacing: 0.5px; white-space: nowrap; cursor: crosshair; color: var(--on-solid, inherit); }
+    .weather-badge[hidden] { display: none; }
+    .weather-badge .wx-icon { display: inline-flex; }
+    .wx-svg { width: 22px; height: 22px; }
+    .weather-badge .wx-temp { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .weather-badge .wx-note { opacity: 0.75; font-size: 0.72rem; }
+    @media (max-width: 700px) { .weather-badge .wx-note { display: none; } }
+
+    /* 天気の空: 当日セルのグラフの空 (地平線の上) と SUN カードの背景に敷く。雨なら雨、雷なら雷、くもりなら雲が流れる */
+    .weather-sky { position: absolute; left: 0; top: 0; right: 0; height: 64%; overflow: hidden; pointer-events: none; z-index: 1; }
+    /* SUN カードの拡大: 南中高度グラフの、最低高度の線より上を空にする */
+    .cd-sky { position: relative; }
+    .cd-sky > .weather-sky { height: 79%; z-index: 0; }
+    .cd-sky > svg { position: relative; z-index: 1; }
+    .main-calendar-matrix .matrix-cell.is-today > .weather-sky { position: absolute; z-index: 2; }
+    .weather-sky[data-wx="clear"][data-day="1"] { background: linear-gradient(180deg, rgba(100, 160, 230, 0.32), rgba(255, 210, 140, 0.10)); }
+    .weather-sky[data-wx="clear"][data-day="0"] { background: linear-gradient(180deg, rgba(20, 30, 80, 0.42), rgba(60, 40, 100, 0.12)); }
+    .weather-sky[data-wx="partly"] { background: linear-gradient(180deg, rgba(110, 160, 220, 0.26), transparent); }
+    .weather-sky[data-wx="partly"][data-day="0"] { background: linear-gradient(180deg, rgba(25, 35, 85, 0.36), transparent); }
+    .weather-sky[data-wx="cloudy"] { background: linear-gradient(180deg, rgba(120, 130, 145, 0.36), rgba(150, 155, 165, 0.10)); }
+    .weather-sky[data-wx="fog"] { background: rgba(175, 180, 185, 0.42); }
+    .weather-sky[data-wx="drizzle"], .weather-sky[data-wx="rain"] { background: linear-gradient(180deg, rgba(70, 90, 125, 0.44), rgba(100, 120, 150, 0.14)); }
+    .weather-sky[data-wx="hail"] { background: linear-gradient(180deg, rgba(45, 55, 90, 0.55), rgba(80, 90, 120, 0.16)); }
+    .weather-sky[data-wx="storm"] { background: linear-gradient(180deg, rgba(25, 28, 50, 0.7), rgba(55, 60, 85, 0.25)); }
+    .weather-sky[data-wx="thunder"] { background: linear-gradient(180deg, rgba(40, 45, 80, 0.58), rgba(70, 75, 105, 0.16)); }
+    .weather-sky[data-wx="snow"] { background: linear-gradient(180deg, rgba(170, 190, 220, 0.34), rgba(220, 230, 245, 0.12)); }
+    .wx-clouds b { position: absolute; display: block; left: -60%; width: 58%; height: 46%; border-radius: 50%; background: rgba(255, 255, 255, 0.55); filter: blur(7px); animation: wxDrift 30s linear infinite; }
+    .wx-clouds b:nth-child(1) { top: 4%; animation-duration: 34s; }
+    .wx-clouds b:nth-child(2) { top: 32%; width: 46%; animation-duration: 26s; animation-delay: -12s; opacity: 0.8; }
+    .wx-clouds b:nth-child(3) { top: 14%; width: 70%; animation-duration: 42s; animation-delay: -24s; opacity: 0.7; }
+    .weather-sky[data-wx="clear"] .wx-clouds, .weather-sky[data-wx="partly"] .wx-clouds b:nth-child(3) { display: none; }
+    .weather-sky[data-wx="partly"] .wx-clouds b { background: rgba(255, 255, 255, 0.42); }
+    .weather-sky[data-wx="cloudy"] .wx-clouds b { background: rgba(135, 145, 160, 0.6); }
+    .weather-sky[data-wx="drizzle"] .wx-clouds b, .weather-sky[data-wx="rain"] .wx-clouds b { background: rgba(85, 95, 115, 0.65); }
+    .weather-sky[data-wx="thunder"] .wx-clouds b, .weather-sky[data-wx="hail"] .wx-clouds b { background: rgba(50, 55, 78, 0.75); }
+    .weather-sky[data-wx="storm"] .wx-clouds b { background: rgba(30, 33, 52, 0.85); animation-duration: 9s !important; }
+    .weather-sky[data-wind="1"] .wx-clouds b { animation-duration: 14s !important; }
+    .weather-sky[data-wind="2"] .wx-clouds b { animation-duration: 8s !important; }
+    .weather-sky[data-wx="snow"] .wx-clouds b { background: rgba(215, 225, 240, 0.6); }
+    .weather-sky[data-wx="fog"] .wx-clouds b { width: 100%; height: 30%; filter: blur(10px); background: rgba(235, 238, 242, 0.55); animation-duration: 50s; }
+    @keyframes wxDrift { from { transform: translateX(0); } to { transform: translateX(280%); } }
+    .wx-fall i { position: absolute; display: block; }
+    .weather-sky[data-wx="rain"] .wx-fall i, .weather-sky[data-wx="drizzle"] .wx-fall i, .weather-sky[data-wx="thunder"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i {
+      top: -18%; width: 1px; height: 14%; background: linear-gradient(transparent, rgba(185, 210, 255, 0.9)); transform: rotate(10deg); animation: wxRain 0.8s linear infinite; }
+    .weather-sky[data-wx="drizzle"] .wx-fall i { height: 8%; opacity: 0.7; animation-duration: 1.2s; }
+    .weather-sky[data-wind="1"] .wx-fall i { transform: rotate(24deg); }
+    .weather-sky[data-wind="2"] .wx-fall i, .weather-sky[data-wx="storm"] .wx-fall i { transform: rotate(42deg); animation-duration: 0.45s; }
+    .weather-sky[data-wx="hail"] .wx-fall i { top: -8%; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(150, 180, 230, 0.9); animation: wxHail 0.55s ease-in infinite; }
+    @keyframes wxHail { from { top: -8%; } to { top: 100%; } }
+    .weather-sky[data-wx="storm"] .wx-flash, .weather-sky[data-wx="hail"] .wx-flash { display: block; animation: wxFlash 5s infinite; }
+    @keyframes wxRain { from { top: -18%; } to { top: 104%; } }
+    .weather-sky[data-wx="snow"] .wx-fall i { top: -6%; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0.9; animation: wxSnow 4.5s linear infinite; }
+    .wx-ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--g); }
+    .wx-ground b { position: absolute; bottom: 0; background: #f6f9ff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -1px 0 rgba(90, 115, 150, 0.55); }
+    .wx-ground b:nth-child(1) { left: -10%; width: 70%; height: 100%; border-radius: 60% 40% 0 0 / 100% 100% 0 0; }
+    .wx-ground b:nth-child(2) { right: -10%; width: 65%; height: 82%; border-radius: 40% 60% 0 0 / 100% 100% 0 0; }
+    .wx-snowman { position: absolute; right: 16%; bottom: calc(var(--g) * 0.55); height: 48%; width: auto; filter: drop-shadow(0 0 1px rgba(60, 80, 110, 0.5)); }
+    @keyframes wxSnow { from { top: -6%; margin-left: 0; } 50% { margin-left: 6px; } to { top: 104%; margin-left: -4px; } }
+    .weather-sky[data-day="0"][data-wx="clear"] .wx-fall i, .weather-sky[data-day="0"][data-wx="partly"] .wx-fall i { width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: wxTwinkle 3s ease-in-out infinite; }
+    @keyframes wxTwinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.95; } }
+    .wx-flash { display: none; position: absolute; inset: 0; background: rgba(255, 255, 255, 0.75); opacity: 0; }
+    .weather-sky[data-wx="thunder"] .wx-flash { display: block; animation: wxFlash 7s infinite; }
+    @keyframes wxFlash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: 0.85; } 92% { opacity: 0.1; } 93.5% { opacity: 0.6; } 96% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .weather-sky *, .weather-sky { animation: none !important; } }
+
     /* 指標カードの拡大: 上=カード自身、中=図、下=詳細の行 */
     .card-detail { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 14px; }
     :root[data-skin] .today-window .card-hero .telemetry-card.is-copy { flex: none; zoom: 1.7; padding: 10px 16px; gap: 18px; justify-content: flex-start; }
@@ -999,6 +1067,9 @@
     .cd-days { display: flex; gap: 2px; }
     .cd-days i { flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.62rem; color: var(--dim);
       background: color-mix(in srgb, var(--ink) 8%, transparent); }
+    .cd-days.cd-wd { margin-bottom: 2px; }
+    .cd-days.cd-wd i { height: 16px; font-size: 0.55rem; opacity: 0.8; background: none; }
+    .cd-days.cd-wd i.is-sun, .cd-days.cd-wd i.is-sat { opacity: 1; font-weight: 700; color: var(--ink); }
     .cd-days i.is-past { background: color-mix(in srgb, var(--ink) 24%, transparent); color: var(--ink); }
     .cd-days i.is-off { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 35%, transparent) 0 2px, transparent 2px 5px); }
     .cd-days i.is-today { background: var(--ink); color: var(--pane); font-weight: 700; }
@@ -1062,6 +1133,7 @@
     .day-detail .today-info dd { white-space: normal; overflow: visible; }
     .day-sec { padding: 0 0 2px; font-size: 0.65rem; letter-spacing: 2px; color: var(--dim); border-bottom: 1px solid var(--hair); }
     .today-window-plot { position: relative; flex: 1; min-height: 0; }
+    .today-window-plot > .weather-sky { z-index: 1; }
     /* ダークではタイトルバーを白く反転させず、暗いグレーにする */
     :root[data-skin][data-theme="dark"] .side-windows-column .tac-window-header,
     :root[data-skin][data-theme="dark"] .main-window-column .tac-window-header,
@@ -1135,6 +1207,9 @@
       <button id="toggle-view-btn" class="header-btn" type="button" title="月表示と年表示を切替"></button>
     </nav>
     <div class="taskbar-clock-section">
+      <div id="weather-badge" class="weather-badge" role="button" tabindex="0" title="今日の詳細" hidden>
+        <span class="wx-icon"></span><span class="wx-temp"></span><span class="wx-note"></span>
+      </div>
       <div class="clock-display" role="button" tabindex="0" title="今日の詳細">
         <span id="live-date-time">----.--.-- --:--</span>
         <span id="live-day" class="clock-day-tag">---</span>
@@ -1205,6 +1280,15 @@
       <div class="os-win-row">
         <label>OVERRIDE_FULL_MOON</label>
         <input type="date" id="dbg-fullmoon-date" class="os-input">
+      </div>
+      <div class="os-win-row">
+        <label for="dbg-weather">WEATHER</label>
+        <select id="dbg-weather" class="os-input">
+          <option value="">AUTO</option>
+          <option value="clear">晴れ</option><option value="partly">晴れ時々くもり</option><option value="cloudy">くもり</option>
+          <option value="fog">霧</option><option value="drizzle">霧雨</option><option value="rain">雨</option>
+          <option value="snow">雪</option><option value="heavysnow">大雪</option><option value="thunder">雷雨</option><option value="hail">雹</option><option value="storm">暴風雨</option><option value="windy">強風</option>
+        </select>
       </div>
       <div class="os-note">※ 新月・満月指定は当日以外の日に有効です。</div>
       <div class="os-stack">
@@ -1650,7 +1734,12 @@
         logMessage(`Full moon override: ${$('dbg-fullmoon-date').value || 'none'}`);
         render();
       });
+      $('dbg-weather').addEventListener('change', () => {
+        logMessage(`Weather override: ${$('dbg-weather').value || 'AUTO'}`);
+        refreshWeather();
+      });
       $('dbg-reset-btn').addEventListener('click', () => {
+        $('dbg-weather').value = '';
         dateInput.value = '';
         delete rangeTime.dataset.active;
         rangeTime.value = '720';
@@ -1791,6 +1880,7 @@
         Object.entries(values).forEach(([key, value]) => { if (isCoordinate(key, value)) OBSERVER[key] = value; });
         localStorage.setItem('cb_observer', JSON.stringify(OBSERVER));
         showObserver();
+        scheduleWeatherFetch();
         updateLiveClock();
         render();
       };
@@ -2306,6 +2396,7 @@
 
         updateTelemetryMetrics(now);
         updateThemeColors(now);
+        if (typeof refreshWeather === 'function') refreshWeather();
 
         const dateKey = `${yyyy}-${mm}-${dd}`;
         updateDynamicFavicon(isOffDay(now), now);
@@ -2449,6 +2540,193 @@
       };
 
       const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+      /* ===== 天気 (Open-Meteo) =====
+         観測地の緯度経度を小数2桁に丸めて api.open-meteo.com に送る (キー不要)。取得できなければ天気の表示はすべて隠れる */
+      const WX_KEY = 'cb_weather', WX_TTL = 1800000, WX_STALE = 10800000;
+      const WX_KINDS = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'thunder', 'hail', 'storm'];
+      const WX_LABEL = { clear: '晴れ', partly: '晴れ時々くもり', cloudy: 'くもり', fog: '霧', drizzle: '霧雨', rain: '雨', snow: '雪', thunder: '雷雨', hail: '雹', storm: '暴風雨' };
+      const WX_CODE = { clear: 0, partly: 2, cloudy: 3, fog: 45, drizzle: 51, rain: 63, snow: 73, thunder: 95, hail: 96, storm: 65 };
+      const weatherKind = (code) => {
+        if (code <= 1) return 'clear';
+        if (code === 2) return 'partly';
+        if (code === 3) return 'cloudy';
+        if (code === 45 || code === 48) return 'fog';
+        if (code >= 51 && code <= 57) return 'drizzle';
+        if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+        if (code === 96 || code === 99) return 'hail';
+        if (code >= 95) return 'thunder';
+        return 'cloudy';
+      };
+      const isWetKind = (kind) => ['drizzle', 'rain', 'snow', 'thunder', 'hail', 'storm'].includes(kind);
+      const wxNum = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
+
+      // 応答を検証して、時刻を絶対時刻 (ms) にそろえる。形が違えば null
+      const parseWeather = (raw) => {
+        try {
+          const off = wxNum(raw.utc_offset_seconds, -86400, 86400);
+          const cur = raw.current, hr = raw.hourly;
+          if (off === null || !cur || !hr || !Array.isArray(hr.time)) return null;
+          const toMs = (t) => { const ms = Date.parse(`${t}:00Z`); return Number.isFinite(ms) ? ms - off * 1000 : null; };
+          const curT = typeof cur.time === 'string' ? toMs(cur.time) : null;
+          const temp = wxNum(cur.temperature_2m, -90, 70), code = wxNum(cur.weather_code, 0, 99);
+          if (curT === null || temp === null || code === null) return null;
+          const hours = [];
+          hr.time.slice(0, 72).forEach((t, i) => {
+            const ms = typeof t === 'string' ? toMs(t) : null;
+            const c = wxNum(hr.weather_code?.[i], 0, 99);
+            if (ms === null || c === null) return;
+            hours.push({ t: ms, code: c, mm: wxNum(hr.precipitation?.[i], 0, 1000) ?? 0, pop: wxNum(hr.precipitation_probability?.[i], 0, 100) ?? 0, depth: wxNum(hr.snow_depth?.[i], 0, 20) ?? 0, temp: wxNum(hr.temperature_2m?.[i], -90, 70) });
+          });
+          return { temp, code, isDay: cur.is_day === 0 ? 0 : 1, mm: wxNum(cur.precipitation, 0, 1000) ?? 0, gust: wxNum(cur.wind_gusts_10m, 0, 120) ?? 0, hours };
+        } catch (e) { return null; }
+      };
+
+      const wxKeyOf = () => `${OBSERVER.lat.toFixed(2)},${OBSERVER.lon.toFixed(2)}`;
+      let wxStore = loadJson(WX_KEY, null); // { key, fetched, raw }
+      let wxTimer = null;
+      const fetchWeather = async (force = false) => {
+        const key = wxKeyOf();
+        if (!force && wxStore && wxStore.key === key && Date.now() - wxStore.fetched < WX_TTL) return;
+        const [lat, lon] = key.split(',');
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day,precipitation,wind_gusts_10m&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,snow_depth&forecast_days=2&timezone=auto&wind_speed_unit=ms`;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const raw = await res.json();
+          if (!parseWeather(raw)) throw new Error('bad payload');
+          if (key !== wxKeyOf()) return; // 取得中に観測地が変わった
+          wxStore = { key, fetched: Date.now(), raw };
+          try { localStorage.setItem(WX_KEY, JSON.stringify(wxStore)); } catch (e) { /* 保存できなくても動く */ }
+          refreshWeather();
+        } catch (e) { logMessage(`Weather fetch failed: ${e.message}`); }
+      };
+      const scheduleWeatherFetch = () => { clearTimeout(wxTimer); wxTimer = setTimeout(() => fetchWeather(true), 800); };
+
+      // 表示に使う天気。デバッグの指定があれば作り物、通信できていなければ null
+      const getWeather = () => {
+        const now = getNow().getTime();
+        const forced = getDebugValue('dbg-weather');
+        let data, kind;
+        let snowLevel = 0;
+        let windLevel = 0;
+        if (WX_KINDS.includes(forced) || forced === 'heavysnow' || forced === 'windy') {
+          kind = forced === 'heavysnow' ? 'snow' : forced === 'windy' ? 'cloudy' : forced;
+          if (forced === 'windy' || kind === 'storm') windLevel = 2;
+          if (kind === 'snow') snowLevel = forced === 'heavysnow' ? 4 : 2;
+          const hour = getNow().getHours();
+          data = { temp: 18, code: WX_CODE[kind], isDay: hour >= 6 && hour < 18 ? 1 : 0, mm: isWetKind(kind) ? 1 : 0, hours: [] };
+          const base = Math.floor(now / 3600000) * 3600000;
+          for (let i = 0; i < 24; i++) {
+            const wet = isWetKind(kind) ? i < 2 : i >= 3 && i < 6;
+            data.hours.push({ t: base + i * 3600000, code: wet ? WX_CODE[isWetKind(kind) ? kind : 'rain'] : WX_CODE[isWetKind(kind) ? 'cloudy' : kind], mm: wet ? 1 : 0, pop: wet ? 80 : 10, temp: 18 });
+          }
+        } else {
+          if (!wxStore || wxStore.key !== wxKeyOf() || Date.now() - wxStore.fetched > WX_STALE) return null;
+          data = parseWeather(wxStore.raw);
+          if (!data) return null;
+          kind = weatherKind(data.code);
+          if (kind === 'snow') {
+            // 降り方 (コード) と積もった深さ (m) の大きいほう: 1=ちらつく 2=積もりはじめ 3=しっかり 4=大雪
+            const cur = data.hours.filter((h) => h.t <= now).pop();
+            const depth = cur ? cur.depth : 0;
+            const byCode = data.code === 75 || data.code === 86 ? 3 : data.code === 73 ? 2 : 1;
+            const byDepth = depth >= 0.3 ? 4 : depth >= 0.1 ? 3 : depth >= 0.02 ? 2 : 1;
+            snowLevel = Math.max(byCode, byDepth);
+          }
+          // 風: 突風 12m/s 以上で強風、20m/s 以上で暴風。雨をともなう暴風は、台風級の暴風雨とみなす (推定)
+          windLevel = data.gust >= 20 ? 2 : data.gust >= 12 ? 1 : 0;
+          const heavy = [65, 67, 81, 82, 95, 96, 99].includes(data.code) || data.mm >= 2;
+          if (['drizzle', 'rain', 'thunder', 'hail'].includes(kind) && (data.gust >= 25 || (data.gust >= 20 && heavy))) kind = 'storm';
+        }
+        // 今から先の「雨になる・やむ」までの時間
+        const wetAt = (h) => isWetKind(weatherKind(h.code)) || h.mm >= 0.2;
+        const wetNow = isWetKind(kind) || data.mm >= 0.2;
+        const future = data.hours.filter((h) => h.t > now - 3600000 + 1 && h.t + 3600000 > now).filter((h) => h.t > now);
+        const change = future.find((h) => wetAt(h) !== wetNow);
+        let rain = { state: wetNow ? 'wet' : 'dry', hours: null, text: wetNow ? '降っています' : '雨の予報なし', kind: wetNow ? kind : null };
+        if (change) {
+          const n = Math.max(1, Math.ceil((change.t - now) / 3600000));
+          const when = n <= 1 ? '1時間以内' : `${n}時間後`;
+          const k = weatherKind(change.code);
+          rain = wetNow
+            ? { state: 'wet', hours: n, text: `${when}に止む`, kind }
+            : { state: 'coming', hours: n, text: `${when}に${k === 'snow' ? '雪' : '雨'}`, kind: isWetKind(k) ? k : 'rain' };
+        }
+        return { kind, snow: snowLevel, wind: windLevel, label: snowLevel >= 4 ? '大雪' : forced === 'windy' ? '強風' : WX_LABEL[kind], temp: data.temp, isDay: data.isDay, rain, forced: WX_KINDS.includes(forced) || forced === 'heavysnow' || forced === 'windy' };
+      };
+
+      const weatherIconSvg = (kind, isDay) => {
+        const sun = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>';
+        const moon = '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>';
+        const cloud = '<path d="M7 18.5h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 7.4 9.8 4.4 4.4 0 0 0 7 18.5z"/>';
+        const body = {
+          clear: isDay ? sun : moon,
+          partly: `<g transform="translate(-3.5 -3.5) scale(.62)" >${isDay ? sun : moon}</g><g transform="translate(4 4) scale(.7)">${cloud}</g>`,
+          cloudy: cloud,
+          fog: '<path d="M4 9h16M3 13h18M5 17h14"/>',
+          drizzle: `${cloud}<path d="M9 21l.5-1.4M14 21l.5-1.4"/>`,
+          rain: `${cloud}<path d="M8 20.5l-1 2M12 20.5l-1 2M16 20.5l-1 2"/>`,
+          snow: `${cloud}<path d="M8 21h.01M12 22h.01M16 21h.01"/>`,
+          thunder: `${cloud}<path d="M12.5 16.5l-2.5 3.5h3l-1.5 3"/>`,
+          hail: `${cloud}<circle cx="8" cy="21" r=".9"/><circle cx="12" cy="22" r=".9"/><circle cx="16" cy="21" r=".9"/>`,
+          storm: `${cloud}<path d="M8 20.5l-1.5 2.5M12 20.5l-1.5 2.5M16 20.5l-1.5 2.5M2 12h3M19 9h3"/>`
+        }[kind] || cloud;
+        return `<svg class="wx-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+      };
+
+      // 空の層。粒の位置は決まった乱数で並べるので、同じ天気なら同じ見た目になる
+      // 積もった雪と雪だるま。量は4段階で、盛り上がりと雪だるまの埋まり具合に出る
+      const buildSnowGroundHtml = (level) => {
+        const g = [8, 14, 23, 36][level - 1];
+        const man = level >= 2 ? `<svg class="wx-snowman" viewBox="0 0 20 30" aria-hidden="true"><g fill="#fff" stroke="rgba(80,100,130,.75)" stroke-width="1"><path d="M5 18L1 13M15 18l4-5" fill="none" stroke="#6b5233"/><circle cx="10" cy="23" r="6.5"/><circle cx="10" cy="14" r="4.8"/><circle cx="10" cy="7" r="3.6"/></g><path d="M10 7l4.2 1-4.2.9z" fill="#e8742a"/><circle cx="8.8" cy="6.2" r=".6" fill="#333"/><circle cx="11.3" cy="6.2" r=".6" fill="#333"/></svg>` : '';
+        return `<div class="wx-ground" style="--g:${g}%"><b></b><b></b></div>${man ? man.replace('<svg ', `<svg style="--g:${g}%" `) : ''}`;
+      };
+      const buildWeatherSkyHtml = (w) => {
+        const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+        const count = { rain: 26, thunder: 30, drizzle: 16, snow: 14 + w.snow * 8, hail: 22, storm: 40, clear: 16, partly: 10 }[w.kind] || 0;
+        const stars = !w.isDay && (w.kind === 'clear' || w.kind === 'partly');
+        const fall = (stars || count) ? Array.from({ length: stars ? 16 : count }, (_, i) => {
+          const dur = w.kind === 'snow' ? 3.5 + rnd(i, 3) * 3 : 0.6 + rnd(i, 3) * 0.5;
+          const style = stars
+            ? `left:${(rnd(i, 1) * 100).toFixed(1)}%;top:${(rnd(i, 2) * 85).toFixed(1)}%;animation-delay:-${(rnd(i, 4) * 3).toFixed(2)}s`
+            : `left:${(rnd(i, 1) * 100).toFixed(1)}%;animation-delay:-${(rnd(i, 2) * 5).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s`;
+          return `<i style="${style}"></i>`;
+        }).join('') : '';
+        return `<div class="weather-sky" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-sig="${w.kind}${w.snow}${w.wind}${w.isDay}" aria-hidden="true"><div class="wx-clouds"><b></b><b></b><b></b></div><div class="wx-fall">${fall}</div><div class="wx-flash"></div>${w.kind === 'snow' ? buildSnowGroundHtml(w.snow) : ''}</div>`;
+      };
+
+      const applyWeatherSky = () => {
+        const w = getWeather();
+        const sig = w ? `${w.kind}${w.snow}${w.wind}${w.isDay}` : '';
+        [document.querySelector('.main-calendar-matrix .matrix-cell.is-today')].forEach((host) => {
+          if (!host) return;
+          const cur = host.querySelector(':scope > .weather-sky');
+          if (cur && cur.dataset.sig === sig) return;
+          cur?.remove();
+          if (w) host.insertAdjacentHTML('afterbegin', buildWeatherSkyHtml(w));
+        });
+      };
+
+      const weatherBadgeEl = $('weather-badge');
+      const updateWeatherBadge = () => {
+        const w = getWeather();
+        weatherBadgeEl.hidden = !w;
+        if (!w) return;
+        const note = (w.rain.state === 'dry' ? w.label : `${w.label} ・ ${w.rain.text}`) + (w.wind && w.kind !== 'storm' && w.label !== '強風' ? ' ・ 強風' : '');
+        const next = `${w.kind}${w.wind}${w.isDay}|${Math.round(w.temp)}|${note}`;
+        if (weatherBadgeEl.dataset.sig === next) return;
+        weatherBadgeEl.dataset.sig = next;
+        weatherBadgeEl.querySelector('.wx-icon').innerHTML = weatherIconSvg(w.kind, w.isDay);
+        weatherBadgeEl.querySelector('.wx-temp').textContent = `${Math.round(w.temp)}°C`;
+        weatherBadgeEl.querySelector('.wx-note').textContent = note;
+        weatherBadgeEl.title = `${w.label} ${Math.round(w.temp)}°C ・ ${w.rain.text}`;
+      };
+      const refreshWeather = () => { applyWeatherSky(); updateWeatherBadge(); };
 
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
       /* 表記は「英字+数字」で統一: Y年 M月 W週 D日 Q四半期 */
@@ -2701,6 +2979,7 @@
         markOffPeriod();
         // 描き直した当日セルに、ボイドと新月・満月の期間をすぐ反映する
         updateTelemetryMetrics(getNow());
+        refreshWeather();
       };
 
       // 今月 (年表示では今年) 以外を見ているときは、帯の模様とずれ幅で知らせる
@@ -2947,6 +3226,7 @@
         '12-24': ['クリスマスイブ'], '12-25': ['クリスマス'], '12-31': ['大晦日']
       };
 
+      app.weatherSkyHtml = () => { const w = getWeather(); return w ? buildWeatherSkyHtml(w) : ''; };
       app.getToday = () => {
         const now = getNow();
         const isOff = isOffDay(now);
@@ -3027,7 +3307,7 @@
             return `<i class="${cls}" title="${mmdd(date)} ${wd(date)}${name ? ` ${escapeHtml(name)}` : ''}">${day}</i>`;
           });
           return {
-            visual: `<div class="cd-days">${cells.join('')}</div><div class="cd-legend"><span>■ 過ぎた日</span><span class="off">▨ 土日・祝日</span><span class="today">■ 今日</span></div>`,
+            visual: `<div class="cd-days cd-wd">${Array.from({ length: dim }, (_, i) => { const dt = new Date(y, m, i + 1); return `<i class="${dt.getDay() === 0 ? 'is-sun' : dt.getDay() === 6 ? 'is-sat' : ''}">${'日月火水木金土'[dt.getDay()]}</i>`; }).join('')}</div><div class="cd-days">${cells.join('')}</div><div class="cd-legend"><span>■ 過ぎた日</span><span class="off">▨ 土日・祝日</span><span class="today">■ 今日</span></div>`,
             rows: [
               ['PROGRESS', `${month.value}% ・ DAY ${d}/${dim}`],
               ['LEFT', `${dim - d} DAYS`],
@@ -3080,13 +3360,14 @@
           const loName = OBSERVER.lat >= 0 ? '冬至' : '夏至';
           const monthTicks = Array.from({ length: 12 }, (_, i) =>
             `<text x="${X(((Date.UTC(y, i, 1) - Date.UTC(y, 0, 1)) / 86400000) / 364).toFixed(1)}" y="138" class="dim">${i + 1}</text>`).join('');
-          const visual = `<svg class="cd-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+          const wxNow = getWeather();
+          const visual = `${wxNow ? `<div class="cd-sky">${buildWeatherSkyHtml(wxNow)}` : ''}<svg class="cd-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
             <line x1="${x0}" y1="${Y(hi)}" x2="${x1}" y2="${Y(hi)}" class="guide" /><line x1="${x0}" y1="${Y(lo)}" x2="${x1}" y2="${Y(lo)}" class="guide" />
             <text x="${x0}" y="${Y(hi) - 4}" class="dim">${hiName} ${hi.toFixed(0)}°</text><text x="${x0}" y="${Y(lo) + 11}" class="dim">${loName} ${lo.toFixed(0)}°</text>
             <path d="${path}" class="curve" />
             <line x1="${tx.toFixed(1)}" y1="14" x2="${tx.toFixed(1)}" y2="112" class="guide now" />
             <circle cx="${tx.toFixed(1)}" cy="${Y(today.maxAlt).toFixed(1)}" r="4.5" class="dot" />
-            <text x="${(tx > 250 ? tx - 8 : tx + 8).toFixed(1)}" y="${(Y(today.maxAlt) - 8).toFixed(1)}" text-anchor="${tx > 250 ? 'end' : 'start'}">NOW ${today.maxAlt.toFixed(1)}°</text>${monthTicks}</svg>`;
+            <text x="${(tx > 250 ? tx - 8 : tx + 8).toFixed(1)}" y="${(Y(today.maxAlt) - 8).toFixed(1)}" text-anchor="${tx > 250 ? 'end' : 'start'}">NOW ${today.maxAlt.toFixed(1)}°</text>${monthTicks}</svg>${wxNow ? '</div>' : ''}`;
           const season = getSunSeason(now);
           const tomorrow = getSolarOrbitParams(new Date(y, m, d + 1));
           const todayLen = today.set - today.rise;
@@ -3172,6 +3453,8 @@
       render();
       showHolidayStatus(holidaysAreFresh() ? 'OK' : 'CONNECTING...');
       fetchHolidays();
+      fetchWeather();
+      setInterval(fetchWeather, 600000);
       // 開きっぱなしでも24時間たてば取り直す。失敗した間は1時間ごとと、ネットワーク復帰時に再試行 (取得済みなら fetchHolidays が何もしない)
       setInterval(fetchHolidays, 3600000);
       window.addEventListener('online', fetchHolidays);
@@ -3267,6 +3550,8 @@
           ...(today.holiday ? [['HOLIDAY', today.holiday]] : []),
           // 新月・満月の期間中だけ行を足す
           ...(period ? [['PERIOD', period.text]] : []),
+          // DAY カードにあった、今日の経過 (%)・残り時間と、日の出・日の入り
+          ['DAY', `${day.value}% ・ ${day.head.replace(/^-/, '')} LEFT`],
           ['SUN', day.sub],
           ['WORK', today.hasWork ? `${today.workStart || '--:--'} - ${today.workEnd || '--:--'}` : 'OFF'],
           ['MOON', `${moon.value} ${moon.phaseName}`],
@@ -3283,6 +3568,11 @@
           make(list, 'dd', label === 'HOLIDAY' ? 'is-holiday-name' : '', text);
         });
         const plot = make(body, 'div', 'today-window-plot');
+        // 天気の空: 窓は毎秒つくり直すので、動きの位相を時計に合わせて続きから見せる
+        plot.insertAdjacentHTML('afterbegin', app.weatherSkyHtml());
+        plot.querySelectorAll('.weather-sky, .weather-sky *').forEach((el) => {
+          el.style.animationDelay = `${(parseFloat(getComputedStyle(el).animationDelay) || 0) * 1000 - document.timeline.currentTime}ms`;
+        });
         const solar = cell.querySelector('.solar-telemetry-bg');
         if (solar) plot.appendChild(solar.cloneNode(true));
         // 勤務時間の範囲: 帯を敷き、両端の時刻と WORK を書く (図と違って文字は引き伸ばされない)
@@ -3485,7 +3775,13 @@
         copy.style.animationDelay = `-${Math.round(performance.now() - openedAt)}ms`;
         make(wrap, 'div', 'card-hero').appendChild(copy);
         const detail = app.getCardDetail(id);
-        make(wrap, 'div', 'card-visual').innerHTML = detail.visual; // アプリ内で組み立てた HTML
+        const visualEl = make(wrap, 'div', 'card-visual');
+        visualEl.innerHTML = detail.visual; // アプリ内で組み立てた HTML
+        // 窓は毎秒つくり直すので、天気の動きが頭に戻らないよう、時計に合わせて位相をそろえる
+        visualEl.querySelectorAll('.weather-sky, .weather-sky *').forEach((el) => {
+          const d = parseFloat(getComputedStyle(el).animationDelay) || 0;
+          el.style.animationDelay = `${d * 1000 - document.timeline.currentTime}ms`;
+        });
         const list = make(wrap, 'dl', 'today-info');
         detail.rows.forEach(([label, text]) => {
           make(list, 'dt', '', label);
@@ -3557,7 +3853,7 @@
           closeWindow(false);
         }
         if (win) { closeWindow(); return; }
-        if (e.target.closest('.clock-display')) {
+        if (e.target.closest('.clock-display, .weather-badge')) {
           openWindow(document.querySelector('.clock-display'), fillDay, 920, 690, 'bottom-left');
           return;
         }
@@ -3580,7 +3876,7 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeWindow();
         // 時計はキーボードでも開ける
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.clock-display')) { e.preventDefault(); e.target.click(); }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.clock-display, .weather-badge')) { e.preventDefault(); e.target.click(); }
       });
       window.addEventListener('resize', () => closeWindow(false));
     })();
