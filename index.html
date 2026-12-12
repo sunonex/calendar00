@@ -1159,6 +1159,7 @@
     .weather-sky.wx-overlay { inset: 0; height: 100%; z-index: auto; opacity: 0.55; }
     .wx-overlay[data-wx="rain"], .wx-overlay[data-wx="drizzle"], .wx-overlay[data-wx="snow"], .wx-overlay[data-wx="storm"], .wx-overlay[data-wx="thunder"], .wx-overlay[data-wx="hail"] { opacity: 0.72; }
     .wx-overlay[data-wx="clear"], .wx-overlay[data-wx="partly"] { background: none; }
+    .weather-sky.wx-overlay[data-wx="clear"][data-day="1"] { background: none; } /* 上の指定だけでは、昼の晴れの空の色 (data-day="1") に優先度で負ける */
     .weather-sky.wx-overlay[data-day="0"][data-wx="clear"], .weather-sky.wx-overlay[data-day="0"][data-wx="partly"] { opacity: 0.9; } /* 夜空は星が見えるよう、濃く */
     /* 全画面の夜空の星: 点では埋もれるので、大きく・光らせ、またたいても消えないようにする。星座線も明るく */
     .wx-overlay .wx-star { scale: 2.6; box-shadow: 0 0 5px 1.5px rgba(210, 225, 255, 0.95); animation-name: wxTwinkleOv; }
