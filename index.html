@@ -1021,6 +1021,8 @@
     /* 浮かぶ高さは、他の小さいカレンダー (0.35em) の倍 */
     .win-minical .sub-calendar-matrix .matrix-cell.is-today::before,
     .win-minical .sub-calendar-matrix .matrix-cell.is-today > * { transform: translate(-0.7em, -0.7em); }
+    /* ダークは黒い影が背景に沈むので、浮いた面と縁を明るくして、影も濃くする */
+    :root[data-theme="dark"] .win-minical .sub-calendar-matrix .matrix-cell.is-today::before { background: color-mix(in srgb, var(--ink) 18%, var(--pane)); border-color: color-mix(in srgb, var(--ink) 45%, var(--pane)); box-shadow: 0 0 6px rgba(0, 0, 0, 0.7), 8px 12px 20px rgba(0, 0, 0, 0.95), 14px 20px 36px rgba(0, 0, 0, 0.8); }
     .win-minical .sub-calendar-matrix .matrix-cell.is-today .day-num,
     .win-minical .sub-calendar-matrix .matrix-cell.is-holiday.is-today .day-num { background: none; padding: 0; color: var(--ink) !important; }
     .win-cell-ov { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
