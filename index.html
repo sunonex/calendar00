@@ -1113,6 +1113,14 @@
     .wx-cname { display: none; position: absolute; transform: translate(-50%, -50%); font-size: max(9px, var(--fs-min)); letter-spacing: 1px; white-space: nowrap; color: rgba(210, 225, 255, 0.75); }
     .wx-cname.big { color: #fff; font-weight: 700; }
     .today-window-plot .wx-cname, .cd-sky .wx-cname { display: block; }
+    /* 天気オーバーレイ中: 画面右端から出る黒い帯に、天気の情報を出す */
+    #wx-band { position: fixed; right: 0; bottom: 44px; z-index: 56; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 14px; row-gap: 0; padding: 10px 40px 10px 44px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); color: #fff; pointer-events: none; transform: translateX(105%); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);  }
+    #wx-band.is-on { transform: translateX(0); }
+    #wx-band .wx-band-icon { grid-row: 1 / 3; } #wx-band .wx-band-note { grid-column: 2 / 4; }
+    #wx-band .wx-band-icon svg { display: block; width: 30px; height: 30px; }
+    #wx-band .wx-band-temp { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.5px; }
+    #wx-band .wx-band-label { font-size: 1rem; font-weight: 400; }
+    #wx-band .wx-band-note { font-size: var(--fs-min); color: #b8b8b8; letter-spacing: 0; white-space: nowrap; }
     @keyframes wxFadeIn { from { opacity: 0; } }
     .wx-fadein { animation: wxFadeIn 2.5s ease both; }
     .wx-gen { position: absolute; inset: 0; }
@@ -1393,6 +1401,7 @@
 </head>
 <body>
   <div id="wx-overlay" aria-hidden="true"></div>
+  <div id="wx-band" aria-hidden="true"><span class="wx-band-icon"></span><span class="wx-band-label"></span><span class="wx-band-temp"></span><span class="wx-band-note"></span></div>
 
   <svg id="moon-defs" width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
@@ -3270,44 +3279,36 @@
           + `<path d="${outline}" fill="none" stroke="${rim}" stroke-width="1" opacity="${(0.3 + damage * 0.45).toFixed(2)}"/></svg>`;
       };
       // 桜の花びら: 先端に切れ込みのある、根元が細く先が広い形。切れ込みの深さ・左右の肩の高さ・ふくらみ・根元のずれを1枚ごとに少し変える。根元はやや濃い桃色
+      // 桜の花びら: 細長いハート型 (逆さ)。先端に小さな V 字の切れ込み、付け根へ向かって細くなる。淡い桃色で半透明、ゆるやかに湾曲。大きさ・幅・切れ込み・湾曲の向きは1枚ごとに少し変える
       const petalSvg = (rnd, i) => {
         const r = (k) => rnd(i, 110 + k), f = (n) => n.toFixed(1);
-        // 輪郭: 根元 (下) から先端 (上) へ。幅は「根元が細く、先ほど広い」卵形で、左右・1点ごとにずらし、縁は小さく波打たせる。先端には左右非対称の切れ込み
-        const N = 12, bx = 50 + (r(0) - 0.5) * 10, W = 34 + r(1) * 12, lean = (r(2) - 0.5) * 14;
-        const tipY = 4 + r(3) * 6, nd = 9 + r(4) * 9, nx = 50 + (r(5) - 0.5) * 16 + lean * 0.3;
-        const ph = r(6) * 6.28, ph2 = r(7) * 6.28, cr = 0.5 + r(8) * 1.0; // 縁の波
-        const side = (sg, s0) => Array.from({ length: N }, (_, k) => {
-          const t = (k + 1) / N;
-          const wd = W * Math.pow(Math.sin(Math.min(1, t * 1.08) * Math.PI * 0.5), 0.8) * (1 - 0.18 * Math.pow(t, 3)) * (0.88 + 0.24 * rnd(i, 200 + s0 + k));
-          const y = 100 - (100 - tipY) * t + Math.sin(t * 9 + ph) * cr * 0.5;
-          const x = bx + lean * t + sg * (wd + Math.sin(t * 13 + (sg > 0 ? ph : ph2)) * cr * t);
-          return [x, y];
-        });
-        const L = side(-1, 0), R = side(1, 40);
-        const notch = [[nx - 3 - r(9) * 3, tipY + nd * 0.55], [nx, tipY + nd], [nx + 3 + r(10) * 3, tipY + nd * 0.5]];
-        // 先端: 左の肩 → 切れ込み → 右の肩 (肩の高さは左右でずらす)
-        L[N - 1][1] += r(11) * 5; R[N - 1][1] += r(12) * 5;
-        const pts = [[bx, 100], ...L, ...notch, ...R.slice().reverse()];
-        // 隣り合う点の中点を通る滑らかな線にする (点そのものを角にしない)
-        const mid = (a, b2) => [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2];
-        let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-        for (let k = 1; k < pts.length - 1; k++) { const m = mid(pts[k], pts[k + 1]); d += ` Q${f(pts[k][0])} ${f(pts[k][1])} ${f(m[0])} ${f(m[1])}`; }
-        d += ` L${f(pts[pts.length - 1][0])} ${f(pts[pts.length - 1][1])}Z`;
-        const tone = ['#ffe3ea', '#ffd5e1', '#ffeff3', '#ffdbe5'][Math.floor(r(13) * 4)];
-        const deep = ['#f2799f', '#ee6f98', '#f58aab'][Math.floor(r(14) * 3)];
-        // 脈: 根元から先端へ扇状に (中央が一番長い)
-        const veins = [-0.55, -0.28, 0, 0.28, 0.55].map((a2, k) => {
-          const ex = bx + lean * 0.8 + a2 * W * 0.9, ey = tipY + 12 + Math.abs(a2) * 22 + r(20 + k) * 8, cx = bx + a2 * W * 0.35 + (r(30 + k) - 0.5) * 6;
-          return `M${f(bx)} 97 Q${f(cx)} ${f((97 + ey) / 2)} ${f(ex)} ${f(ey)}`;
-        }).join(' ');
-        // 片側を少し巻き上げた陰 (どちらの側か、どれだけかは1枚ごとに違う)
-        const curlSide = r(15) < 0.5 ? -1 : 1, curlX = bx + lean * 0.5 + curlSide * (6 + r(16) * 10);
-        const shade = `M${f(bx)} 100 L${f(curlX)} ${f(tipY + nd * 0.7)} L${f(bx + curlSide * 60)} ${f(tipY + nd * 0.7)} L${f(bx + curlSide * 60)} 100Z`;
-        const aged = r(17) < 0.28; // 縁が茶色く傷んだ花びら
-        return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pg${i}" x1="0" y1="1" x2="0.15" y2="0"><stop offset="0" stop-color="${deep}" stop-opacity="0.75"/><stop offset="0.45" stop-color="${deep}" stop-opacity="0.18"/><stop offset="1" stop-color="#fff" stop-opacity="0.55"/></linearGradient><clipPath id="pc${i}"><path d="${d}"/></clipPath></defs>`
-          + `<path d="${d}" fill="${tone}"/><path d="${d}" fill="url(#pg${i})"/>`
-          + `<g clip-path="url(#pc${i})"><path d="${shade}" fill="rgba(190,70,110,0.16)"/><path d="${veins}" stroke="${deep}" stroke-width="1.1" fill="none" opacity="0.4" vector-effect="non-scaling-stroke"/>${aged ? `<path d="${d}" fill="none" stroke="rgba(170,115,85,0.5)" stroke-width="5"/>` : ''}</g>`
-          + `<path d="${d}" fill="none" stroke="${deep}" stroke-width="0.8" opacity="0.5" vector-effect="non-scaling-stroke"/></svg>`;
+        const W = 31 + r(0) * 9;                      // 最も広いところの半幅
+        const bend = (r(1) < 0.5 ? -1 : 1) * (3 + r(2) * 7); // 先端が横へずれる量 = ゆるやかな湾曲
+        const bx = 50 - bend * 0.5, nx = 50 + bend * 0.5 + (r(3) - 0.5) * 3; // 付け根と切れ込みの x
+        const lw = W * (0.94 + r(4) * 0.12), rw = W * (0.94 + r(5) * 0.12); // 左右の幅を少し変える
+        const nd = 11 + r(6) * 5;                     // 切れ込みの深さ (小さな V)
+        const ly = 3 + r(7) * 4, ry = 3 + r(8) * 4;   // 左右の肩の高さ
+        const mx = (bx + nx) / 2;                     // 中ほどの x (湾曲のぶんずれる)
+        const d = `M${f(bx)} 100`
+          + ` C${f(bx - 5)} 90 ${f(mx - lw - 4)} 66 ${f(mx - lw)} 38`
+          + ` C${f(mx - lw + 1)} 20 ${f(nx - 20)} ${f(ly + 1)} ${f(nx - 9)} ${f(ly)}`
+          + ` Q${f(nx - 4)} ${f(ly - 1)} ${f(nx - 0.6)} ${f(nd)}`
+          + ` L${f(nx + 0.6)} ${f(nd)}`
+          + ` Q${f(nx + 4)} ${f(ry - 1)} ${f(nx + 9)} ${f(ry)}`
+          + ` C${f(nx + 20)} ${f(ry + 1)} ${f(mx + rw - 1)} 20 ${f(mx + rw)} 38`
+          + ` C${f(mx + rw + 4)} 66 ${f(bx + 5)} 90 ${f(bx)} 100Z`;
+        const tone = ['#ffe6ee', '#ffdce8', '#fff0f4', '#ffe1ea'][Math.floor(r(9) * 4)];
+        const deep = ['#f4a3bd', '#f290b0', '#f7b3c8'][Math.floor(r(10) * 3)];
+        // 付け根から先へ、ごく薄い脈
+        const veins = [-0.5, 0, 0.5].map((a2, k) => `M${f(bx)} 96 Q${f(mx + a2 * W * 0.4)} 60 ${f(nx + a2 * W * 0.8)} ${f(nd + 10 + Math.abs(a2) * 14)}`).join(' ');
+        const side = r(11) < 0.5 ? -1 : 1;
+        return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>`
+          + `<linearGradient id="pg${i}" x1="0" y1="1" x2="0.1" y2="0"><stop offset="0" stop-color="${deep}" stop-opacity="0.8"/><stop offset="0.5" stop-color="${deep}" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.5"/></linearGradient>`
+          + `<linearGradient id="ph${i}" x1="${side < 0 ? 0 : 1}" y1="0" x2="${side < 0 ? 1 : 0}" y2="0"><stop offset="0" stop-color="#c8527a" stop-opacity="0.18"/><stop offset="0.6" stop-color="#c8527a" stop-opacity="0"/></linearGradient>`
+          + `<clipPath id="pc${i}"><path d="${d}"/></clipPath></defs>`
+          + `<g opacity="0.82"><path d="${d}" fill="${tone}"/><path d="${d}" fill="url(#pg${i})"/><path d="${d}" fill="url(#ph${i})"/>`
+          + `<g clip-path="url(#pc${i})"><path d="${veins}" stroke="${deep}" stroke-width="1" fill="none" opacity="0.35" vector-effect="non-scaling-stroke"/></g>`
+          + `<path d="${d}" fill="none" stroke="${deep}" stroke-width="0.7" opacity="0.45" vector-effect="non-scaling-stroke"/></g></svg>`;
       };
       const buildWindHtml = (level, overlay = false) => {
         // 整数のハッシュで乱数を作る (sin を使う簡易な乱数は、項目ごとに値が似て、同じ並び・同じ向きの葉がそろってしまう)
@@ -3507,17 +3508,17 @@
             return `<i style="left:${(3 + rnd(i, 76) * 94).toFixed(1)}%;--dx:${((rnd(i, 79) - 0.5) * 6).toFixed(1)}vw;--bh:${(14 + rnd(i, 80) * 30).toFixed(0)}px;--r1:${((rnd(i, 81) - 0.5) * 70).toFixed(0)}deg;--per:${per.toFixed(1)}s;--del:-${(rnd(i, 82) * per).toFixed(1)}s"><s style="width:${sz.toFixed(0)}px;height:${(sz * (0.75 + rnd(i, 77) * 0.25)).toFixed(0)}px;clip-path:polygon(${poly});background:conic-gradient(from ${(rnd(i, 78) * 360).toFixed(0)}deg at 45% 45%,#fff,#d3e1f1 25%,#f4f8fd 50%,#c3d5ea 75%,#fff)"></s>${shards}</i>`;
           }).join('')}</div>`;
         }
-        const petals = w.sakura ? Array.from({ length: 48 }, (_, i) => {
+        const petals = w.sakura ? Array.from({ length: 60 }, (_, i) => {
           const z = rnd(i, 20); // 0=奥 1=手前
           const near = rnd(i, 21) > 0.5; // 手前へ近づく花びら / 奥へ遠ざかる花びら
-          const k0 = near ? 0.55 + rnd(i, 22) * 0.3 : 1.2 + rnd(i, 22) * 0.4, k1 = near ? 1.3 + rnd(i, 23) * 0.5 : 0.45 + rnd(i, 23) * 0.25;
-          const size = 6 + z * z * 24;
+          const k0 = near ? 0.75 + rnd(i, 22) * 0.2 : 1.1 + rnd(i, 22) * 0.2, k1 = near ? 1.1 + rnd(i, 23) * 0.25 : 0.75 + rnd(i, 23) * 0.2;
+          const size = 12 + z * 8; // 小さすぎるもの (点のように見える) は作らない。中くらいが多い
           const dur = ((w.wind ? 4.2 : 8.5) + rnd(i, 10) * 8) * (1.35 - z * 0.6);
           const dxi = (dx * (0.5 + z * 0.9) + (rnd(i, 12) - 0.5) * (w.wind ? 24 : 16));
           const left = rnd(i, 8) * (w.wind ? 85 : 100) - (w.wind ? 15 : 0);
-          const blur = z > 0.8 ? ((z - 0.8) * 9).toFixed(1) : z < 0.25 ? 0.6 : 0;
+          const blur = z > 0.8 ? ((z - 0.8) * 5).toFixed(1) : z < 0.25 ? 0.6 : 0;
           const sty = `left:${left.toFixed(1)}%;z-index:${Math.round(z * 10)};--s:${size.toFixed(1)}px;--dx:${dxi.toFixed(1)}vw;--k0:${k0.toFixed(2)};--k1:${k1.toFixed(2)};--g:${(0.7 + rnd(i, 24) * 0.6).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(rnd(i, 11) * 16).toFixed(1)}s;opacity:${(0.5 + z * 0.5).toFixed(2)};filter:blur(${blur}px)`;
-          return `<i style="${sty}"><b style="--ar:${(0.92 + rnd(i, 60) * 0.22).toFixed(2)};--sa:${((6 + rnd(i, 13) * 24) * (w.wind ? 1.3 : 1) * (0.6 + z * 0.8)).toFixed(0)}px;--sd:${((1.1 + rnd(i, 14) * 2.6) * (w.wind ? 0.6 : 1)).toFixed(2)}s;--sdel:-${(rnd(i, 15) * 3).toFixed(2)}s;--r0:${(-70 + rnd(i, 16) * 60).toFixed(0)}deg;--r1:${(10 + rnd(i, 17) * 90).toFixed(0)}deg;--fx:${(25 + rnd(i, 18) * 35).toFixed(0)}deg">${petalSvg(rnd, i)}</b></i>`;
+          return `<i style="${sty}"><b style="--ar:${(1.35 + rnd(i, 60) * 0.3).toFixed(2)};--sa:${((6 + rnd(i, 13) * 24) * (w.wind ? 1.3 : 1) * (0.6 + z * 0.8)).toFixed(0)}px;--sd:${((1.1 + rnd(i, 14) * 2.6) * (w.wind ? 0.6 : 1)).toFixed(2)}s;--sdel:-${(rnd(i, 15) * 3).toFixed(2)}s;--r0:${(-70 + rnd(i, 16) * 60).toFixed(0)}deg;--r1:${(10 + rnd(i, 17) * 90).toFixed(0)}deg;--fx:${(25 + rnd(i, 18) * 35).toFixed(0)}deg">${petalSvg(rnd, i)}</b></i>`;
         }).join('') : '';
         return `<div class="weather-sky wx-overlay" data-wx="${w.kind}" data-day="${w.isDay}" data-wind="${w.wind}" data-snow="${w.snow}" data-rl="${w.rainLv}" data-sig="${w.kind}${w.snow}${w.rainLv}${w.wind}${w.sakura ? 's' : ''}${w.isDay}m${getNow().getMonth()}" aria-hidden="true">${buildCloudsHtml(w, true)}<div class="wx-fall">${fall}</div><div class="wx-flash"></div>${w.wind ? buildWindHtml(w.wind, true) : ''}</div>${petals ? `<div class="wx-petals" aria-hidden="true">${petals}</div>` : ''}${pile}${near}`;
       };
@@ -3709,7 +3710,19 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         weatherBadgeEl.querySelector('.wx-note').textContent = note;
         weatherBadgeEl.title = `${w.label} ${Math.round(w.temp)}°C ・ ${w.rain.text}`;
       };
-      const refreshWeather = () => { applyWeatherSky(); updateWeatherBadge(); applyWeatherOverlay(); };
+      const wxBandEl = $('wx-band');
+      const updateWxBand = () => {
+        const w = overlayOn ? getWeather() : null;
+        wxBandEl.classList.toggle('is-on', !!w);
+        if (!w) return;
+        const note = (w.rain.state === 'dry' ? '' : `${w.rain.text}`) + (w.wind && w.kind !== 'storm' && w.label !== '強風' ? `${w.rain.state === 'dry' ? '' : ' ・ '}強風` : '');
+        wxBandEl.querySelector('.wx-band-icon').innerHTML = weatherIconSvg(w.kind, w.isDay);
+        wxBandEl.querySelector('.wx-band-temp').textContent = `${Math.round(w.temp)}°C`;
+        wxBandEl.querySelector('.wx-band-label').textContent = w.label;
+        const noteEl = wxBandEl.querySelector('.wx-band-note');
+        noteEl.textContent = note || w.rain.text;
+      };
+      const refreshWeather = () => { applyWeatherSky(); updateWeatherBadge(); applyWeatherOverlay(); updateWxBand(); };
 
       const getMondayFirstDayIndex = (date) => (date.getDay() + 6) % 7;
       /* 表記は「英字+数字」で統一: Y年 M月 W週 D日 Q四半期 */
