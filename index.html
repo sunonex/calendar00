@@ -2765,7 +2765,7 @@
         const altMax = Math.max(...solsticeAlts);
         const sunPct = altMax > altMin ? clamp(((sun.maxAlt - altMin) / (altMax - altMin)) * 100) : 0;
         // 目盛りは二十四節気を冬至から数えて24個。印が今の節気
-        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm}まであと${season.nextIn}日`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
+        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm} IN ${season.nextIn}D`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
         $('card-sun').title = `南中高度 ${sun.maxAlt.toFixed(1)}° (冬至 ${altMin.toFixed(1)}° 〜 夏至 ${altMax.toFixed(1)}°)`;
 
         const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
@@ -2797,7 +2797,7 @@
         $('card-moon').classList.toggle('is-void', voidNow);
         setCard('moon', (moonAge / SYNODIC_MONTH) * 100, [30, Math.min(29, Math.floor(moonAge))], { sub: voidNow
           ? `VOID NOW ・ ENDS IN ${spanText(voidNext.end - now)}`
-          : `VOID STARTS IN ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? '新月' : '満月'}まであと${nextDays}日`, value: moonAge.toFixed(1) });
+          : `VOID STARTS IN ${spanText(voidNext.start - now)}`, head: `${Number.isInteger(k) ? 'NEW' : 'FULL'} IN ${nextDays}D`, value: moonAge.toFixed(1) });
 
         const todayCell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
         if (todayCell) {
@@ -4434,7 +4434,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         if (!icon || !label) return;
         const period = getActivePeriod(now);
         const todayEvent = label.dataset.event;
-        label.textContent = period ? `${period.type} PERIOD` : todayEvent ? `${todayEvent} TODAY` : app.cards.moon.head.replace(/^(新月|満月)まであと(\d+)日$/, (_, t, d) => `${t === '新月' ? 'NEW' : 'FULL'} IN ${d}D`); // 当日セルだけは英語表記 (幅が狭い)
+        label.textContent = period ? `${period.type} PERIOD` : todayEvent ? `${todayEvent} TODAY` : app.cards.moon.head;
         label.classList.toggle('is-period', Boolean(period));
         icon.classList.toggle('is-period', Boolean(period));
         icon.classList.toggle('is-void', Boolean(period?.isVoid));
@@ -4831,7 +4831,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
               ['SUN', `↑${hm(today.rise)} ↓${hm(today.set)}`],
               ['DAYLIGHT', `${p2(Math.floor(len / 60))}:${p2(len % 60)} ・ 明日まで ${delta >= 0 ? '+' : '-'}${Math.floor(Math.abs(delta) / 60)}m${p2(Math.abs(delta) % 60)}s`],
               ['SEASON', `節気: ${season.termYomi} (λ${season.lambda.toFixed(1)}°)`],
-              ['NEXT TERM', `${season.nextTerm} ${p2(season.nextAt.getMonth() + 1)}.${p2(season.nextAt.getDate())} (あと${season.nextIn}日)`]
+              ['NEXT TERM', `${season.nextTerm} ${p2(season.nextAt.getMonth() + 1)}.${p2(season.nextAt.getDate())} (IN ${season.nextIn}D)`]
             ]
           };
         }
@@ -4844,7 +4844,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           while (getMoonPhaseTime(k) < now) k += 0.5;
           const newK = Number.isInteger(k) ? k : k + 0.5;
           const fullK = Number.isInteger(k) ? k + 0.5 : k;
-          const when = (kk) => { const t = getMoonPhaseTime(kk); return `${formatFull(t)} (あと${dayDiff(new Date(t))}日)`; };
+          const when = (kk) => { const t = getMoonPhaseTime(kk); return `${formatFull(t)} (IN ${dayDiff(new Date(t))}D)`; };
           const marks = [[0, 'NEW'], [0.25, 'FIRST QTR'], [0.5, 'FULL'], [0.75, 'LAST QTR'], [1, 'NEW']].map(([ph, label]) =>
             `<div class="cd-moon-mark" style="left:${ph * 100}%">${buildMoonSvgHtml(ph % 1)}<span>${label}</span></div>`);
           const period = app.getPeriod();
@@ -5112,7 +5112,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         sunBox.innerHTML = today.sunDial; // アプリ内で組み立てた SVG
         make(sunBox, 'div', 'day-moon-age', `ALT ${Math.round(today.sunAlt)}°`);
         make(sunBox, 'div', 'day-moon-name', `節気: ${season.termYomi}`);
-        make(sunBox, 'div', 'day-moon-next', `${season.nextTerm}まであと${season.nextIn}日`);
+        make(sunBox, 'div', 'day-moon-next', `${season.nextTerm} IN ${season.nextIn}D`);
 
         // ---- 中段: 勤務・日・月・年の進み具合 ----
         const bars = make(wrap, 'div', 'day-bars');
