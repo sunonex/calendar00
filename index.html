@@ -1316,11 +1316,6 @@
     .day-moon.is-period.is-void .moon-icon { outline-style: dashed; box-shadow: none; }
     .day-moon-age { font-size: 1.7rem; font-weight: 300; letter-spacing: 2px; color: var(--ink); line-height: 1.1; }
     .day-moon-name { color: var(--ink); letter-spacing: 2px; }
-    .ecl-pop { position: fixed; z-index: 3000; width: min(1100px, calc(100vw - 16px)); padding: 10px 12px 6px; background: var(--pane); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); pointer-events: none; }
-    .ecl-map { display: block; width: 100%; height: auto; }
-    .ecl-map text { fill: currentColor; font-family: inherit; }
-    .ecl-sign { font-size: 12px; opacity: 0.8; } .ecl-deg { font-size: 10px; opacity: 0.55; } .ecl-cname { font-size: 12px; opacity: 0.85; } .ecl-star { font-size: 10px; opacity: 0.8; } .ecl-body { font-size: 13px; }
-    .ecl-note { font-size: var(--fs-min); color: var(--dim); text-align: right; padding-top: 2px; }
     .day-moon .sun-dial { width: 112px; height: 112px; margin-bottom: 6px; color: var(--ink); }
     .day-detail.is-narrow .day-plot-box { grid-column: 1 / -1; }
     .day-plot-box { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -1381,6 +1376,22 @@
     .day-detail .today-info { padding: 4px 0 0; font-size: var(--fs-min); }
     .day-detail .today-info dd { white-space: normal; overflow: visible; }
     .day-sec { padding: 0 0 2px; font-size: var(--fs-min); letter-spacing: 2px; color: var(--dim); border-bottom: 1px solid var(--hair); }
+    /* 当日ウィンドウの曲線の図にマウスを重ねたときの、星空の拡大 (星座が小さくて見づらいため) */
+    .today-window .win-cell { cursor: zoom-in; }
+    .sky-big { padding: 14px 16px 10px; }
+    .sky-big .cd-dayplot, .sky-big .cd-dayaxis { width: 100%; }
+    .sky-big .cd-dayplot > .weather-sky { opacity: 1; }
+    /* 星座は、明るい背景の上でも読めるよう、濃い色で描く (小さい図は白っぽい薄い色) */
+    .sky-big .wx-cname { display: block; font-size: 15px; letter-spacing: 1.5px; color: #26365f; font-weight: 600; }
+    .sky-big .wx-cname.big { color: #111c3c; }
+    .sky-big .wx-night line { stroke: rgba(38, 54, 95, 0.6); }
+    .sky-big .wx-night line.big { stroke: rgba(17, 28, 60, 0.85); }
+    .sky-big .wx-star { scale: 1.8; background: #2c4380; box-shadow: none; }
+    .sky-big .wx-planet { background: #8a2a2a; box-shadow: none; }
+    .sky-big .wx-planet .wx-cname { color: #6e1f1f; }
+    .sky-big .wx-planet { scale: 1.6; }
+    .sky-big .wx-moon { width: 34px; height: 34px; }
+    .sky-big .wx-night line { stroke-width: 1.3; }
     .today-window-plot { position: relative; flex: 1; min-height: 0; }
     .today-window-plot > .weather-sky { z-index: 1; opacity: 0.5; } /* セルと同じく、太陽の軌跡より目立たないよう薄くする */
     /* ダークではタイトルバーを白く反転させず、暗いグレーにする */
@@ -3228,67 +3239,6 @@
         return { alt, dawn, glow, dark, stars, lines, names, moon, planets };
       };
 
-      // 黄道の拡大図 (当日ウィンドウの太陽の文字盤にマウスを重ねると出る): 黄道にそって、星座・惑星・太陽・月を横一列に並べる。
-      // 横=黄経 0〜360°、縦=黄緯 (北が上)。黄道十二星座のうち既存の星データに無い星は、おおよその位置 (0.5° 程度の誤差) を足して使う
-      const ECL_EXTRA_STARS = {
-        Hamal: [2.119, 23.463, 2.0], Sheratan: [1.911, 20.808, 2.6], Mesarthim: [1.892, 19.294, 3.9],
-        Acubens: [8.975, 11.858, 4.3], AlTarf: [8.275, 9.186, 3.5], AsellusA: [8.745, 18.154, 3.9], AsellusB: [8.722, 21.469, 4.7], IotaCnc: [8.778, 28.76, 4.0],
-        Porrima: [12.694, -1.449, 2.7], Vindemiatrix: [13.036, 10.959, 2.8], Zavijava: [11.845, 1.765, 3.6], Heze: [13.578, -0.596, 3.4], Auva: [12.927, 3.397, 3.4],
-        Zubenelgenubi: [14.848, -16.042, 2.75], Zubeneschamali: [15.283, -9.383, 2.6], Zubenelhakrabi: [15.592, -14.79, 3.9], SigmaLib: [15.068, -25.28, 3.3],
-        KausAustralis: [18.403, -34.385, 1.85], KausMedia: [18.35, -29.83, 2.7], KausBorealis: [18.466, -25.42, 2.8], Nunki: [18.921, -26.297, 2.05], Ascella: [19.043, -29.88, 2.6], Alnasl: [18.097, -30.424, 2.99], TauSgr: [19.116, -27.67, 3.3],
-        DenebAlgedi: [21.784, -16.127, 2.85], Dabih: [20.35, -14.78, 3.1], Algedi: [20.294, -12.545, 3.6], Nashira: [21.668, -16.662, 3.7], PsiCap: [20.768, -25.27, 4.1], OmegaCap: [20.86, -26.92, 4.1],
-        Sadalsuud: [21.526, -5.571, 2.9], Sadalmelik: [22.096, -0.32, 3.0], Sadachbia: [22.361, -1.387, 3.8], Skat: [22.911, -15.82, 3.3], Albali: [20.794, -9.495, 3.8],
-        Alrescha: [2.034, 2.764, 3.8], EtaPsc: [1.524, 15.346, 3.6], OmicronPsc: [1.756, 9.157, 4.2], GammaPsc: [23.286, 3.282, 3.7], BetaPsc: [23.066, 3.82, 4.5]
-      };
-      const ECL_EXTRA_CONST = [
-        ['おひつじ座', [['Hamal', 'Sheratan', 'Mesarthim']]],
-        ['かに座', [['IotaCnc', 'AsellusB', 'AsellusA', 'AlTarf'], ['AsellusA', 'Acubens']]],
-        ['おとめ座', [['Zavijava', 'Auva', 'Porrima', 'Vindemiatrix'], ['Porrima', 'Heze', 'Spica']]],
-        ['てんびん座', [['Zubenelgenubi', 'Zubeneschamali', 'Zubenelhakrabi', 'Zubenelgenubi', 'SigmaLib']]],
-        ['いて座', [['Alnasl', 'KausMedia', 'KausBorealis', 'Nunki', 'Ascella', 'KausMedia'], ['KausMedia', 'KausAustralis', 'Alnasl'], ['Ascella', 'TauSgr', 'Nunki']]],
-        ['やぎ座', [['Algedi', 'Dabih', 'PsiCap', 'OmegaCap', 'Nashira', 'DenebAlgedi', 'Algedi']]],
-        ['みずがめ座', [['Albali', 'Sadalsuud', 'Sadalmelik', 'Sadachbia', 'Skat']]],
-        ['うお座', [['EtaPsc', 'OmicronPsc', 'Alrescha', 'GammaPsc', 'BetaPsc']]]
-      ];
-      const ECL_EXTRA_NAMES = { Spica: 'スピカ', Hamal: 'ハマル', Zubenelgenubi: 'ズベンエルゲヌビ', Nunki: 'ヌンキ', KausAustralis: 'カウス・アウストラリス', DenebAlgedi: 'デネブ・アルゲディ', Sadalsuud: 'サダルスウド', Sadalmelik: 'サダルメリク', Porrima: 'ポリマ', Vindemiatrix: 'ビンデミアトリクス' };
-      const buildEclipticMapHtml = (now) => {
-        const eps = 23.4393 * RAD, jd = now.getTime() / 86400000 + 2440587.5;
-        const toEcl = (raDeg, decDeg) => {
-          const a = raDeg * RAD, d = decDeg * RAD;
-          return { lon: ((Math.atan2(Math.sin(a) * Math.cos(d) * Math.cos(eps) + Math.sin(d) * Math.sin(eps), Math.cos(a) * Math.cos(d)) / RAD) + 360) % 360, lat: Math.asin(Math.sin(d) * Math.cos(eps) - Math.cos(d) * Math.sin(eps) * Math.sin(a)) / RAD };
-        };
-        const prec = (jd - 2451545) / 365.25 * 0.01397; // 恒星の黄経は、歳差で年に 0.014° ずつ増える
-        const W = 1100, H = 330, X0 = 24, XW = W - 48, YC = 168, YS = 4.3, LATMAX = 33;
-        const X = (lon) => X0 + lon / 360 * XW, Y = (lat) => YC - lat * YS;
-        const f = (n) => n.toFixed(1);
-        const names = { ...STAR_NAMES, ...ECL_EXTRA_NAMES };
-        const star = {};
-        Object.entries({ ...STARS, ...ECL_EXTRA_STARS }).forEach(([id, [ra, dec, mag]]) => { const e = toEcl(ra * 15, dec); star[id] = { id, mag, lon: (e.lon + prec) % 360, lat: e.lat }; });
-        const signs = ['牡羊', '牡牛', '双子', '蟹', '獅子', '乙女', '天秤', '蠍', '射手', '山羊', '水瓶', '魚'];
-        let g = Array.from({ length: 13 }, (_, i) => `<line x1="${f(X(i * 30))}" y1="22" x2="${f(X(i * 30))}" y2="${H - 22}" stroke="currentColor" stroke-width="0.6" opacity="0.28" />`).join('')
-          + signs.map((n, i) => `<text x="${f(X(i * 30 + 15))}" y="16" text-anchor="middle" class="ecl-sign">${n}</text><text x="${f(X(i * 30))}" y="${H - 8}" text-anchor="middle" class="ecl-deg">${i * 30}°</text>`).join('')
-          + `<line x1="${X0}" y1="${f(Y(0))}" x2="${X0 + XW}" y2="${f(Y(0))}" stroke="currentColor" stroke-width="1" stroke-dasharray="5 4" opacity="0.55" />`;
-        const lines = [], cn = [];
-        [...SKY_CONSTELLATIONS, ...ECL_EXTRA_CONST].forEach(([name, chains]) => {
-          const used = [];
-          chains.forEach((chain) => chain.slice(1).forEach((id, i) => {
-            const a = star[chain[i]], b = star[id];
-            if (!a || !b || Math.abs(a.lon - b.lon) > 60 || Math.abs(a.lat) > LATMAX || Math.abs(b.lat) > LATMAX) return;
-            lines.push(`M${f(X(a.lon))} ${f(Y(a.lat))}L${f(X(b.lon))} ${f(Y(b.lat))}`); used.push(a, b);
-          }));
-          if (used.length > 1) cn.push(`<text x="${f(X(used.reduce((t, u) => t + u.lon, 0) / used.length))}" y="${f(Math.max(32, Math.min(H - 30, Y(Math.max(...used.map((u) => u.lat))) - 9)))}" text-anchor="middle" class="ecl-cname">${name}</text>`);
-        });
-        g += `<path d="${lines.join('')}" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.5" />`;
-        g += Object.values(star).filter((q) => Math.abs(q.lat) <= LATMAX).map((q) => `<circle cx="${f(X(q.lon))}" cy="${f(Y(q.lat))}" r="${Math.max(0.9, 3.5 - q.mag * 0.55).toFixed(1)}" fill="currentColor" />`
-          + (names[q.id] && q.mag < 2.2 ? `<text x="${f(X(q.lon) + 5)}" y="${f(Y(q.lat) + 3)}" class="ecl-star">${names[q.id]}</text>` : '')).join('') + cn.join('');
-        // 太陽・月・惑星
-        const sunLon = getSunSeason(now).lambda, mq = getMoonEq(jd), me = toEcl(mq.ra, mq.dec);
-        g += `<g><circle cx="${f(X(sunLon))}" cy="${f(Y(0))}" r="7" fill="currentColor" /><circle cx="${f(X(sunLon))}" cy="${f(Y(0))}" r="11" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6" /><text x="${f(X(sunLon))}" y="${f(Y(0) - 16)}" text-anchor="middle" class="ecl-body">太陽</text></g>`
-          + `<g><circle cx="${f(X(me.lon))}" cy="${f(Y(me.lat))}" r="6" fill="none" stroke="currentColor" stroke-width="1.6" /><text x="${f(X(me.lon))}" y="${f(Y(me.lat) - 11)}" text-anchor="middle" class="ecl-body">月</text></g>`
-          + getPlanetsEq(jd).map((q) => { const e = toEcl(q.ra, q.dec); return `<g><circle cx="${f(X(e.lon))}" cy="${f(Y(e.lat))}" r="4.6" fill="var(--pane)" stroke="currentColor" stroke-width="1.8" /><text x="${f(X(e.lon))}" y="${f(Y(e.lat) + 17)}" text-anchor="middle" class="ecl-body">${q.name}</text></g>`; }).join('');
-        return `<svg viewBox="0 0 ${W} ${H}" class="ecl-map" aria-hidden="true">${g}</svg><div class="ecl-note">黄道ぞいの空 (横: 黄経 / 縦: 黄緯) ・ 星の位置は略式</div>`;
-      };
-
       // 強風: 横に走る風のすじ、空全体に散って流れる葉、地面で大きくしなる木。風の強さ (1=強風 2=暴風) で速さとしなりが変わる
       // 風で舞う葉のパラメータ (雲の CLOUD_STYLE と同じ考え方で、見た目はここだけで決める)
       //   size: 最小の長さ(px)  sizeSpread: 大きさの幅  mixed: 大きさを偏らせる  speed: 風レベル1/2で横切る秒数  bob: [上下の揺れの最小, 幅](px)
@@ -4603,8 +4553,13 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         return d && { name: sub.station.name, goalName: SUBWAY_STATIONS[gi].name, label: d.label, sign: d.sign, next: d.next, fromI: sub.station.i, goalI: gi, trains: d.trains, count: SUBWAY_STATIONS.length, nowMs: sub.nowMs };
       };
       // 当日ウィンドウ用: 当月のカレンダー (サブカレンダーと同じ作り)
+      // 当日ウィンドウの曲線の図 (太陽の軌道と、背景の星空) を、そのまま拡大して見るための HTML
+      app.getDayPlotHtml = () => {
+        const now = getNow(), tc = document.querySelector('.main-calendar-matrix .matrix-cell.is-today'), wx = cellSkyWeather() || getWeather();
+        return `<div class="cd-dayplot" style="aspect-ratio:${tc && tc.offsetHeight ? `${tc.offsetWidth} / ${tc.offsetHeight}` : '1.86'}">${wx ? buildWeatherSkyHtml(wx) : ''}${buildSolarSvgHtml(now, true)}${buildSolarLabelsHtml(now)}</div><div class="day-axis cd-dayaxis">${['00', '06', '12', '18', '24'].map((h) => `<span>${h}</span>`).join('')}</div>`;
+      };
+      app.getNow = () => getNow(); // 窓の側 (別のブロック) からも、デバッグの日時指定を反映した今を使う
       app.getSolarLabelsHtml = () => buildSolarLabelsHtml(getNow());
-      app.getEclipticMapHtml = () => buildEclipticMapHtml(getNow());
       app.getMiniCalendar = () => {
         const n = getNow(), y = n.getFullYear(), m = n.getMonth();
         return `<div class="tac-window"><div class="tac-window-header"><div><b class="goto-month">${monthCode(m)} ${y}</b></div>${buildDayCountHtml(y, m)}</div><div class="sub-calendar-matrix">${buildMonthMatrixHtml(y, m, false)}</div></div>`;
@@ -5116,7 +5071,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       const fillVoid = (bar) => () => {
         if (!win) return;
         const [start, end, span] = bar.dataset.void.split('|');
-        const now = getNow().getTime(); // デバッグの日時指定を反映
+        const now = app.getNow().getTime(); // デバッグの日時指定を反映
         const vs = Number(bar.dataset.vs);
         const ve = Number(bar.dataset.ve);
         const hm = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m`; };
@@ -5269,22 +5224,31 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWindow(); });
       window.addEventListener('resize', () => closeWindow(false));
-      // 当日ウィンドウの太陽の文字盤にマウスを重ねると、黄道ぞいの拡大図 (星座・惑星・太陽・月) を出す。窓は毎秒作り直されるので、マウスの動きで判定する
-      let eclPop = null;
-      const hideEclPop = () => { eclPop?.remove(); eclPop = null; };
-      document.addEventListener('mousemove', (e) => {
-        if (!e.target.closest?.('.today-window .day-sun')) { hideEclPop(); return; }
-        if (!eclPop) {
-          eclPop = document.createElement('div');
-          eclPop.className = 'ecl-pop';
-          eclPop.innerHTML = app.getEclipticMapHtml(); // アプリ内で組み立てた SVG
-          document.body.appendChild(eclPop);
-        }
-        const w = eclPop.offsetWidth, h = eclPop.offsetHeight;
-        eclPop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, e.clientX - w / 2))}px`;
-        eclPop.style.top = `${Math.max(8, e.clientY - h - 18 < 8 ? e.clientY + 24 : e.clientY - h - 18)}px`;
+      // 当日ウィンドウの曲線の図 (太陽の軌道) をクリックすると、その背景の星空 (星座・惑星・月) を大きく見るウィンドウを開く
+      const fillSky = () => {
+        if (!win) return;
+        const n = app.getNow(), key = `${n.getHours()}:${n.getMinutes()}`;
+        win.querySelector('.today-window-tab').textContent = 'SKY';
+        win.querySelector('.today-window-clock').textContent = formatTimeShort(n);
+        win.querySelector('.today-window-date').textContent = app.getToday().weekday;
+        const body = win.querySelector('.today-window-body');
+        if (body.dataset.key === key) return; // 毎秒は作り直さない (星のまたたきが途切れるため)。星空は1分ごとに更新
+        body.dataset.key = key;
+        body.replaceChildren();
+        const box = make(body, 'div', 'sky-big');
+        box.innerHTML = app.getDayPlotHtml(); // アプリ内で組み立てた HTML (当日ウィンドウの曲線の図と同じもの)
+        // 図は縦横別々に引き伸ばされるので、太陽の丸は楕円で打ち消して真円に見せる (作り直すたびに必要)
+        const pl = box.querySelector('.cd-dayplot'), svg = pl?.querySelector('.solar-telemetry-bg');
+        if (svg && pl.offsetWidth && pl.offsetHeight) roundSun(svg, pl.offsetHeight / pl.offsetWidth, 1.8);
+      };
+      const formatTimeShort = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      document.addEventListener('click', (e) => {
+        const plot = e.target.closest?.('.today-window .win-cell');
+        if (!plot) return;
+        const cell = document.querySelector('.main-calendar-matrix .matrix-cell.is-today');
+        closeWindow(false);
+        openWindow(cell || document.body, fillSky, 980, 596, 'center');
       });
-      document.addEventListener('mouseleave', hideEclPop);
     })();
 
     /* ===== 星座のデータ (新月・満月の演出で使う。並びは SIGNS と同じ) ===== */
