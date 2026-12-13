@@ -368,7 +368,6 @@
       flex-shrink: 0;
     }
     .footer-left-status { display: flex; gap: 14px; align-items: center; }
-    .footer-right-status { display: flex; gap: 20px; align-items: center; }
     .debug-toggle-btn { background: transparent; border: none; font-family: inherit; font-size: var(--fs-min); font-weight: 700; cursor: crosshair; opacity: 0.6; }
     .debug-toggle-btn:hover { opacity: 1; }
     /* 新月・満月のバッジと同じ形: 丸いアイコン + 小さな文字 */
@@ -538,7 +537,6 @@
 
       .screen-bottom-taskbar { margin-top: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
       #build-version-tag { display: none; }
-      .footer-right-status { gap: 10px; }
       .debug-toggle-btn { padding: 6px 4px; }
 
       .os-floating-window { top: 8px !important; left: 8px !important; width: calc(100% - 16px); }
@@ -650,7 +648,7 @@
     &[data-theme="dark"] { --solid: #26282a; --on-solid: #c4c6c8; --on-solid-dim: #85888b; --line: #8a8d90; }
 
     .screen-top-taskbar, .screen-bottom-taskbar { background: var(--solid); color: var(--on-solid); border: 0; }
-    .taskbar-left, .clock-display, .footer-left-status, .footer-right-status, .debug-toggle-btn, .debug-toggle-btn:hover { color: var(--on-solid); }
+    .taskbar-left, .clock-display, .footer-left-status, .debug-toggle-btn, .debug-toggle-btn:hover { color: var(--on-solid); }
     .status-indicator { background: var(--on-solid); }
     .header-btn { background: transparent; color: var(--on-solid); border-color: var(--on-solid-dim); }
     .header-btn:hover { background: var(--on-solid); color: var(--solid); }
@@ -1642,9 +1640,6 @@
       <span id="build-version-tag" title="ファイルの更新日時"></span>
     </div>
     <div class="timeline" aria-hidden="true"><span>M01</span><span>M02</span><span>M03</span><span>M04</span><span>M05</span><span>M06</span><span>M07</span><span>M08</span><span>M09</span><span>M10</span><span>M11</span><span>M12</span><i id="timeline-now"></i></div>
-    <div class="footer-right-status">
-      <div id="next-holiday"></div>
-    </div>
   </footer>
 
   <!-- Debug OS Window -->
@@ -2949,11 +2944,6 @@
 
         const dateKey = `${yyyy}-${mm}-${dd}`;
         updateDynamicFavicon(isOffDay(now), now);
-
-        const next = Object.keys(holidaysCache).sort().find((key) => key > dateKey);
-        $('next-holiday').textContent = next
-          ? `NEXT HOLIDAY ${next.slice(5).replace('-', '.')} ${holidaysCache[next]} (${Math.round((Date.parse(next) - Date.parse(dateKey)) / 86400000)}D)`
-          : '';
 
         const currentDateKey = dateKey;
         if (lastDateKey !== null && lastDateKey !== currentDateKey) {
