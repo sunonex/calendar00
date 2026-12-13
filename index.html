@@ -991,6 +991,18 @@
       :root[data-skin] .header-nav #toggle-view-btn { border-left-color: var(--on-solid-dim); padding-left: 14px; }
       .weather-badge:not([hidden]) + .clock-display { border-left: 1px solid var(--on-solid-dim); padding-left: 16px; }
     }
+    /* ライトはタブを塗らず、地の黒に細い線で形だけ出す */
+    :root[data-skin]:not([data-theme="dark"]) .screen-top-taskbar { --tab: #000; }
+    :root[data-skin]:not([data-theme="dark"]) .screen-top-taskbar #env-badge { border: 1px solid #5a5a5a; }
+    :root[data-skin][data-off-period]:not([data-theme="dark"]) .screen-top-taskbar #today-btn { background: #000; box-shadow: inset 0 0 0 1px #aaa; }
+    @media (min-width: 701px) and (min-height: 501px) {
+      :root[data-skin]:not([data-theme="dark"]) .screen-top-taskbar :is(#env-badge, #header-theme-btn, #header-skin-btn, #config-trigger) { border: 1px solid #5a5a5a; border-top: 0; }
+      :root[data-skin]:not([data-theme="dark"]) .screen-top-taskbar :is(#header-theme-btn, #header-skin-btn, #config-trigger):is(:hover, :focus-visible) { border-color: #bbb; }
+      /* 社名タブは斜めの辺を線で引く */
+      :root[data-skin]:not([data-theme="dark"]) .brand-tab { position: relative; clip-path: none; }
+      :root[data-skin]:not([data-theme="dark"]) .brand-tab::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #5a5a5a, transparent calc(50% + 0.8px)); }
+    }
+
     /* 2段になる幅では、1段目の高さを確保して、タブを上端につける */
     @media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
       :root[data-skin] .screen-top-taskbar { padding-top: 0; }
