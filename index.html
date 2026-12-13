@@ -396,7 +396,7 @@
     .os-buttons { display: flex; gap: 6px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
     .moon-icon { width: 100%; height: 100%; display: block; }
-    .today-next { font-family: 'Michroma', 'JetBrains Mono', monospace; font-size: var(--fs-min); font-weight: 400; letter-spacing: -0.5px; text-align: right; line-height: 1.25; width: min-content; margin-right: 2px; color: var(--text-sub); } /* Michroma は横幅を取るので、FULL / TODAY のように2行で出す */
+    .today-next { font-size: var(--fs-min); font-weight: 400; letter-spacing: -0.5px; text-align: right; line-height: 1.25; width: min-content; margin-right: 2px; color: var(--text-sub); } /* Michroma は横幅を取るので、FULL / TODAY のように2行で出す */
     @media (max-width: 1100px) { .today-next { display: none; } }
     .today-moon { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
 
@@ -661,13 +661,11 @@
     .work-summary { display: flex; flex-direction: column; gap: 3px; width: min(260px, 100%); margin-left: auto; letter-spacing: 0; }
     .work-numbers { display: flex; justify-content: flex-end; gap: 14px; font-size: var(--fs-min); font-weight: 400; line-height: 1; }
     .work-numbers b { font-size: 1.4rem; font-weight: 700; margin-left: 4px; }
-    /* フッターの目盛りと同じ描き方: 細い基線の上で、休日だけ線を太くする。今日は縦線と▼ */
-    .work-strip { display: flex; height: 16px; margin-bottom: 2px; border-bottom: 1px solid var(--on-solid-dim); }
-    .work-strip i { flex: 1; position: relative; }
-    .work-strip i.off::before { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; background: #d8d8d8; }
-    .work-strip i.off.past::before { background: #5c5c5c; }
-    .work-strip i.today::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--on-solid); }
-    .work-strip i.today > b { position: absolute; left: 50%; top: -1px; translate: -50% 0; border: 4px solid transparent; border-bottom: 0; border-top: 6px solid var(--on-solid); }
+    .work-strip { display: flex; align-items: flex-end; gap: 2px; height: 14px; padding-bottom: 4px; box-sizing: content-box; }
+    .work-strip i { flex: 1; position: relative; height: 5px; background: currentColor; opacity: 0.4; }
+    .work-strip i.off { height: 100%; opacity: 1; }
+    .work-strip i.today { opacity: 1; }
+    .work-strip i.today::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: currentColor; }
 
     /* 四半期 */
     .quarter-badge { display: flex; flex-direction: column; gap: 4px; margin-left: 10px; letter-spacing: 0; font-size: var(--fs-min); font-weight: 700; white-space: nowrap; }
@@ -902,7 +900,7 @@
     .target-date { min-width: 9ch; text-align: center; font-size: 1.15rem; font-weight: 600; letter-spacing: 2px; }
     .chrono-telemetry-panel { margin-top: 4px; }
 
-    @media (max-width: 1300px), (max-height: 500px) {
+    @media (max-width: 1500px), (max-height: 500px) {
       :root[data-skin] .screen-top-taskbar { flex-wrap: wrap; height: auto; row-gap: 6px; padding-bottom: 8px; padding-top: 6px; }
       .header-nav { order: 3; width: 100%; justify-content: center; padding: 0 16px; }
     }
@@ -977,7 +975,7 @@
     }
 
     /* 2段になる幅では、1段目の高さを確保して、タブを上端につける */
-    @media (min-width: 701px) and (max-width: 1300px) and (min-height: 501px) {
+    @media (min-width: 701px) and (max-width: 1500px) and (min-height: 501px) {
       :root[data-skin] .screen-top-taskbar { padding-top: 0; }
       .screen-top-taskbar .taskbar-left { min-height: 36px; }
     }
@@ -986,16 +984,8 @@
     @media (min-width: 701px) and (min-height: 501px) {
       .header-nav .target-date { width: 9.5rem; flex-shrink: 0; }
       .header-nav #today-btn { width: 10rem; flex-shrink: 0; white-space: nowrap; }
-      .header-nav #toggle-view-btn { width: 5.5rem; flex-shrink: 0; }
+      .header-nav #toggle-view-btn { width: 7rem; flex-shrink: 0; }
       .header-ctrl-group #header-theme-btn { width: 9.5rem; justify-content: center; text-align: center; white-space: nowrap; }
-    }
-    /* 中くらいの幅では、重ならないように詰める (天気の補足は省く) */
-    @media (min-width: 1301px) and (max-width: 1500px) and (min-height: 501px) {
-      .brand-tab { padding: 0 24px 0 16px; }
-      .header-ctrl-group { gap: 4px; }
-      :root[data-skin] .screen-top-taskbar :is(#env-badge, #header-theme-btn, #config-trigger) { padding: 0 8px; letter-spacing: 0; white-space: nowrap; }
-      .weather-badge .wx-note { display: none; }
-      :root[data-skin] .screen-top-taskbar .clock-display { font-size: 1.05rem; }
     }
     /* 時計を大きくするのは、横に余裕がある画面だけ */
     @media (min-width: 1101px) and (min-height: 501px) { .clock-display { font-size: 1.25rem; } }
@@ -1174,20 +1164,20 @@
     .win-cell .wx-cname { display: block; } /* 当日ウィンドウの当日セルの夜空にも、星座名・惑星名・月の名前を出す */
     /* 天気オーバーレイ中: 画面右端から出る黒い帯に、天気の情報を出す */
     /* 右端の帯 (天気・デバッグ): 長さをそろえ、下がデバッグ、その上が天気。どちらも先端だけを出し、クリックで伸びる */
-    :root { --band-w: 300px; --band-h: 76px; }
+    :root { --band-w: 300px; --band-h: 112px; --band-tag: 32px; } /* 帯の高さと幅は、縦書きのラベル (WEATHER) が --fs-min で入る寸法 */
     /* 2 本の帯に共通の見た目。位置・中の並び・出し入れだけを、それぞれで指定する */
-    #dbg-band, #wx-band { position: fixed; right: 0; z-index: 56; width: var(--band-w); height: var(--band-h); box-sizing: border-box; align-items: center; padding: 0 40px 0 44px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    #dbg-band, #wx-band { position: fixed; right: 0; z-index: 56; width: var(--band-w); height: var(--band-h); box-sizing: border-box; align-items: center; padding: 0 40px 0 50px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
     :root:not([data-theme="dark"]) :is(#dbg-band, #wx-band) { background: rgba(0, 0, 0, 0.72); } /* ライトは下の白が透けて文字が沈むので濃くする */
-    #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #cfcfcf; background: #000; user-select: none; }
+    #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: var(--band-tag); display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-family: var(--font-label); font-synthesis-weight: none; font-size: var(--fs-min); letter-spacing: 0; color: #cfcfcf; background: #000; user-select: none; }
     body.debug-active #dbg-band .dbg-band-tag, #wx-band.is-on .wx-band-tag { color: #fff; }
-    #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - 26px)); }
+    #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - var(--band-tag))); }
     body.debug-active #dbg-band { transform: translateX(0); }
     #dbg-band .dbg-band-text { font-size: 1.7rem; font-weight: 700; letter-spacing: 4px; white-space: nowrap; }
     body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
     #wx-band { bottom: calc(44px + var(--band-h) + 6px); display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; row-gap: 0; align-content: center; pointer-events: none; transform: translateX(105%); }
     /* 天気が取れているあいだは、先端だけを右端に出す (OFF)。クリックで伸びて、天気の演出が始まる (ON) */
-    #wx-band.is-tip { transform: translateX(calc(100% - 26px)); pointer-events: auto; cursor: pointer; }
+    #wx-band.is-tip { transform: translateX(calc(100% - var(--band-tag))); pointer-events: auto; cursor: pointer; }
     #wx-band.is-on { transform: translateX(0); }
     #wx-band .wx-band-icon { grid-row: 1 / 3; } #wx-band .wx-band-note { grid-column: 2 / 4; }
     #wx-band .wx-band-icon svg { display: block; width: 30px; height: 30px; }
@@ -1545,6 +1535,36 @@
     .today-info dd.is-holiday-name { justify-self: start; padding: 0 6px; background: var(--ink); color: var(--pane); font-family: sans-serif; }
     /* 当日の祝日名も、浮くマスと一緒に持ち上げる */
     .main-calendar-matrix .matrix-cell.is-today > .holiday-title { transform: translate(calc(-1 * var(--today-offset)), calc(-1 * var(--today-offset))); }
+
+    /* ----- 英字の見出しは Michroma にそろえる (数字の値・日付・本文は JetBrains Mono のまま)。
+       Michroma は太字がなく横幅を取るので、太さは作らせず字間を詰める ----- */
+    :root { --font-label: 'Michroma', 'JetBrains Mono', monospace; }
+    :root[data-skin] :is(.gauge-header, .tac-window-header, .matrix-th, .os-win-header, .today-window-tab, .today-next,
+      .screen-top-taskbar .taskbar-left, .screen-top-taskbar .header-btn, .target-date, #config-trigger) { font-family: var(--font-label); font-synthesis-weight: none; letter-spacing: 0 !important; }
+    :root[data-skin] :is(.tac-window-header, .gauge-header) * { font-family: inherit; letter-spacing: 0; }
+
+    /* Michroma は横幅を取るので、狭いときは配置と表記を変える (文字は --fs-min より小さくしない) */
+    .mini-cal { container-type: inline-size; }
+    @container (max-width: 320px) {
+      .mini-cal .th-rest, .mini-cal .meta-word { display: none; } /* 曜日は2文字、見出し右は数字だけ */
+    }
+    /* 指標カード: 右肩の文字を、数値の行の右へ移す */
+    @container (max-width: 300px) {
+      :root[data-skin] .telemetry-card .gauge-svg-container { width: 32px; height: 32px; }
+      .telemetry-card .gauge-info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: baseline; column-gap: 6px; }
+      .telemetry-card .gauge-info { margin: 0 -6px 0 -4px; }
+      .telemetry-card .gauge-header { display: contents; }
+      .telemetry-card .gauge-header > span:first-child { grid-area: 1 / 1 / 2 / -1; }
+      .telemetry-card .gauge-header-right { grid-area: 2 / 2; justify-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .telemetry-card .gauge-value-main { grid-area: 2 / 1; }
+      .telemetry-card .gauge-info > :is(.gauge-sub-label, .train-line) { grid-column: 1 / -1; min-width: 0; }
+    }
+    @media (max-width: 700px) {
+      .header-nav .header-btn:is(#prev-btn, #next-btn) { flex: 0 0 28px; }
+      .header-nav .target-date { font-size: 1rem; }
+      .screen-top-taskbar .taskbar-left { gap: 3px; }
+      :root[data-skin] .screen-top-taskbar .taskbar-left .header-btn { padding: 0 2px; }
+    }
   </style>
 </head>
 <body>
@@ -4168,7 +4188,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const voids = isMain ? getVoidPeriods(gridStart.getTime(), new Date(year, month, 1 - startDayIndex + TOTAL_CELLS).getTime()) : [];
 
         let cellsHtml = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
-          .map((label, i) => `<div class="matrix-th${i >= 5 ? ' weekend' : ''}">${label}</div>`)
+          .map((label, i) => `<div class="matrix-th${i >= 5 ? ' weekend' : ''}">${label.slice(0, 2)}<span class="th-rest">${label.slice(2)}</span></div>`)
           .join('');
 
         for (let i = 0; i < TOTAL_CELLS; i++) {
@@ -4290,7 +4310,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       const buildDayCountHtml = (year, month) => {
         const days = getOffDays(year, month);
         const off = days.filter(Boolean).length;
-        return `<div class="win-meta" title="稼働日 / 休日">WORK ${days.length - off} / OFF ${off}</div>`;
+        return `<div class="win-meta" title="稼働日 / 休日"><span class="meta-word">WORK </span>${days.length - off} / <span class="meta-word">OFF </span>${off}</div>`;
       };
 
       /* 小さいカレンダー (横の列・年表示・当日ウィンドウで共通) */
@@ -4305,18 +4325,14 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           </div>
         </div>`;
 
-      /* 今月用: 大きな数字と、月の目盛り (太い部分=休日 / ▼=今日) */
+      /* 今月用: 大きな数字と、1日=1本の帯 (高い=休日 / 低い=稼働日 / 下線=今日) */
       const buildWorkSummaryHtml = (year, month) => {
         const days = getOffDays(year, month);
         const off = days.filter(Boolean).length;
         const now = getNow();
         const today = now.getFullYear() === year && now.getMonth() === month ? now.getDate() : 0;
-        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const ticks = days.map((isOff, i) => {
-          const cls = [isOff && 'off', new Date(year, month, i + 1) < startOfToday && 'past', i + 1 === today && 'today'].filter(Boolean).join(' ');
-          return `<i class="${cls}">${i + 1 === today ? '<b></b>' : ''}</i>`;
-        }).join('');
-        return `<div class="work-summary" title="太い部分=休日(土日・祝日) / ▼=今日">
+        const ticks = days.map((isOff, i) => `<i class="${isOff ? 'off' : ''}${i + 1 === today ? ' today' : ''}"></i>`).join('');
+        return `<div class="work-summary" title="高い帯=休日(土日・祝日) / 低い帯=稼働日">
           <div class="work-numbers"><span>WORK<b>${days.length - off}</b></span><span>OFF<b>${off}</b></span></div>
           <div class="work-strip" aria-hidden="true">${ticks}</div>
         </div>`;
