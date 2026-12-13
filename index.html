@@ -2182,8 +2182,9 @@
         render();
       });
 
-      /* ヘッダー左の印とファビコンは同じ絵。祝日データの取得に失敗している間は、赤くしてゆっくり点滅させる */
-      let apiError = false, apiBlinkDim = false, apiBlinkTimer = 0;
+      /* ヘッダー左の印とファビコンは同じ絵。祝日データの取得に失敗している間は、赤くして、ゆっくり灯っては消える (明るさを少しずつ変える) */
+      const API_GLOW_MS = 2800; // 1往復の長さ
+      let apiError = false, apiGlow = 1, apiGlowTimer = 0; // apiGlow: 0=消灯 〜 1=点灯
       const setFavicon = (svgString) => {
         dynamicFaviconEl.href = `data:image/svg+xml,${svgString}`;
         document.querySelector('.status-indicator').style.backgroundImage = `url("${dynamicFaviconEl.href}")`;
@@ -2191,7 +2192,9 @@
 
       const updateDynamicFavicon = (isHoliday, now) => {
         if (apiError) { // 休日の橙色の輪と見分けられるよう、地ごと赤くする
-          setFavicon(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${apiBlinkDim ? '%235c1015' : '%23e0202a'}'/><circle cx='16' cy='16' r='6' fill='none' stroke='%23ffffff' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='%23ffffff'/></svg>`);
+          const channel = (from, to) => Math.round(from + (to - from) * apiGlow).toString(16).padStart(2, '0');
+          const bg = `%23${channel(0x3a, 0xe0)}${channel(0x0a, 0x20)}${channel(0x0e, 0x2a)}`;
+          setFavicon(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${bg}'/><circle cx='16' cy='16' r='6' fill='none' stroke='%23ffffff' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='%23ffffff'/></svg>`);
           return;
         }
         const hours = now.getHours();
@@ -3111,10 +3114,15 @@
         mark.classList.toggle('is-offline', status === 'CONNECTING...');
         mark.title = `祝日データ (holidays-jp API): ${API_STATUS_TEXT[status]}`;
         const redraw = () => updateDynamicFavicon(isOffDay(getNow()), getNow());
-        clearInterval(apiBlinkTimer);
-        apiBlinkDim = false;
+        clearInterval(apiGlowTimer);
+        apiGlow = 1; // 動きを減らす設定では、点灯したままにする
         if (apiError && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          apiBlinkTimer = setInterval(() => { apiBlinkDim = !apiBlinkDim; redraw(); }, 1200);
+          const startedAt = performance.now(); // 消灯した状態から灯り始める
+          apiGlow = 0;
+          apiGlowTimer = setInterval(() => {
+            apiGlow = (1 - Math.cos((performance.now() - startedAt) / API_GLOW_MS * 2 * Math.PI)) / 2;
+            redraw();
+          }, 80);
         }
         redraw();
       };
