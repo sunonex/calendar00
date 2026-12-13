@@ -1074,6 +1074,14 @@
     :root[data-theme="dark"] .win-minical .sub-calendar-matrix .matrix-cell.is-today::before { background: color-mix(in srgb, var(--ink) 18%, var(--pane)); border-color: color-mix(in srgb, var(--ink) 45%, var(--pane)); box-shadow: 0 0 6px rgba(0, 0, 0, 0.7), 8px 12px 20px rgba(0, 0, 0, 0.95), 14px 20px 36px rgba(0, 0, 0, 0.8); }
     .win-minical .sub-calendar-matrix .matrix-cell.is-today .day-num,
     .win-minical .sub-calendar-matrix .matrix-cell.is-holiday.is-today .day-num { background: none; padding: 0; color: var(--ink) !important; }
+    /* 年表示の当日マスは、当日ウィンドウのカレンダーと同じ見た目 (薄い枠のカード、数字はバッジにしない)。影はマスの小ささに合わせて控えめ */
+    .year-grid-view .matrix-cell.is-today { overflow: visible; }
+    .year-grid-view .year-month-window .matrix-cell.is-today::before { border: 1px solid var(--hair); background: var(--pane); box-shadow: 0 0 6px rgba(0, 0, 0, 0.18), 5px 8px 16px rgba(0, 0, 0, 0.3); }
+    .year-grid-view .year-month-window .matrix-cell.is-today::before,
+    .year-grid-view .year-month-window .matrix-cell.is-today > * { transform: translate(-0.7em, -0.7em); }
+    :root[data-theme="dark"] .year-grid-view .year-month-window .matrix-cell.is-today::before { background: color-mix(in srgb, var(--ink) 18%, var(--pane)); border-color: color-mix(in srgb, var(--ink) 45%, var(--pane)); box-shadow: 0 0 6px rgba(0, 0, 0, 0.7), 5px 8px 14px rgba(0, 0, 0, 0.95), 9px 13px 24px rgba(0, 0, 0, 0.8); }
+    .year-grid-view .year-month-window .matrix-cell.is-today .day-num,
+    .year-grid-view .year-month-window .matrix-cell.is-holiday.is-today .day-num { background: none; padding: 0; color: var(--ink) !important; }
     .win-cell-ov { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
     .win-cell .matrix-cell.is-today .day-num { transform: none; }
     .today-window-date { align-self: center; padding-right: 12px; font-size: var(--fs-min); letter-spacing: 2px; }
