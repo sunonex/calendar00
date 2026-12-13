@@ -1677,6 +1677,13 @@
           <option value="snow">雪</option><option value="heavyrain">大雨</option><option value="heavysnow">大雪</option><option value="thunder">雷雨</option><option value="hail">雹</option><option value="storm">暴風雨</option><option value="windy">強風</option><option value="sakura">桜 (オーバーレイ)</option>
         </select>
       </div>
+      <div class="os-win-row">
+        <label for="dbg-api">HOLIDAY_API</label>
+        <select id="dbg-api" class="os-input">
+          <option value="">AUTO</option>
+          <option value="CACHED">取得失敗 (ERROR)</option>
+        </select>
+      </div>
       <div class="os-note">※ 新月・満月指定は当日以外の日に有効です。</div>
       <div class="os-stack">
         <label class="os-label">LOGS</label>
@@ -2080,6 +2087,7 @@
         document.body.classList.toggle('debug-active', debugModeActive);
         debugWindow.style.display = debugModeActive ? 'block' : 'none';
         logMessage(debugModeActive ? 'Debug mode ON.' : 'Debug mode OFF.');
+        showHolidayStatus();
         updateLiveClock();
         render();
       };
@@ -2093,6 +2101,7 @@
         debugModeActive = false;
         document.body.classList.remove('debug-active');
         debugWindow.style.display = 'none';
+        showHolidayStatus();
         updateLiveClock();
         render();
       });
@@ -2150,8 +2159,14 @@
         logMessage(`Weather override: ${$('dbg-weather').value || 'AUTO'}`);
         refreshWeather();
       });
+      $('dbg-api').addEventListener('change', () => {
+        logMessage(`Holiday API override: ${$('dbg-api').value ? 'ERROR' : 'AUTO'}`);
+        showHolidayStatus();
+      });
       $('dbg-reset-btn').addEventListener('click', () => {
         $('dbg-weather').value = '';
+        $('dbg-api').value = '';
+        showHolidayStatus();
         dateInput.value = '';
         delete rangeTime.dataset.active;
         rangeTime.value = '720';
@@ -3087,7 +3102,10 @@
       };
 
       const API_STATUS_TEXT = { OK: '取得済み', 'CONNECTING...': '取得中', CACHED: '取得に失敗 (保存した分を表示中)', STANDALONE: '取得に失敗 (データなし)' };
-      const showHolidayStatus = (status) => {
+      let holidayStatus = 'CONNECTING...';
+      const showHolidayStatus = (actual = holidayStatus) => {
+        holidayStatus = actual;
+        const status = getDebugValue('dbg-api') || actual; // デバッグで取得失敗を再現できる
         apiError = status === 'CACHED' || status === 'STANDALONE';
         const mark = document.querySelector('.status-indicator');
         mark.classList.toggle('is-offline', status === 'CONNECTING...');
