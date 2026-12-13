@@ -904,7 +904,7 @@
     .target-date { min-width: 9ch; text-align: center; font-size: 1.15rem; font-weight: 600; letter-spacing: 2px; }
     .chrono-telemetry-panel { margin-top: 4px; }
 
-    @media (max-width: 1000px), (max-height: 500px) {
+    @media (max-width: 1300px), (max-height: 500px) {
       :root[data-skin] .screen-top-taskbar { flex-wrap: wrap; height: auto; row-gap: 6px; padding-bottom: 8px; padding-top: 6px; }
       .header-nav { order: 3; width: 100%; justify-content: center; padding: 0 16px; }
     }
@@ -977,13 +977,20 @@
     }
 
     /* 2段になる幅では、1段目の高さを確保して、タブを上端につける */
-    @media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+    @media (min-width: 701px) and (max-width: 1300px) and (min-height: 501px) {
       :root[data-skin] .screen-top-taskbar { padding-top: 0; }
       .screen-top-taskbar .taskbar-left { min-height: 36px; }
     }
     .target-date { white-space: nowrap; }
+    /* 押して文字が変わるボタンは幅を固定して、位置がずれないようにする */
+    @media (min-width: 701px) and (min-height: 501px) {
+      .header-nav .target-date { width: 9.5rem; flex-shrink: 0; }
+      .header-nav #today-btn { width: 10rem; flex-shrink: 0; white-space: nowrap; }
+      .header-nav #toggle-view-btn { width: 5.5rem; flex-shrink: 0; }
+      .header-ctrl-group #header-theme-btn { width: 9.5rem; justify-content: center; text-align: center; white-space: nowrap; }
+    }
     /* 中くらいの幅では、重ならないように詰める (天気の補足は省く) */
-    @media (min-width: 1001px) and (max-width: 1500px) and (min-height: 501px) {
+    @media (min-width: 1301px) and (max-width: 1500px) and (min-height: 501px) {
       .brand-tab { padding: 0 24px 0 16px; }
       .header-ctrl-group { gap: 4px; }
       :root[data-skin] .screen-top-taskbar :is(#env-badge, #header-theme-btn, #config-trigger) { padding: 0 8px; letter-spacing: 0; white-space: nowrap; }
