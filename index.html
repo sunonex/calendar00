@@ -547,7 +547,7 @@
     }
 
     @media (max-width: 430px) {
-      .taskbar-left > span:not(.status-indicator) { display: none; }
+      .taskbar-left > span, .brand-tab > span:not(.status-indicator) { display: none; }
     }
 
     @media (max-width: 359px) {
@@ -959,6 +959,40 @@
       .header-nav .header-btn { flex: 1; height: 36px; }
       .header-nav .target-date { flex: 0 0 auto; }
     }
+
+    /* ----- ヘッダー: 箱を減らし、下のウィンドウと同じ「白い斜めタブ + 黒帯 + 細線」にそろえる ----- */
+    .brand-tab { display: contents; }
+    /* テーマの指定 (:root[data-skin] 配下) より強くする */
+    /* 左の印はファビコンと同じ絵 (JS で入れる)。祝日データが未取得のときは灰色で薄くする */
+    :root[data-skin] .screen-top-taskbar .status-indicator { width: 18px; height: 18px; background-color: transparent; background-position: center; background-size: contain; background-repeat: no-repeat; }
+    :root[data-skin] .screen-top-taskbar .status-indicator.is-offline { border: 0; filter: grayscale(1); opacity: 0.45; }
+    :root[data-skin] .screen-top-taskbar .header-btn { border-color: transparent; border-radius: 0; }
+    #header-theme-btn { color: var(--on-solid-dim); font-weight: 400; letter-spacing: 1px; }
+    #header-theme-btn:hover { color: var(--solid); }
+    #today-btn, #toggle-view-btn { letter-spacing: 1px; }
+    .target-date { font-size: 1.3rem; }
+    .clock-display { align-items: center; gap: 8px; white-space: nowrap; }
+    :root[data-skin] .clock-display .clock-day-tag { background: none; color: var(--on-solid-dim); padding: 0; letter-spacing: 1px; }
+    @media (min-width: 701px) and (min-height: 501px) {
+      .screen-top-taskbar .taskbar-left { align-self: stretch; padding-left: 0; }
+      .brand-tab { display: flex; align-items: center; align-self: stretch; gap: 12px; padding: 0 34px 0 32px; white-space: nowrap; background: var(--on-solid); color: var(--solid); clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+      /* LOCAL / THEME は、上端からぶら下がる反転色の角丸タブ */
+      .header-ctrl-group { align-self: stretch; align-items: flex-start; margin-left: 0; }
+      :root[data-skin] #env-badge:not([hidden]), :root[data-skin] #header-theme-btn, :root[data-skin] #header-skin-btn:not([hidden]) { display: flex; align-items: center; align-self: flex-start; height: 72%; padding: 0 12px; border: 0; border-radius: 0 0 9px 9px; background: var(--on-solid); color: var(--solid); font-weight: 700; letter-spacing: 1px; transition: height 0.12s; }
+      :root[data-skin] #header-theme-btn:hover, :root[data-skin] #header-theme-btn:focus-visible { height: 86%; }
+      /* ダークは白く反転させず、少し明るいグレーにする */
+      :root[data-skin][data-theme="dark"] .brand-tab { background: color-mix(in srgb, var(--on-solid) 14%, var(--solid)); color: var(--on-solid); }
+      :root[data-skin] .header-nav #today-btn { margin-left: 8px; border-left-color: var(--on-solid-dim); padding-left: 14px; }
+      :root[data-skin] .header-nav #toggle-view-btn { border-left-color: var(--on-solid-dim); padding-left: 14px; }
+      .weather-badge:not([hidden]) + .clock-display { border-left: 1px solid var(--on-solid-dim); padding-left: 16px; }
+    }
+    /* 2段になる幅では、1段目の高さを確保して、タブを上端につける */
+    @media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
+      :root[data-skin] .screen-top-taskbar { padding-top: 0; }
+      .screen-top-taskbar .taskbar-left { min-height: 36px; }
+    }
+    /* 時計を大きくするのは、横に余裕がある画面だけ */
+    @media (min-width: 1101px) and (min-height: 501px) { .clock-display { font-size: 1.25rem; } }
 
     /* ----- FHD前後の画面: 余白と指標を詰めて、カレンダーを広く取る ----- */
     @media (min-width: 1101px) and (min-height: 501px) and (max-height: 1100px) {
@@ -1537,8 +1571,10 @@
 
   <header class="screen-top-taskbar">
     <div class="taskbar-left">
-      <span title="塗り: 祝日データ取得済み / 枠のみ: 未取得" class="status-indicator"></span>
-      <span>CB-TACTICAL</span>
+      <div class="brand-tab">
+        <span title="色つき: 祝日データ取得済み / 灰色: 未取得" class="status-indicator"></span>
+        <span>CB-TACTICAL</span>
+      </div>
       <span id="env-badge" class="clock-day-tag" title="実行環境" hidden></span>
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
@@ -2141,6 +2177,8 @@
         const innerDotHex = isDaytime ? '%230f1418' : '%23ffffff';
         const svgString = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${bgHex}'/><circle cx='16' cy='16' r='6' fill='none' stroke='${strokeHex}' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='${innerDotHex}'/></svg>`;
         dynamicFaviconEl.href = `data:image/svg+xml,${svgString}`;
+        // ヘッダーの左の印も、ファビコンと同じ絵にする
+        document.querySelector('.status-indicator').style.backgroundImage = `url("${dynamicFaviconEl.href}")`;
       };
 
 
