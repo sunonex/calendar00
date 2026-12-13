@@ -1004,6 +1004,16 @@
       :root[data-skin] .brand-tab::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #5a5a5a, transparent calc(50% + 0.8px)); }
     }
 
+    /* フッター左: ヘッダーの社名タブと同じ斜めの線で区切る。API の状態はランプで示す */
+    .footer-left-status { white-space: nowrap; }
+    #api-status::before { content: ''; display: inline-block; box-sizing: border-box; width: 8px; height: 8px; margin-right: 8px; border: 1px solid var(--on-solid); border-radius: 50%; }
+    #api-status.is-ok::before { border: 0; background: #00cc66; box-shadow: 0 0 6px #00cc66; }
+    :root[data-skin] #build-version-tag { color: var(--on-solid-dim); font-weight: 400; opacity: 1; }
+    @media (min-width: 701px) and (min-height: 501px) {
+      .screen-bottom-taskbar .footer-left-status { position: relative; align-self: stretch; padding-right: 34px; letter-spacing: 1px; }
+      .footer-left-status::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 14px; background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), var(--on-solid-dim), transparent calc(50% + 0.8px)); }
+    }
+
     /* 2段になる幅では、1段目の高さを確保して、タブを上端につける */
     @media (min-width: 701px) and (max-width: 1000px) and (min-height: 501px) {
       :root[data-skin] .screen-top-taskbar { padding-top: 0; }
@@ -1636,7 +1646,7 @@
 
   <footer class="screen-bottom-taskbar">
     <div class="footer-left-status">
-      <span id="api-status">API: CONNECTING...</span>
+      <span id="api-status" title="祝日データ (holidays-jp API)">API CONNECTING...</span>
       <span id="build-version-tag" title="ファイルの更新日時"></span>
     </div>
     <div class="timeline" aria-hidden="true"><span>M01</span><span>M02</span><span>M03</span><span>M04</span><span>M05</span><span>M06</span><span>M07</span><span>M08</span><span>M09</span><span>M10</span><span>M11</span><span>M12</span><i id="timeline-now"></i></div>
@@ -1800,7 +1810,7 @@
       const d = new Date(document.lastModified);
       const stamp = [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
         .map((n) => String(n).padStart(2, '0')).join('');
-      document.getElementById('build-version-tag').textContent = `ver.${stamp}`;
+      document.getElementById('build-version-tag').textContent = `ver.${stamp.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)\d\d$/, '$1.$2.$3 $4:$5')}`;
     }
     (() => {
       const TOTAL_CELLS = 42;
@@ -3052,7 +3062,8 @@
       };
 
       const showHolidayStatus = (status) => {
-        apiStatusEl.textContent = `API: ${status}`;
+        apiStatusEl.textContent = `API ${status}`;
+        apiStatusEl.classList.toggle('is-ok', status === 'OK');
         document.querySelector('.status-indicator').classList.toggle('is-offline', status !== 'OK');
       };
 
