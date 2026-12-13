@@ -3034,6 +3034,8 @@
         if (code >= 95) return 'thunder';
         return 'cloudy';
       };
+      // 予報モデルはごく弱い降水も霧雨にする (雨雲がなくても出る)。下限に満たない霧雨は、くもりとして扱う
+      const feltKind = (code, mm, min) => { const kind = weatherKind(code); return kind === 'drizzle' && mm < min ? 'cloudy' : kind; };
       const isWetKind = (kind) => ['drizzle', 'rain', 'snow', 'thunder', 'hail', 'storm'].includes(kind);
       const wxNum = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
@@ -3105,7 +3107,7 @@
           if (!wxStore || wxStore.key !== wxKeyOf() || Date.now() - wxStore.fetched > WX_STALE) return null;
           data = parseWeather(wxStore.raw);
           if (!data) return null;
-          kind = weatherKind(data.code);
+          kind = feltKind(data.code, data.mm, 0.1);
           if (kind === 'snow') {
             // 降り方 (コード) と積もった深さ (m) の大きいほう: 1=ちらつく 2=積もりはじめ 3=しっかり 4=大雪
             const cur = data.hours.filter((h) => h.t <= now).pop();
@@ -3122,7 +3124,7 @@
           if (['drizzle', 'rain', 'thunder', 'hail'].includes(kind) && (data.gust >= 25 || (data.gust >= 20 && heavy))) kind = 'storm';
         }
         // 今から先の「雨になる・やむ」までの時間
-        const wetAt = (h) => isWetKind(weatherKind(h.code)) || h.mm >= 0.2;
+        const wetAt = (h) => isWetKind(feltKind(h.code, h.mm, 0.2)) || h.mm >= 0.2;
         const wetNow = isWetKind(kind) || data.mm >= 0.2;
         const future = data.hours.filter((h) => h.t > now - 3600000 + 1 && h.t + 3600000 > now).filter((h) => h.t > now);
         const change = future.find((h) => wetAt(h) !== wetNow);
@@ -3130,7 +3132,7 @@
         if (change) {
           const n = Math.max(1, Math.ceil((change.t - now) / 3600000));
           const when = n <= 1 ? '1時間以内' : `${n}時間後`;
-          const k = weatherKind(change.code);
+          const k = feltKind(change.code, change.mm, 0.2);
           rain = wetNow
             ? { state: 'wet', hours: n, text: `${when}に止む`, kind }
             : { state: 'coming', hours: n, text: `${when}に${k === 'snow' ? '雪' : '雨'}`, kind: isWetKind(k) ? k : 'rain' };
