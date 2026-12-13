@@ -672,8 +672,8 @@
     .quarter-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; height: 5px; }
     .quarter-cells i { background: currentColor; opacity: 0.3; }
     .quarter-cells i.now { opacity: 1; }
-    /* 年間の目盛りにも四半期の区切りを太く */
-    .timeline span:nth-child(3n + 1) { border-left-width: 3px; }
+    /* 下端の目盛りにも四半期の区切りを太く */
+    .timeline span.q { border-left-width: 3px; }
 
     /* 現在位置の線は、月の文字に重ねない */
     :root[data-skin] .timeline i { top: auto; height: 9px; }
@@ -1601,7 +1601,7 @@
       <span id="api-status" title="祝日データ (holidays-jp API)">API CONNECTING...</span>
       <span id="build-version-tag" title="ファイルの更新日時"></span>
     </div>
-    <div class="timeline" aria-hidden="true"><span>M01</span><span>M02</span><span>M03</span><span>M04</span><span>M05</span><span>M06</span><span>M07</span><span>M08</span><span>M09</span><span>M10</span><span>M11</span><span>M12</span><i id="timeline-now"></i></div>
+    <div class="timeline" aria-hidden="true"><i id="timeline-now"></i></div>
   </footer>
 
   <!-- Debug OS Window -->
@@ -2263,26 +2263,43 @@
         if (getDebugValue('dbg-holiday-date') === key) return getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
         return holidaysCache[key] || '';
       };
-      /* 年間の目盛りに祝日を打つ (土日は数が多いので打たない)。位置の取り方は現在位置の線と同じ */
-      let timelineHolidaySig = '';
-      const updateTimelineHolidays = (year, daysInYear, today) => {
+      /* 下端の目盛り: 3か月前の月から12か月分 (年をまたぐ)。月の欄は等幅で、現在位置と祝日はその月の中の位置で打つ。
+         土日は数が多いので打たない */
+      const TIMELINE_PAST_MONTHS = 3;
+      let timelineSig = '';
+      const updateTimeline = (now) => {
+        const y = now.getFullYear(), m = now.getMonth(), today = new Date(y, m, now.getDate());
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const months = Array.from({ length: 12 }, (_, i) => new Date(y, m - TIMELINE_PAST_MONTHS + i, 1));
+        const daysOf = (first) => new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+        const posOf = (column, day) => ((column + day / daysOf(months[column])) / months.length) * 100;
         const marks = [];
-        for (let n = 1; n <= daysInYear; n++) {
-          const date = new Date(year, 0, n);
-          const name = getHolidayName(formatDateKey(year, date.getMonth(), date.getDate()));
-          if (name) marks.push({ n, name, label: `${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}` });
-        }
-        const sig = JSON.stringify([year, today, marks]);
-        if (sig === timelineHolidaySig) return;
-        timelineHolidaySig = sig;
-        const line = document.querySelector('.timeline');
-        line.querySelectorAll('.hd').forEach((el) => el.remove());
-        marks.forEach(({ n, name, label }) => {
+        months.forEach((first, column) => {
+          for (let d = 1; d <= daysOf(first); d++) {
+            const name = getHolidayName(formatDateKey(first.getFullYear(), first.getMonth(), d));
+            if (name) marks.push({ left: posOf(column, d - 0.5), past: new Date(first.getFullYear(), first.getMonth(), d) < today, title: `${pad2(first.getMonth() + 1)}.${pad2(d)} ${name}` });
+          }
+        });
+        const nowMark = document.getElementById('timeline-now');
+        nowMark.style.left = `${posOf(TIMELINE_PAST_MONTHS, (now - new Date(y, m, 1)) / 86400000)}%`;
+        const sig = JSON.stringify([y, m, marks]);
+        if (sig === timelineSig) return;
+        timelineSig = sig;
+        const line = nowMark.parentElement;
+        line.querySelectorAll('span, .hd').forEach((el) => el.remove());
+        months.forEach((first) => {
+          const month = first.getMonth();
+          const label = document.createElement('span');
+          label.textContent = month === 0 ? `Y${first.getFullYear()} M01` : `M${pad2(month + 1)}`; // 年が変わる月には年を添える
+          if (month % 3 === 0) label.className = 'q';
+          line.insertBefore(label, nowMark);
+        });
+        marks.forEach(({ left, past, title }) => {
           const mark = document.createElement('i');
-          mark.className = n < today ? 'hd past' : 'hd';
-          mark.style.left = `${((n - 0.5) / daysInYear) * 100}%`;
-          mark.title = `${label} ${name}`;
-          line.insertBefore(mark, document.getElementById('timeline-now'));
+          mark.className = past ? 'hd past' : 'hd';
+          mark.style.left = `${left}%`;
+          mark.title = title;
+          line.insertBefore(mark, nowMark);
         });
       };
       const isWeekend = (date) => date.getDay() % 6 === 0;
@@ -2845,8 +2862,7 @@
         setCard('year', yearPct, [12, m], { title: `YEAR Y${y}`, sub: `W${pad(weekNo)}/${totalWeeks} · ${daysInYear - dayOfYear}D LEFT`, value: yearPct.toFixed(1), head: `${pad(dayOfYear, 3)}/${daysInYear}` });
         app.cards.year.week = `W${pad(weekNo)}`;
         updateWorkCard(now);
-        $('timeline-now').style.left = `${yearPct}%`;
-        updateTimelineHolidays(y, daysInYear, dayOfYear);
+        updateTimeline(now);
 
         const moonAge = getMoonAge(now);
         let k = approxLunation(now) - 1;
