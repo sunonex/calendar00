@@ -4195,7 +4195,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
             let tag;
             const diff = Math.round((cellDate - todayDateOnly) / 86400000);
             if (isToday) {
-              // 欠けた月は新月と見分けにくいので、次の新月・満月までの日数を添える
+              // 見出しは、新月・満月の当日と期間中だけ出す (次の新月・満月までの日数は LUNAR カードにある)
               // 期間中の表示と全画面を開く属性は markTodayPeriod が付ける
               tag = `<span class="today-next" data-event="${moonEvent?.type || ''}"></span><span class="today-moon">${buildMoonSvgHtml(getMoonAge(now) / SYNODIC_MONTH)}</span>`;
             }
@@ -4501,7 +4501,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         if (!icon || !label) return;
         const period = getActivePeriod(now);
         const todayEvent = label.dataset.event;
-        label.textContent = period ? `${period.type} PERIOD` : todayEvent ? `${todayEvent} TODAY` : app.cards.moon.head;
+        label.textContent = period ? `${period.type} PERIOD` : todayEvent ? `${todayEvent} TODAY` : '';
         label.classList.toggle('is-period', Boolean(period));
         icon.classList.toggle('is-period', Boolean(period));
         icon.classList.toggle('is-void', Boolean(period?.isVoid));
