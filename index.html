@@ -962,6 +962,8 @@
 
     /* ----- ヘッダー: 箱を減らし、下のウィンドウと同じ「白い斜めタブ + 黒帯 + 細線」にそろえる ----- */
     .brand-tab { display: contents; }
+    /* ヘッダーはライトでもダークでも真っ黒 */
+    :root[data-skin] .screen-top-taskbar { --solid: #000; background: var(--solid); }
     /* テーマの指定 (:root[data-skin] 配下) より強くする */
     /* 左の印はファビコンと同じ絵 (JS で入れる)。祝日データが未取得のときは灰色で薄くする */
     :root[data-skin] .screen-top-taskbar .status-indicator { width: 18px; height: 18px; background-color: transparent; background-position: center; background-size: contain; background-repeat: no-repeat; }
