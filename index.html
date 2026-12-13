@@ -525,7 +525,8 @@
     /* ============================================================
        テーマの追加方法: 下の形でブロックを足し、JSの SKINS に名前を加える
        ============================================================ */
-    :root[data-skin="mono"] {
+    /* 形は共通で、色だけ違うスキン (tokyo) は下の「TOKYO NIGHT」で変数を差し替える */
+    :root:is([data-skin="mono"], [data-skin="tokyo"]) {
 /* ===== MONO MONITOR スキン ===== */
     & {
       --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --hair: #d2d2d2;
@@ -989,6 +990,7 @@
       .header-nav .target-date { width: 9.5rem; flex-shrink: 0; }
       .header-nav #today-btn { width: 10rem; flex-shrink: 0; white-space: nowrap; }
       .header-nav #toggle-view-btn { width: 7rem; flex-shrink: 0; }
+      .header-ctrl-group #header-skin-btn:not([hidden]) { width: 9.5rem; justify-content: center; white-space: nowrap; }
       .header-ctrl-group #header-theme-btn { width: 9.5rem; justify-content: center; text-align: center; white-space: nowrap; }
     }
     /* 時計を大きくするのは、横に余裕がある画面だけ */
@@ -1570,8 +1572,48 @@
     @media (max-width: 700px) {
       .header-nav .header-btn:is(#prev-btn, #next-btn) { flex: 0 0 28px; }
       .header-nav .target-date { font-size: 1rem; }
+      .screen-top-taskbar .taskbar-left { flex-wrap: wrap; row-gap: 4px; height: auto; } /* SKIN を含めて入りきらないときは折り返す */
       .screen-top-taskbar .taskbar-left { gap: 3px; }
       :root[data-skin] .screen-top-taskbar .taskbar-left .header-btn { padding: 0 2px; }
+    }
+
+    /* ===== TOKYO NIGHT スキン (実験): 形は mono のまま、色を差し替える。LIGHT は Tokyo Night Light、DARK は Tokyo Night ===== */
+    :root[data-skin="tokyo"] {
+      --paper: #d6d8df; --pane: #e6e7ed; --bar: #dadce3; --hair: #c4c6d0; --ink: #343b58; --dim: #5f6378;
+      --solid: #343b58; --on-solid: #e6e7ed; --on-solid-dim: #a9adc4; --line: #8c90a8;
+      --num-main: #343b58; --num-sub: #646a85;
+      --tn-blue: #2959aa; --tn-magenta: #5a3e8e; --tn-orange: #965027; --tn-red: #8c4351; --tn-cyan: #006c86;
+      --solar-curve-stroke: rgba(41, 89, 170, 0.35); --solar-base-line: rgba(52, 59, 88, 0.22);
+    }
+    :root[data-skin="tokyo"][data-theme="dark"] {
+      --paper: #16161e; --pane: #1a1b26; --bar: #292e42; --hair: #292e42; --ink: #c0caf5; --dim: #7f87ab;
+      --solid: #24283b; --on-solid: #c0caf5; --on-solid-dim: #7f87ab; --line: #414868;
+      --num-main: #c0caf5; --num-sub: #9aa5ce;
+      --tn-blue: #7aa2f7; --tn-magenta: #bb9af7; --tn-orange: #ff9e64; --tn-red: #f7768e; --tn-cyan: #7dcfff;
+      --solar-curve-stroke: rgba(122, 162, 247, 0.45); --solar-base-line: rgba(192, 202, 245, 0.14);
+    }
+    :root[data-skin="tokyo"] {
+      --gauge-fill: var(--tn-blue); --today-badge-bg: var(--tn-blue); --today-badge-text: var(--pane); --today-cell-border: var(--tn-blue);
+      /* ヘッダーとフッターは、ライトでもダークでも同じ濃紺 */
+      .screen-top-taskbar, .screen-bottom-taskbar { --solid: #16161e; --tab: #16161e; --on-solid: #c0caf5; --on-solid-dim: #7f87ab; --tn-orange: #ff9e64; --tn-cyan: #7dcfff; --tn-blue: #7aa2f7; }
+      .screen-top-taskbar .taskbar-left .header-btn, .screen-top-taskbar #env-badge, .brand-tab { border-color: #414868; }
+      .brand-tab::after { background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #414868, transparent calc(50% + 0.8px)); }
+      .brand-tab > span:not(.status-indicator) { color: var(--tn-cyan); }
+      .screen-top-taskbar .target-date { color: var(--tn-blue); }
+      .screen-bottom-taskbar .timeline i.hd { background: #a9b1d6; }
+      .screen-bottom-taskbar .timeline i.hd.past { background: #414868; }
+      .screen-bottom-taskbar .timeline i#timeline-now { background: var(--tn-orange); }
+      .screen-bottom-taskbar #timeline-now::before { border-top-color: var(--tn-orange); }
+      .unit-bar i.done { background: color-mix(in srgb, var(--tn-blue) 55%, var(--pane)); }
+      .unit-bar i.now { background: var(--tn-orange); }
+      .work-strip i.today::after { background: #ff9e64; }
+      .mini-cal .mini-cal-grid .matrix-cell.is-today { background: var(--tn-blue) !important; }
+      .main-calendar-matrix .matrix-th.weekend, .mini-cal .matrix-th.weekend { color: var(--tn-magenta) !important; opacity: 1; }
+      .mini-cal .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--tn-magenta) !important; }
+      .main-calendar-matrix .holiday-title { background: var(--tn-magenta); color: var(--pane); }
+      .event-error { color: var(--tn-red); }
+      .day-bar i { background: var(--tn-blue); }
+      #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { background: #16161e; }
     }
   </style>
 </head>
@@ -3019,7 +3061,7 @@
         lastDateKey = currentDateKey;
       };
 
-      const SKINS = ['mono'];
+      const SKINS = ['mono', 'tokyo'];
       let currentSkin = SKINS[0];
       $('header-skin-btn').hidden = SKINS.length < 2;
 
@@ -3027,6 +3069,7 @@
         currentSkin = SKINS.includes(skin) ? skin : SKINS[0];
         document.documentElement.dataset.skin = currentSkin;
         $('header-skin-btn').textContent = `SKIN: ${currentSkin.toUpperCase()}`;
+        updateThemeColors(getNow()); // AUTO テーマの色はスキンごとに違う
       };
 
       $('header-skin-btn').addEventListener('click', () => {
@@ -3071,15 +3114,26 @@
          面の色は少しずつ変え、中間点で文字の白黒 (ライト/ダーク) を切り替える (灰色同士になって読めなくなるのを防ぐ) */
       const TWILIGHT_MS = 90 * 60000; // 日の出・日没の前後それぞれの変化時間
       // [変数, 昼, 切替直前の明るい側, 切替直後の暗い側, 夜]
-      const AUTO_COLORS = [
-        ['--paper', '#ffffff', '#c4c4c4', '#383a3d', '#0e0f10'],
-        ['--pane', '#ffffff', '#c4c4c4', '#383a3d', '#1a1c1e'],
-        ['--bar', '#ececec', '#b4b4b4', '#46484b', '#26282a'],
-        ['--hair', '#d2d2d2', '#9e9e9e', '#55575a', '#2c2e30'],
-        ['--dim', '#6a6a6a', '#3c3c3c', '#c0c2c5', '#94979a'],
-        ['--num-main', '#3a3a3a', '#222222', '#e6e6e6', '#c9cbce'],
-        ['--num-sub', '#767676', '#444444', '#bdbfc2', '#8b8e92']
-      ];
+      const AUTO_COLORS = {
+        mono: [
+          ['--paper', '#ffffff', '#c4c4c4', '#383a3d', '#0e0f10'],
+          ['--pane', '#ffffff', '#c4c4c4', '#383a3d', '#1a1c1e'],
+          ['--bar', '#ececec', '#b4b4b4', '#46484b', '#26282a'],
+          ['--hair', '#d2d2d2', '#9e9e9e', '#55575a', '#2c2e30'],
+          ['--dim', '#6a6a6a', '#3c3c3c', '#c0c2c5', '#94979a'],
+          ['--num-main', '#3a3a3a', '#222222', '#e6e6e6', '#c9cbce'],
+          ['--num-sub', '#767676', '#444444', '#bdbfc2', '#8b8e92']
+        ],
+        tokyo: [
+          ['--paper', '#d6d8df', '#adb0bd', '#3a3f5a', '#16161e'],
+          ['--pane', '#e6e7ed', '#b9bcc9', '#3b4060', '#1a1b26'],
+          ['--bar', '#dadce3', '#a6aaba', '#474d6e', '#292e42'],
+          ['--hair', '#c4c6d0', '#9498ab', '#565c80', '#292e42'],
+          ['--dim', '#5f6378', '#34384c', '#bcc2e0', '#7f87ab'],
+          ['--num-main', '#343b58', '#1f2335', '#dfe4ff', '#c0caf5'],
+          ['--num-sub', '#646a85', '#3b405c', '#b6bee0', '#9aa5ce']
+        ]
+      };
 
       // 0 = 昼, 1 = 夜
       const getNightRatio = (now) => {
@@ -3095,7 +3149,7 @@
         const isDark = isAuto ? night >= 0.5 : currentTheme === 'dark';
         if (isDark) root.setAttribute('data-theme', 'dark');
         else root.removeAttribute('data-theme');
-        AUTO_COLORS.forEach(([name, day, lightEdge, darkEdge, dark]) => {
+        AUTO_COLORS[currentSkin].forEach(([name, day, lightEdge, darkEdge, dark]) => {
           if (!isAuto) { root.style.removeProperty(name); return; }
           const [from, to, ratio] = isDark ? [darkEdge, dark, night * 2 - 1] : [day, lightEdge, night * 2];
           root.style.setProperty(name, `color-mix(in srgb, ${to} ${(ratio * 100).toFixed(1)}%, ${from})`);
