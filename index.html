@@ -958,6 +958,12 @@
       :root[data-skin] .brand-tab::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #5a5a5a, transparent calc(50% + 0.8px)); }
     }
 
+    /* フッターもヘッダーと同じく、ライトでもダークでも真っ黒 */
+    :root[data-skin] .screen-bottom-taskbar { --solid: #000; --on-solid: #fff; --on-solid-dim: #a8a8a8; background: var(--solid); color: var(--on-solid); }
+    /* 年間の目盛りの祝日。過ぎた日は薄く */
+    :root[data-skin] .timeline i.hd { width: 4px; height: 9px; margin-left: -2px; background: #ff7766; }
+    :root[data-skin] .timeline i.hd.past { opacity: 0.65; }
+
     /* フッター左: ヘッダーの社名タブと同じ斜めの線で区切る。API の状態はランプで示す */
     .footer-left-status { white-space: nowrap; }
     #api-status::before { content: ''; display: inline-block; box-sizing: border-box; width: 8px; height: 8px; margin-right: 8px; border: 1px solid var(--on-solid); border-radius: 50%; }
@@ -2250,6 +2256,28 @@
         if (getDebugValue('dbg-holiday-date') === key) return getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
         return holidaysCache[key] || '';
       };
+      /* 年間の目盛りに祝日を打つ (土日は数が多いので打たない)。位置の取り方は現在位置の線と同じ */
+      let timelineHolidaySig = '';
+      const updateTimelineHolidays = (year, daysInYear, today) => {
+        const marks = [];
+        for (let n = 1; n <= daysInYear; n++) {
+          const date = new Date(year, 0, n);
+          const name = getHolidayName(formatDateKey(year, date.getMonth(), date.getDate()));
+          if (name) marks.push({ n, name, label: `${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}` });
+        }
+        const sig = JSON.stringify([year, today, marks]);
+        if (sig === timelineHolidaySig) return;
+        timelineHolidaySig = sig;
+        const line = document.querySelector('.timeline');
+        line.querySelectorAll('.hd').forEach((el) => el.remove());
+        marks.forEach(({ n, name, label }) => {
+          const mark = document.createElement('i');
+          mark.className = n < today ? 'hd past' : 'hd';
+          mark.style.left = `${((n - 0.5) / daysInYear) * 100}%`;
+          mark.title = `${label} ${name}`;
+          line.insertBefore(mark, document.getElementById('timeline-now'));
+        });
+      };
       const isWeekend = (date) => date.getDay() % 6 === 0;
       const isOffDay = (date) => isWeekend(date) || Boolean(getHolidayName(formatDateKey(date.getFullYear(), date.getMonth(), date.getDate())));
       const buildWorkLinesSvg = (date) => {
@@ -2811,6 +2839,7 @@
         app.cards.year.week = `W${pad(weekNo)}`;
         updateWorkCard(now);
         $('timeline-now').style.left = `${yearPct}%`;
+        updateTimelineHolidays(y, daysInYear, dayOfYear);
 
         const moonAge = getMoonAge(now);
         let k = approxLunation(now) - 1;
