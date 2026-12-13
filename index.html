@@ -26,8 +26,8 @@
       /* ソーラーテレメトリ */
       --solar-progress-fill: rgba(15, 23, 42, 0.035);
       --solar-curve-stroke: rgba(15, 23, 42, 0.16);
-      --solar-base-line: rgba(15, 23, 42, 0.08);
-      --solar-night-fill: rgba(0, 0, 0, 0.08);
+      --solar-base-line: rgba(15, 23, 42, 0.18);
+      --solar-night-fill: transparent; /* ライトは地平線下を塗らない (地平線は線だけで示す) */
       /* 太陽: ダークの反転。ダークは「明るい中心 + 淡い白のにじみ (0.35 / 0.15)」なので、ライトは「濃い中心 + 淡い黒のにじみ (同じ濃さ)」 */
       --solar-shadow-core: rgba(15, 23, 42, 0.35);
       --solar-shadow-ambient: rgba(15, 23, 42, 0.15);
@@ -1046,6 +1046,8 @@
     .main-calendar-matrix.win-cell { display: block; flex: none; align-self: stretch; width: 100%; height: 270px; position: relative; z-index: 2; grid-template-columns: none; gap: 0; background: none; border: 0; overflow: visible; } /* z-index: 下のカレンダーに影が隠れないよう、手前に出す */
     /* 当日ウィンドウの当日セルは、浮かせず平らに置く (図の座標と時刻の軸をぴったり合わせるため)。薄い灰色の枠だけで区切る */
     .today-window .main-calendar-matrix.win-cell, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today.is-holiday, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today.is-holiday-today { background: color-mix(in srgb, var(--ink) 12%, var(--pane)) !important; } /* 浮かせない代わりに、セルの背景をグレーにして区切る (他の当日セルの背景指定に負けないよう、優先度を上げている) */
+    /* ライトは地平線下を白くする。下のカレンダーとの区切りは枠線 (下の box-shadow) で足りる */
+    :root:not([data-theme="dark"]) .today-window .main-calendar-matrix.win-cell, :root:not([data-theme="dark"]) .today-window .main-calendar-matrix.win-cell .matrix-cell.matrix-cell.is-today.is-today { background: var(--pane) !important; }
     .win-cell .matrix-cell.is-today { position: absolute; inset: 0; cursor: default; transform: none !important; --today-offset: 0px !important; --today-zoom: 1 !important; box-shadow: 0 0 0 1px var(--hair); }
     /* 当日ウィンドウの中には、ドロップシャドウをつけない */
     .win-cell .matrix-cell.is-today::before { display: none; }
