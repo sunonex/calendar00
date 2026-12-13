@@ -661,10 +661,13 @@
     .work-summary { display: flex; flex-direction: column; gap: 3px; width: min(260px, 100%); margin-left: auto; letter-spacing: 0; }
     .work-numbers { display: flex; justify-content: flex-end; gap: 14px; font-size: var(--fs-min); font-weight: 400; line-height: 1; }
     .work-numbers b { font-size: 1.4rem; font-weight: 700; margin-left: 4px; }
-    .work-strip { display: flex; align-items: flex-end; gap: 2px; height: 14px; padding-bottom: 4px; box-sizing: content-box; }
-    .work-strip i { flex: 1; position: relative; height: 100%; background: currentColor; }
-    .work-strip i.off { height: 5px; opacity: 0.45; }
-    .work-strip i.today::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: currentColor; }
+    /* フッターの目盛りと同じ描き方: 細い基線の上で、休日だけ線を太くする。今日は縦線と▼ */
+    .work-strip { display: flex; height: 16px; margin-bottom: 2px; border-bottom: 1px solid var(--on-solid-dim); }
+    .work-strip i { flex: 1; position: relative; }
+    .work-strip i.off::before { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; background: #d8d8d8; }
+    .work-strip i.off.past::before { background: #5c5c5c; }
+    .work-strip i.today::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--on-solid); }
+    .work-strip i.today > b { position: absolute; left: 50%; top: -1px; translate: -50% 0; border: 4px solid transparent; border-bottom: 0; border-top: 6px solid var(--on-solid); }
 
     /* 四半期 */
     .quarter-badge { display: flex; flex-direction: column; gap: 4px; margin-left: 10px; letter-spacing: 0; font-size: var(--fs-min); font-weight: 700; white-space: nowrap; }
@@ -4302,14 +4305,18 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           </div>
         </div>`;
 
-      /* 今月用: 大きな数字と、1日=1本の帯 (高い=稼働日 / 低い=休日 / 下線=今日) */
+      /* 今月用: 大きな数字と、月の目盛り (太い部分=休日 / ▼=今日) */
       const buildWorkSummaryHtml = (year, month) => {
         const days = getOffDays(year, month);
         const off = days.filter(Boolean).length;
         const now = getNow();
         const today = now.getFullYear() === year && now.getMonth() === month ? now.getDate() : 0;
-        const ticks = days.map((isOff, i) => `<i class="${isOff ? 'off' : ''}${i + 1 === today ? ' today' : ''}"></i>`).join('');
-        return `<div class="work-summary" title="高い帯=稼働日 / 低い帯=休日(土日・祝日)">
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const ticks = days.map((isOff, i) => {
+          const cls = [isOff && 'off', new Date(year, month, i + 1) < startOfToday && 'past', i + 1 === today && 'today'].filter(Boolean).join(' ');
+          return `<i class="${cls}">${i + 1 === today ? '<b></b>' : ''}</i>`;
+        }).join('');
+        return `<div class="work-summary" title="太い部分=休日(土日・祝日) / ▼=今日">
           <div class="work-numbers"><span>WORK<b>${days.length - off}</b></span><span>OFF<b>${off}</b></span></div>
           <div class="work-strip" aria-hidden="true">${ticks}</div>
         </div>`;
