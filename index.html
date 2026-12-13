@@ -956,11 +956,10 @@
     /* フッターもヘッダーと同じく、ライトでもダークでも真っ黒 */
     :root[data-skin] .screen-bottom-taskbar { --solid: #000; --on-solid: #fff; --on-solid-dim: #a8a8a8; background: var(--solid); color: var(--on-solid); }
     :root[data-skin] .mini-cal .matrix-cell.is-today .moon-svg-pip { filter: drop-shadow(0 0 1px var(--pane)); }
-    /* 年間の目盛りの祝日は控えめな白で、過ぎた日は灰色。当日は目盛りを縦に貫く線と下向き矢印 */
-    /* 祝日が埋もれないように、日ごとの目盛りは暗くする */
-    :root[data-skin] .screen-bottom-taskbar .timeline { background-image: repeating-linear-gradient(90deg, #444 0 1px, transparent 1px 6px); }
-    :root[data-skin] .timeline i.hd { width: 4px; height: 7px; margin-left: -2px; background: #fff; }
-    :root[data-skin] .timeline i.hd.past { background: #b4b4b4; }
+    /* 下端の目盛りの休日 (土日・祝日)。過ぎた日は灰色。当日は目盛りを縦に貫く線と下向き矢印 */
+    :root[data-skin] .screen-bottom-taskbar .timeline { background-image: none; }
+    :root[data-skin] .timeline i.hd { height: 6px; background: #d8d8d8; }
+    :root[data-skin] .timeline i.hd.past { background: #666; }
     :root[data-skin] .timeline i#timeline-now { width: 2px; height: 24px; margin-left: -1px; }
     #timeline-now::before { content: ''; position: absolute; left: 50%; top: -2px; translate: -50% 0; border: 6px solid transparent; border-bottom: 0; border-top: 8px solid var(--on-solid); }
 
@@ -2263,8 +2262,8 @@
         if (getDebugValue('dbg-holiday-date') === key) return getDebugValue('dbg-holiday-name') || 'SPECIAL HOLIDAY';
         return holidaysCache[key] || '';
       };
-      /* 下端の目盛り: 3か月前の月から12か月分 (年をまたぐ)。月の欄は等幅で、現在位置と祝日はその月の中の位置で打つ。
-         土日は数が多いので打たない */
+      /* 下端の目盛り: 3か月前の月から12か月分 (年をまたぐ)。月の欄は等幅で、現在位置と休日はその月の中の位置で打つ。
+         休日 (土日・祝日) は1日=1本の印。平日は何も打たない */
       const TIMELINE_PAST_MONTHS = 3;
       let timelineSig = '';
       const updateTimeline = (now) => {
@@ -2276,8 +2275,10 @@
         const marks = [];
         months.forEach((first, column) => {
           for (let d = 1; d <= daysOf(first); d++) {
+            const date = new Date(first.getFullYear(), first.getMonth(), d);
+            if (!isOffDay(date)) continue;
             const name = getHolidayName(formatDateKey(first.getFullYear(), first.getMonth(), d));
-            if (name) marks.push({ left: posOf(column, d - 0.5), past: new Date(first.getFullYear(), first.getMonth(), d) < today, title: `${pad2(first.getMonth() + 1)}.${pad2(d)} ${name}` });
+            marks.push({ left: posOf(column, d - 1), width: 100 / months.length / daysOf(first), past: date < today, title: `${pad2(first.getMonth() + 1)}.${pad2(d)} ${name}`.trim() });
           }
         });
         const nowMark = document.getElementById('timeline-now');
@@ -2294,10 +2295,11 @@
           if (month % 3 === 0) label.className = 'q';
           line.insertBefore(label, nowMark);
         });
-        marks.forEach(({ left, past, title }) => {
+        marks.forEach(({ left, width, past, title }) => {
           const mark = document.createElement('i');
           mark.className = past ? 'hd past' : 'hd';
           mark.style.left = `${left}%`;
+          mark.style.width = `calc(${width}% - 1px)`; // 1px あけて、連休でも日数が数えられるようにする
           mark.title = title;
           line.insertBefore(mark, nowMark);
         });
