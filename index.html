@@ -960,9 +960,11 @@
 
     /* フッターもヘッダーと同じく、ライトでもダークでも真っ黒 */
     :root[data-skin] .screen-bottom-taskbar { --solid: #000; --on-solid: #fff; --on-solid-dim: #a8a8a8; background: var(--solid); color: var(--on-solid); }
-    /* 年間の目盛りの祝日。過ぎた日は薄く */
-    :root[data-skin] .timeline i.hd { width: 4px; height: 9px; margin-left: -2px; background: #ff7766; }
-    :root[data-skin] .timeline i.hd.past { opacity: 0.65; }
+    /* 年間の目盛りの祝日は控えめな白で、過ぎた日は灰色。当日は目盛りを縦に貫く線と下向き矢印 */
+    :root[data-skin] .timeline i.hd { width: 3px; height: 8px; margin-left: -1.5px; background: #cfcfcf; }
+    :root[data-skin] .timeline i.hd.past { background: #6e6e6e; }
+    :root[data-skin] .timeline i#timeline-now { width: 2px; height: 24px; margin-left: -1px; }
+    #timeline-now::before { content: ''; position: absolute; left: 50%; top: -2px; translate: -50% 0; border: 6px solid transparent; border-bottom: 0; border-top: 8px solid var(--on-solid); }
 
     /* フッター左: ヘッダーの社名タブと同じ斜めの線で区切る。API の状態はランプで示す */
     .footer-left-status { white-space: nowrap; }
