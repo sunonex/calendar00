@@ -576,7 +576,10 @@
     /* 月内イベント一覧 */
     .side-windows-column .event-window { flex: 0 1 auto; max-height: 26%; }
     .event-list { overflow: auto; font-size: var(--fs-min); padding: 2px 8px; }
-    .event-row { display: flex; gap: 10px; border-bottom: 1px solid var(--hair); padding: 2px 0; white-space: nowrap; }
+    .event-row, .event-error { display: flex; gap: 10px; border-bottom: 1px solid var(--hair); padding: 2px 0; white-space: nowrap; }
+    /* 取得の失敗は、一覧の先頭に赤字で出す (件数の ITEMS には数えない) */
+    .event-error { color: #c8101c; font-weight: 700; }
+    :root[data-theme="dark"] .event-error { color: #ff6b73; }
 
     /* 下端: 年間タイムライン */
     .screen-bottom-taskbar { height: calc(30px * var(--footer-height-multiplier)); font-size: var(--fs-min); font-weight: 400; gap: 18px; }
@@ -3109,6 +3112,7 @@
       const showHolidayStatus = (actual = holidayStatus) => {
         holidayStatus = actual;
         const status = getDebugValue('dbg-api') || actual; // デバッグで取得失敗を再現できる
+        const wasError = apiError;
         apiError = status === 'CACHED' || status === 'STANDALONE';
         const mark = document.querySelector('.status-indicator');
         mark.classList.toggle('is-offline', status === 'CONNECTING...');
@@ -3125,6 +3129,7 @@
           }, 80);
         }
         redraw();
+        if (apiError !== wasError) render(); // EVENT LOG の赤い行を出し入れする
       };
 
       const fetchHolidays = async () => {
@@ -4329,7 +4334,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         }
         return `<div class="tac-window event-window">
           <div class="tac-window-header"><div>EVENT LOG</div><div class="win-meta">${(rows.match(/event-row/g) || []).length} ITEMS</div></div>
-          <div class="event-list">${rows}</div>
+          <div class="event-list">${apiError ? '<div class="event-error" role="alert"><span>ERROR</span><span>祝日データの取得に失敗</span></div>' : ''}${rows}</div>
         </div>`;
       };
 
