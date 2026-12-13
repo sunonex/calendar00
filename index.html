@@ -957,8 +957,10 @@
     :root[data-skin] .screen-bottom-taskbar { --solid: #000; --on-solid: #fff; --on-solid-dim: #a8a8a8; background: var(--solid); color: var(--on-solid); }
     :root[data-skin] .mini-cal .matrix-cell.is-today .moon-svg-pip { filter: drop-shadow(0 0 1px var(--pane)); }
     /* 年間の目盛りの祝日は控えめな白で、過ぎた日は灰色。当日は目盛りを縦に貫く線と下向き矢印 */
-    :root[data-skin] .timeline i.hd { width: 3px; height: 8px; margin-left: -1.5px; background: #cfcfcf; }
-    :root[data-skin] .timeline i.hd.past { background: #6e6e6e; }
+    /* 祝日が埋もれないように、日ごとの目盛りは暗くする */
+    :root[data-skin] .screen-bottom-taskbar .timeline { background-image: repeating-linear-gradient(90deg, #444 0 1px, transparent 1px 6px); }
+    :root[data-skin] .timeline i.hd { width: 4px; height: 7px; margin-left: -2px; background: #fff; }
+    :root[data-skin] .timeline i.hd.past { background: #b4b4b4; }
     :root[data-skin] .timeline i#timeline-now { width: 2px; height: 24px; margin-left: -1px; }
     #timeline-now::before { content: ''; position: absolute; left: 50%; top: -2px; translate: -50% 0; border: 6px solid transparent; border-bottom: 0; border-top: 8px solid var(--on-solid); }
 
