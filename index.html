@@ -964,10 +964,8 @@
     :root[data-skin] .timeline i#timeline-now { width: 2px; height: 24px; margin-left: -1px; }
     #timeline-now::before { content: ''; position: absolute; left: 50%; top: -2px; translate: -50% 0; border: 6px solid transparent; border-bottom: 0; border-top: 8px solid var(--on-solid); }
 
-    /* フッター左: ヘッダーの社名タブと同じ斜めの線で区切る。API の状態はランプで示す */
+    /* フッター左: ヘッダーの社名タブと同じ斜めの線で区切る */
     .footer-left-status { white-space: nowrap; }
-    #api-status::before { content: ''; display: inline-block; box-sizing: border-box; width: 8px; height: 8px; margin-right: 8px; border: 1px solid var(--on-solid); border-radius: 50%; }
-    #api-status.is-ok::before { border: 0; background: #00cc66; box-shadow: 0 0 6px #00cc66; }
     :root[data-skin] #build-version-tag { color: var(--on-solid-dim); font-weight: 400; opacity: 1; }
     @media (min-width: 701px) and (min-height: 501px) {
       .screen-bottom-taskbar .footer-left-status { position: relative; align-self: stretch; padding-right: 34px; letter-spacing: 1px; }
@@ -1586,7 +1584,7 @@
   <header class="screen-top-taskbar">
     <div class="taskbar-left">
       <div class="brand-tab">
-        <span title="色つき: 祝日データ取得済み / 灰色: 未取得" class="status-indicator"></span>
+        <span class="status-indicator"></span>
         <span>CB-TACTICAL</span>
       </div>
       <span id="env-badge" class="clock-day-tag" title="実行環境" hidden></span>
@@ -1624,7 +1622,6 @@
 
   <footer class="screen-bottom-taskbar">
     <div class="footer-left-status">
-      <span id="api-status" title="祝日データ (holidays-jp API)">API CONNECTING...</span>
       <span id="build-version-tag" title="ファイルの更新日時"></span>
     </div>
     <div class="timeline" aria-hidden="true"><i id="timeline-now"></i></div>
@@ -1840,7 +1837,6 @@
       const liveDayEl = $('live-day');
       const displayDateEl = $('display-date');
       const viewContainerEl = $('view-container');
-      const apiStatusEl = $('api-status');
       const prevBtn = $('prev-btn');
       const nextBtn = $('next-btn');
       const todayBtn = $('today-btn');
@@ -2171,7 +2167,18 @@
         render();
       });
 
+      /* ヘッダー左の印とファビコンは同じ絵。祝日データの取得に失敗している間は、赤くしてゆっくり点滅させる */
+      let apiError = false, apiBlinkDim = false, apiBlinkTimer = 0;
+      const setFavicon = (svgString) => {
+        dynamicFaviconEl.href = `data:image/svg+xml,${svgString}`;
+        document.querySelector('.status-indicator').style.backgroundImage = `url("${dynamicFaviconEl.href}")`;
+      };
+
       const updateDynamicFavicon = (isHoliday, now) => {
+        if (apiError) { // 休日の橙色の輪と見分けられるよう、地ごと赤くする
+          setFavicon(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${apiBlinkDim ? '%235c1015' : '%23e0202a'}'/><circle cx='16' cy='16' r='6' fill='none' stroke='%23ffffff' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='%23ffffff'/></svg>`);
+          return;
+        }
         const hours = now.getHours();
         const isDaytime = hours >= 6 && hours < 18;
 
@@ -2185,9 +2192,7 @@
 
         const innerDotHex = isDaytime ? '%230f1418' : '%23ffffff';
         const svgString = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${bgHex}'/><circle cx='16' cy='16' r='6' fill='none' stroke='${strokeHex}' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='${innerDotHex}'/></svg>`;
-        dynamicFaviconEl.href = `data:image/svg+xml,${svgString}`;
-        // ヘッダーの左の印も、ファビコンと同じ絵にする
-        document.querySelector('.status-indicator').style.backgroundImage = `url("${dynamicFaviconEl.href}")`;
+        setFavicon(svgString);
       };
 
 
@@ -3081,10 +3086,19 @@
         }
       };
 
+      const API_STATUS_TEXT = { OK: '取得済み', 'CONNECTING...': '取得中', CACHED: '取得に失敗 (保存した分を表示中)', STANDALONE: '取得に失敗 (データなし)' };
       const showHolidayStatus = (status) => {
-        apiStatusEl.textContent = `API ${status}`;
-        apiStatusEl.classList.toggle('is-ok', status === 'OK');
-        document.querySelector('.status-indicator').classList.toggle('is-offline', status !== 'OK');
+        apiError = status === 'CACHED' || status === 'STANDALONE';
+        const mark = document.querySelector('.status-indicator');
+        mark.classList.toggle('is-offline', status === 'CONNECTING...');
+        mark.title = `祝日データ (holidays-jp API): ${API_STATUS_TEXT[status]}`;
+        const redraw = () => updateDynamicFavicon(isOffDay(getNow()), getNow());
+        clearInterval(apiBlinkTimer);
+        apiBlinkDim = false;
+        if (apiError && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          apiBlinkTimer = setInterval(() => { apiBlinkDim = !apiBlinkDim; redraw(); }, 1200);
+        }
+        redraw();
       };
 
       const fetchHolidays = async () => {
