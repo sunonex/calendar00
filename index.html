@@ -847,11 +847,11 @@
     :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell { background: var(--pane) !important; border: 0; }
     :root[data-skin] .mini-cal .matrix-cell.other-month { opacity: 0.3; }
     .mini-cal .day-num { font-size: var(--mc-num); line-height: 1; }
-    :root[data-skin] .mini-cal .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
+    :root[data-skin] .mini-cal .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; }
     :root[data-skin] .mini-cal .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; text-decoration: underline; text-underline-offset: 3px; }
     /* 当日マス: 浮かせず、マスを塗りつぶす */
     :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell.is-today { background: var(--ink) !important; }
-    :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell.is-today .day-num { color: var(--pane) !important; font-weight: 700 !important; }
+    :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell.is-today .day-num { color: var(--pane) !important; }
     /* 月の印は、どの日のものかわかるように日付の真下に置く */
     :root[data-skin] .mini-cal .moon-svg-pip { width: var(--mc-pip, 9px); height: var(--mc-pip, 9px); top: calc(50% + var(--mc-num) * 0.55); right: auto; bottom: auto; left: 50%; translate: -50% 0; filter: drop-shadow(0 0 1px var(--ink)); }
 
