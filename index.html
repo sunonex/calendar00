@@ -435,7 +435,6 @@
     .os-label { color: var(--text-sub); }
     .os-rule { border: 0; border-top: 1px solid var(--window-border); margin: 4px 0; }
     .os-buttons { display: flex; gap: 6px; }
-    .footer-tools { display: flex; gap: 10px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
     .moon-icon { width: 100%; height: 100%; display: block; }
     .today-next { font-size: var(--fs-min); font-weight: 400; letter-spacing: 0; white-space: nowrap; margin-right: 6px; color: var(--text-sub); }
@@ -981,7 +980,10 @@
       /* LOCAL / THEME は、上端からぶら下がる反転色の角丸タブ */
       .header-ctrl-group { align-self: stretch; align-items: flex-start; margin-left: 0; }
       :root[data-skin] #env-badge:not([hidden]), :root[data-skin] #header-theme-btn, :root[data-skin] #header-skin-btn:not([hidden]) { display: flex; align-items: center; align-self: flex-start; height: 72%; padding: 0 12px; border: 0; border-radius: 0 0 9px 9px; background: var(--on-solid); color: var(--solid); font-weight: 700; letter-spacing: 1px; transition: height 0.12s; }
-      :root[data-skin] #header-theme-btn:hover, :root[data-skin] #header-theme-btn:focus-visible { height: 86%; }
+      :root[data-skin] #config-trigger { align-self: flex-start; height: 72%; padding: 0 12px; border-radius: 0 0 9px 9px; background: var(--on-solid); color: var(--solid); opacity: 1; letter-spacing: 1px; transition: height 0.12s; }
+      #config-trigger svg { width: 16px; height: 16px; }
+      #config-trigger svg g { fill: var(--on-solid); } /* 歯車の抜きは、タブの地の色 */
+      :root[data-skin] #header-theme-btn:hover, :root[data-skin] #header-theme-btn:focus-visible, :root[data-skin] #config-trigger:hover, :root[data-skin] #config-trigger:focus-visible { height: 86%; }
       /* ダークは白く反転させず、少し明るいグレーにする */
       :root[data-skin][data-theme="dark"] .brand-tab { background: color-mix(in srgb, var(--on-solid) 14%, var(--solid)); color: var(--on-solid); }
       :root[data-skin] .header-nav #today-btn { margin-left: 8px; border-left-color: var(--on-solid-dim); padding-left: 14px; }
@@ -1581,6 +1583,7 @@
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
         <button id="header-skin-btn" class="header-btn" type="button" hidden></button>
+        <button id="config-trigger" class="debug-toggle-btn" type="button" title="CFG (設定)" aria-label="CFG (設定)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/><g fill="var(--solid, #000)"><circle cx="12" cy="12" r="4.8"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(45 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(90 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(135 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(180 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(225 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(270 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>CFG</span></button>
       </div>
     </div>
     <nav class="header-nav" aria-label="表示期間">
@@ -1617,9 +1620,6 @@
     <div class="timeline" aria-hidden="true"><span>M01</span><span>M02</span><span>M03</span><span>M04</span><span>M05</span><span>M06</span><span>M07</span><span>M08</span><span>M09</span><span>M10</span><span>M11</span><span>M12</span><i id="timeline-now"></i></div>
     <div class="footer-right-status">
       <div id="next-holiday"></div>
-      <div class="footer-tools">
-        <button id="config-trigger" class="debug-toggle-btn" type="button" title="CFG (設定)" aria-label="CFG (設定)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/><g fill="var(--solid, #000)"><circle cx="12" cy="12" r="4.8"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(45 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(90 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(135 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(180 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(225 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(270 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>CFG</span></button>
-      </div>
     </div>
   </footer>
 
