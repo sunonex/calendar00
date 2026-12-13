@@ -351,9 +351,6 @@
     }
     .os-win-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100dvh - 110px); overflow-y: auto; }
     .os-win-body > * { flex-shrink: 0; }
-    /* 設定・デバッグのウィンドウはスクロールバーを出さない (ホイールやスワイプでは送れる) */
-    .os-win-body, .os-win-body textarea { scrollbar-width: none; }
-    .os-win-body::-webkit-scrollbar, .os-win-body textarea::-webkit-scrollbar { display: none; }
     .os-win-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .os-win-row label { color: var(--text-sub); font-weight: 600; }
     /* デバッグ/設定ウィンドウの部品 */
@@ -391,12 +388,14 @@
 
     /* 2枚を並べて開いても重ならない位置。狭い画面では左端に寄せる (ドラッグで動かせる) */
     #debug-window { left: calc(50% - 425px); }
-    #config-window { left: calc(50% + 5px); }
+    /* 設定はスクロールせずに全体が見えるように、横に広げて3列に分ける (狭い画面では列が減る) */
+    #config-window { width: min(1200px, calc(100vw - 16px)); left: max(8px, calc(50% - 600px)); }
+    #config-window .os-win-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); column-gap: 24px; align-items: start; }
+    .os-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     @media (max-width: 900px) { #debug-window, #config-window { left: 8px; } }
     .os-note { font-size: var(--fs-min); color: var(--accent-gray); line-height: 1.3; }
     .os-stack { display: flex; flex-direction: column; gap: 4px; }
     .os-label { color: var(--text-sub); }
-    .os-rule { border: 0; border-top: 1px solid var(--window-border); margin: 4px 0; }
     .os-buttons { display: flex; gap: 6px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
     .moon-icon { width: 100%; height: 100%; display: block; }
@@ -1707,6 +1706,7 @@
       <button id="config-close" class="os-win-close" type="button">X</button>
     </div>
     <div class="os-win-body">
+      <div class="os-col">
       <div id="cfg-rows"></div>
       <div class="os-win-row">
         <label for="cfg-work-start">WORK_START (平日)</label>
@@ -1716,6 +1716,8 @@
         <label for="cfg-work-end">WORK_END (平日)</label>
         <input type="time" id="cfg-work-end" class="os-input">
       </div>
+      </div>
+      <div class="os-col">
 
       <div class="os-win-row">
         <label for="cfg-pref">PREFECTURE (都道府県)</label>
@@ -1751,7 +1753,8 @@
       </div>
       <div class="os-note">ボイドタイムの判定に使う天体です。伝統派は天王星・海王星・冥王星を無視します。</div>
 
-      <hr class="os-rule">
+      </div>
+      <div class="os-col">
       <div class="os-win-row">
         <label>THEME_SLOT (1-5)</label>
         <select id="cfg-slot-select" class="os-input">
@@ -1771,6 +1774,7 @@
       </div>
       <textarea id="cfg-json-area" placeholder="JSON..." class="os-input os-json"></textarea>
       <button id="cfg-reset-btn" class="tac-btn os-wide os-danger" type="button">RESET</button>
+      </div>
     </div>
   </div>
 
