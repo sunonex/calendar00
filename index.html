@@ -3034,8 +3034,6 @@
         if (code >= 95) return 'thunder';
         return 'cloudy';
       };
-      // 霧雨のコードは降水量 0 でも返ることがある。降っていないのに雨を降らせないよう、くもりにする
-      const observedKind = (code, mm) => { const kind = weatherKind(code); return kind === 'drizzle' && mm <= 0 ? 'cloudy' : kind; };
       const isWetKind = (kind) => ['drizzle', 'rain', 'snow', 'thunder', 'hail', 'storm'].includes(kind);
       const wxNum = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
@@ -3107,7 +3105,7 @@
           if (!wxStore || wxStore.key !== wxKeyOf() || Date.now() - wxStore.fetched > WX_STALE) return null;
           data = parseWeather(wxStore.raw);
           if (!data) return null;
-          kind = observedKind(data.code, data.mm);
+          kind = weatherKind(data.code);
           if (kind === 'snow') {
             // 降り方 (コード) と積もった深さ (m) の大きいほう: 1=ちらつく 2=積もりはじめ 3=しっかり 4=大雪
             const cur = data.hours.filter((h) => h.t <= now).pop();
@@ -3124,7 +3122,7 @@
           if (['drizzle', 'rain', 'thunder', 'hail'].includes(kind) && (data.gust >= 25 || (data.gust >= 20 && heavy))) kind = 'storm';
         }
         // 今から先の「雨になる・やむ」までの時間
-        const wetAt = (h) => isWetKind(observedKind(h.code, h.mm)) || h.mm >= 0.2;
+        const wetAt = (h) => isWetKind(weatherKind(h.code)) || h.mm >= 0.2;
         const wetNow = isWetKind(kind) || data.mm >= 0.2;
         const future = data.hours.filter((h) => h.t > now - 3600000 + 1 && h.t + 3600000 > now).filter((h) => h.t > now);
         const change = future.find((h) => wetAt(h) !== wetNow);
@@ -3132,7 +3130,7 @@
         if (change) {
           const n = Math.max(1, Math.ceil((change.t - now) / 3600000));
           const when = n <= 1 ? '1時間以内' : `${n}時間後`;
-          const k = observedKind(change.code, change.mm);
+          const k = weatherKind(change.code);
           rain = wetNow
             ? { state: 'wet', hours: n, text: `${when}に止む`, kind }
             : { state: 'coming', hours: n, text: `${when}に${k === 'snow' ? '雪' : '雨'}`, kind: isWetKind(k) ? k : 'rain' };
@@ -3576,7 +3574,7 @@
       };
       const buildWeatherSkyHtml = (w) => {
         const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-        const count = { rain: [14, 26, 110][(w.rainLv || 2) - 1], thunder: 30, drizzle: 24, snow: (14 + w.snow * 8) * (w.snow >= 4 ? 4 : 1), hail: 22, storm: 40 }[w.kind] || 0;
+        const count = { rain: [14, 26, 110][(w.rainLv || 2) - 1], thunder: 30, snow: (14 + w.snow * 8) * (w.snow >= 4 ? 4 : 1), hail: 22, storm: 40 }[w.kind] || 0;
         const stars = false;
         const fall = (stars || count) ? Array.from({ length: stars ? 16 : count }, (_, i) => {
           const dur = (w.kind === 'snow' ? (3.5 + rnd(i, 3) * 3) * (w.snow >= 4 ? 1.7 : 1) : (w.kind === 'hail' ? 0.3 + rnd(i, 3) * 0.3 : 0.6 + rnd(i, 3) * 0.5)) * (w.rainLv === 3 ? 0.65 : 1);
@@ -3598,7 +3596,7 @@
       // カレンダー全体に重ねる天気: 色つきで薄く透け、雨・雪・雲・風・桜吹雪がカレンダーの上を流れる
       const buildOverlayHtml = (w) => {
         const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-        const n = { rain: [45, 90, 460][(w.rainLv || 2) - 1], thunder: 110, drizzle: 150, snow: (50 + w.snow * 15) * (w.snow >= 4 ? 4.5 : 1), hail: 150, storm: 150 }[w.kind] || 0;
+        const n = { rain: [45, 90, 460][(w.rainLv || 2) - 1], thunder: 110, snow: (50 + w.snow * 15) * (w.snow >= 4 ? 4.5 : 1), hail: 150, storm: 150 }[w.kind] || 0;
         // 雨は斜めに流れるので、画面の左右の外側からも降らせる (そうしないと右上・左下に降らない)
         const slant = ['rain', 'drizzle', 'thunder', 'storm'].includes(w.kind);
         const lo = slant ? (w.kind === 'storm' || w.wind >= 1 ? -60 : -24) : 0, span = 100 - lo * 2;
