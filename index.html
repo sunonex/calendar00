@@ -1614,7 +1614,12 @@
       .main-calendar-matrix .holiday-title { background: var(--tn-magenta); color: var(--pane); }
       .event-error { color: var(--tn-red); }
       .day-bar i { background: var(--tn-blue); }
-      #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { background: #16161e; }
+      /* 右端の帯 (天気・デバッグ) も紺にする。ライトは #343b58、ダークは #24283b */
+      #dbg-band, #wx-band { background: color-mix(in srgb, var(--solid) 90%, transparent); color: #c0caf5; }
+      #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { background: #16161e; color: #7f87ab; }
+      #wx-band.is-on .wx-band-tag { color: #7dcfff; }
+      body.debug-active #dbg-band .dbg-band-tag { color: #ff9e64; }
+      #wx-band .wx-band-note { color: #a9b1d6; }
     }
   </style>
 </head>
