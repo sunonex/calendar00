@@ -12,7 +12,7 @@
   <!-- PWA の manifest は、公開先の URL に合わせて JS で作る -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Michroma&display=swap" rel="stylesheet">
   <style>
     /* 当日セルの浮かび上がり量。em のままだと、使う場所 (文字が小さい VOID の帯など) の文字サイズで値が変わってずれるので、
        <length> として登録し、セルの上で px に確定させる (CFG の --today-float-offset を元に、セルごとに計算する) */
@@ -396,9 +396,9 @@
     .os-buttons { display: flex; gap: 6px; }
     #build-version-tag { opacity: 0.8; font-weight: 600; }
     .moon-icon { width: 100%; height: 100%; display: block; }
-    .today-next { font-size: var(--fs-min); font-weight: 400; letter-spacing: 0; white-space: nowrap; margin-right: 6px; color: var(--text-sub); }
+    .today-next { font-family: 'Michroma', 'JetBrains Mono', monospace; font-size: var(--fs-min); font-weight: 400; letter-spacing: -0.5px; text-align: right; line-height: 1.25; width: min-content; margin-right: 2px; color: var(--text-sub); } /* Michroma は横幅を取るので、FULL / TODAY のように2行で出す */
     @media (max-width: 1100px) { .today-next { display: none; } }
-    .today-moon { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
+    .today-moon { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
 
     /* セルやカードの実際の幅に合わせて縮める */
     .main-calendar-matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -584,7 +584,7 @@
     .side-windows-column .event-window { display: flex; }
     .timeline { flex: 1; position: relative; height: 22px; display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 1px solid var(--line);
       background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 6px) bottom / 100% 5px no-repeat; }
-    .timeline span { border-left: 1px solid var(--line); padding-left: 3px; font-size: var(--fs-min); }
+    .timeline span { border-left: 1px solid var(--line); padding-left: 3px; font-size: var(--fs-min); white-space: nowrap; }
     .timeline i { position: absolute; bottom: 0; }
 
     @media (max-width: 1100px) { .timeline { display: none; } }
@@ -958,8 +958,8 @@
     :root[data-skin] .mini-cal .matrix-cell.is-today .moon-svg-pip { filter: drop-shadow(0 0 1px var(--pane)); }
     /* 下端の目盛りの休日 (土日・祝日)。過ぎた日は灰色。当日は目盛りを縦に貫く線と下向き矢印 */
     :root[data-skin] .screen-bottom-taskbar .timeline { background-image: none; }
-    :root[data-skin] .timeline i.hd { height: 6px; background: #d8d8d8; }
-    :root[data-skin] .timeline i.hd.past { background: #666; }
+    :root[data-skin] .timeline i.hd { bottom: -1px; height: 4px; background: #d8d8d8; }
+    :root[data-skin] .timeline i.hd.past { background: #5c5c5c; }
     :root[data-skin] .timeline i#timeline-now { width: 2px; height: 24px; margin-left: -1px; }
     #timeline-now::before { content: ''; position: absolute; left: 50%; top: -2px; translate: -50% 0; border: 6px solid transparent; border-bottom: 0; border-top: 8px solid var(--on-solid); }
 
@@ -2263,7 +2263,7 @@
         return holidaysCache[key] || '';
       };
       /* 下端の目盛り: 3か月前の月から12か月分 (年をまたぐ)。月の欄は等幅で、現在位置と休日はその月の中の位置で打つ。
-         休日 (土日・祝日) は1日=1本の印。平日は何も打たない */
+         休日 (土日・祝日) は下の横線を太くする。連休はつながって長くなる */
       const TIMELINE_PAST_MONTHS = 3;
       let timelineSig = '';
       const updateTimeline = (now) => {
@@ -2291,7 +2291,7 @@
         months.forEach((first) => {
           const month = first.getMonth();
           const label = document.createElement('span');
-          label.textContent = month === 0 ? `Y${first.getFullYear()} M01` : `M${pad2(month + 1)}`; // 年が変わる月には年を添える
+          label.textContent = month === 0 ? `Y${first.getFullYear()}` : `M${pad2(month + 1)}`; // 年が変わる月は年を出す
           if (month % 3 === 0) label.className = 'q';
           line.insertBefore(label, nowMark);
         });
@@ -2299,7 +2299,7 @@
           const mark = document.createElement('i');
           mark.className = past ? 'hd past' : 'hd';
           mark.style.left = `${left}%`;
-          mark.style.width = `calc(${width}% - 1px)`; // 1px あけて、連休でも日数が数えられるようにする
+          mark.style.width = `calc(${width}% + 0.5px)`; // 続く休日の間にすき間が出ないよう、少し重ねる
           mark.title = title;
           line.insertBefore(mark, nowMark);
         });

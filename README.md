@@ -58,7 +58,7 @@ Gemini でサンプルを作り、Claude Code で作り込んでいます。
 
 次の2つだけ、ネットワークから読み込みます。
 
-- [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono)(JetBrains Mono)
+- [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono)(JetBrains Mono と、当日マスの見出し用の Michroma)
 - [holidays-jp API](https://holidays-jp.github.io/)(祝日データ。取得後はブラウザに保存し、開いたままでも1日1回取り直す)
 
 月の満ち欠けと太陽の計算は、ファイル内で行っています。
