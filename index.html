@@ -941,7 +941,7 @@
       .brand-tab { display: flex; align-items: center; align-self: stretch; gap: 12px; padding: 0 34px 0 32px; white-space: nowrap; background: var(--tab); color: var(--on-solid); clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
       /* LOCAL / THEME は、上端からぶら下がる角丸タブ */
       .header-ctrl-group { align-self: stretch; align-items: flex-start; margin-left: 0; }
-      :root[data-skin] #env-badge:not([hidden]), :root[data-skin] #header-theme-btn, :root[data-skin] #header-skin-btn:not([hidden]) { display: flex; align-items: center; align-self: flex-start; height: 72%; padding: 0 12px; border: 0; border-radius: 0 0 9px 9px; background: var(--tab); color: var(--on-solid); font-weight: 700; letter-spacing: 1px; transition: height 0.12s; }
+      :root[data-skin] #env-badge:not([hidden]), :root[data-skin] #header-theme-btn { display: flex; align-items: center; align-self: flex-start; height: 72%; padding: 0 12px; border: 0; border-radius: 0 0 9px 9px; background: var(--tab); color: var(--on-solid); font-weight: 700; letter-spacing: 1px; transition: height 0.12s; }
       :root[data-skin] #config-trigger { align-self: flex-start; height: 72%; padding: 0 12px; border-radius: 0 0 9px 9px; background: var(--tab); color: var(--on-solid); opacity: 1; letter-spacing: 1px; transition: height 0.12s; }
       #config-trigger svg { width: 16px; height: 16px; }
       #config-trigger svg g { fill: var(--tab); } /* 歯車の抜きは、タブの地の色 */
@@ -954,8 +954,8 @@
     :root[data-skin] .screen-top-taskbar #env-badge { border: 1px solid #5a5a5a; }
     :root[data-skin][data-off-period] .screen-top-taskbar #today-btn { background: #000; box-shadow: inset 0 0 0 1px #aaa; }
     @media (min-width: 701px) and (min-height: 501px) {
-      :root[data-skin] .screen-top-taskbar :is(#env-badge, #header-theme-btn, #header-skin-btn, #config-trigger) { border: 1px solid #5a5a5a; border-top: 0; }
-      :root[data-skin] .screen-top-taskbar :is(#header-theme-btn, #header-skin-btn, #config-trigger):is(:hover, :focus-visible) { border-color: #bbb; }
+      :root[data-skin] .screen-top-taskbar :is(#env-badge, #header-theme-btn, #config-trigger) { border: 1px solid #5a5a5a; border-top: 0; }
+      :root[data-skin] .screen-top-taskbar :is(#header-theme-btn, #config-trigger):is(:hover, :focus-visible) { border-color: #bbb; }
       /* 社名タブは斜めの辺を線で引く */
       :root[data-skin] .brand-tab { position: relative; clip-path: none; }
       :root[data-skin] .brand-tab::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #5a5a5a, transparent calc(50% + 0.8px)); }
@@ -990,8 +990,7 @@
       .header-nav .target-date { width: 9.5rem; flex-shrink: 0; }
       .header-nav #today-btn { width: 10rem; flex-shrink: 0; white-space: nowrap; }
       .header-nav #toggle-view-btn { width: 7rem; flex-shrink: 0; }
-      .header-ctrl-group #header-skin-btn:not([hidden]) { width: 9.5rem; justify-content: center; white-space: nowrap; }
-      .header-ctrl-group #header-theme-btn { width: 9.5rem; justify-content: center; text-align: center; white-space: nowrap; }
+      .header-ctrl-group #header-theme-btn { width: 15.5rem; justify-content: center; text-align: center; white-space: nowrap; }
     }
     /* 時計を大きくするのは、横に余裕がある画面だけ */
     @media (min-width: 1101px) and (min-height: 501px) { .clock-display { font-size: 1.25rem; } }
@@ -1621,6 +1620,18 @@
       body.debug-active #dbg-band .dbg-band-tag { color: #ff9e64; }
       #wx-band .wx-band-note { color: #a9b1d6; }
     }
+
+    /* THEME ボタンのメニュー */
+    #theme-menu { position: fixed; z-index: 9998; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--pane); color: var(--ink); box-shadow: var(--window-shadow); font-size: var(--fs-min); }
+    #theme-menu[hidden] { display: none; }
+    .theme-menu-row { display: flex; align-items: center; gap: 4px; }
+    .theme-menu-row > span { width: 6em; color: var(--dim); }
+    #header-theme-btn .theme-word { margin-right: 0.6em; }
+    #theme-menu button { font: inherit; min-width: 5.5em; padding: 4px 8px; background: transparent; color: var(--ink); border: 1px solid var(--hair); }
+    #theme-menu button:hover, #theme-menu button:focus-visible { border-color: var(--ink); }
+    #theme-menu button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--pane); font-weight: 700; }
+    :root[data-skin] #theme-menu :is(span, button) { font-family: var(--font-label); font-synthesis-weight: none; }
+    @media (max-width: 700px) { #header-theme-btn .theme-word { display: none; } }
   </style>
 </head>
 <body>
@@ -1643,8 +1654,7 @@
       </div>
       <span id="env-badge" class="clock-day-tag" title="実行環境" hidden></span>
       <div class="header-ctrl-group">
-        <button id="header-theme-btn" class="header-btn" type="button">THEME: DARK</button>
-        <button id="header-skin-btn" class="header-btn" type="button" hidden></button>
+        <button id="header-theme-btn" class="header-btn" type="button" aria-haspopup="true" aria-expanded="false" title="配色と明るさを選ぶ"><span class="theme-word">THEME:</span><span id="theme-current">LIGHT</span></button>
         <button id="config-trigger" class="debug-toggle-btn" type="button" title="CFG (設定)" aria-label="CFG (設定)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/><g fill="var(--solid, #000)"><circle cx="12" cy="12" r="4.8"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(45 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(90 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(135 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(180 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(225 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(270 12 12)"/><rect x="10.7" y="3.8" width="2.6" height="3.1" rx="0.6" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>CFG</span></button>
       </div>
     </div>
@@ -1680,6 +1690,16 @@
     </div>
     <div class="timeline" aria-hidden="true"><i id="timeline-now"></i></div>
   </footer>
+
+  <!-- THEME ボタンのメニュー: 配色 (COLOR) と明るさ (MODE) を選ぶ -->
+  <div id="theme-menu" role="group" aria-label="配色と明るさ" hidden>
+    <div class="theme-menu-row"><span>COLOR</span>
+      <button type="button" data-pick-skin="mono">MONO</button><button type="button" data-pick-skin="tokyo">TOKYO</button>
+    </div>
+    <div class="theme-menu-row"><span>MODE</span>
+      <button type="button" data-pick-theme="light">LIGHT</button><button type="button" data-pick-theme="dark">DARK</button><button type="button" data-pick-theme="auto">AUTO</button>
+    </div>
+  </div>
 
   <!-- Debug OS Window -->
   <div id="debug-window" class="os-floating-window">
@@ -3069,20 +3089,20 @@
 
       const SKINS = ['mono', 'tokyo'];
       let currentSkin = SKINS[0];
-      $('header-skin-btn').hidden = SKINS.length < 2;
+      /* ボタンには今の「配色 明るさ」を出し、メニューでは選んでいるものを塗る */
+      const showThemeChoice = () => {
+        $('theme-current').textContent = `${currentSkin} ${currentTheme}`.toUpperCase();
+        document.querySelectorAll('#theme-menu button').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.pickSkin ? b.dataset.pickSkin === currentSkin : b.dataset.pickTheme === currentTheme));
+        });
+      };
 
       const applySkin = (skin) => {
         currentSkin = SKINS.includes(skin) ? skin : SKINS[0];
         document.documentElement.dataset.skin = currentSkin;
-        $('header-skin-btn').textContent = `SKIN: ${currentSkin.toUpperCase()}`;
+        showThemeChoice();
         updateThemeColors(getNow()); // AUTO テーマの色はスキンごとに違う
       };
-
-      $('header-skin-btn').addEventListener('click', () => {
-        applySkin(SKINS[(SKINS.indexOf(currentSkin) + 1) % SKINS.length]);
-        localStorage.setItem('cb_skin', currentSkin);
-        updateUrlParams();
-      });
 
       const syncStateFromUrl = () => {
         const params = new URLSearchParams(window.location.search);
@@ -3164,11 +3184,10 @@
 
       /* ========== テーマ ========== */
       const THEMES = ['light', 'dark', 'auto'];
-      const nextTheme = () => THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
       const applyTheme = (theme, updateUrl = true) => {
         currentTheme = theme;
         updateThemeColors(getNow());
-        headerThemeBtn.textContent = `THEME: ${theme.toUpperCase()}`;
+        showThemeChoice();
         if (updateUrl) {
           localStorage.setItem('cb_theme', theme);
           updateUrlParams();
@@ -4734,8 +4753,28 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         render();
       });
 
+      const themeMenu = $('theme-menu');
+      const setThemeMenu = (open) => {
+        themeMenu.hidden = !open;
+        headerThemeBtn.setAttribute('aria-expanded', String(open));
+        if (!open) return;
+        const r = headerThemeBtn.getBoundingClientRect();
+        themeMenu.style.top = `${r.bottom + 6}px`;
+        themeMenu.style.left = `${Math.max(8, Math.min(r.left, document.documentElement.clientWidth - themeMenu.offsetWidth - 8))}px`;
+      };
+      themeMenu.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.pickTheme) { applyTheme(btn.dataset.pickTheme, true); return; }
+        applySkin(btn.dataset.pickSkin);
+        localStorage.setItem('cb_skin', currentSkin);
+        updateUrlParams();
+      });
+      document.addEventListener('pointerdown', (e) => { if (!themeMenu.hidden && !themeMenu.contains(e.target) && !headerThemeBtn.contains(e.target)) setThemeMenu(false); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !themeMenu.hidden) { setThemeMenu(false); headerThemeBtn.focus(); } });
+      window.addEventListener('resize', () => setThemeMenu(false));
       headerThemeBtn.addEventListener('click', () => {
-        applyTheme(nextTheme(), true);
+        setThemeMenu(themeMenu.hidden);
       });
 
       window.addEventListener('popstate', () => {
