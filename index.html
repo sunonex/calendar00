@@ -12,7 +12,7 @@
   <!-- PWA の manifest は、公開先の URL に合わせて JS で作る -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Michroma&display=swap" rel="stylesheet">
   <style>
     /* 当日セルの浮かび上がり量。em のままだと、使う場所 (文字が小さい VOID の帯など) の文字サイズで値が変わってずれるので、
        <length> として登録し、セルの上で px に確定させる (CFG の --today-float-offset を元に、セルごとに計算する) */
@@ -1540,12 +1540,10 @@
 
     /* ----- 英字の見出しは Michroma にそろえる (数字の値・日付・本文は JetBrains Mono のまま)。
        Michroma は太字がなく横幅を取るので、太さは作らせず字間を詰める ----- */
-    /* 数字はどこでも JetBrains Mono にそろえる。Michroma は A-Z / a-z と空白だけを受け持たせる (数字と記号は次の JetBrains Mono になる) */
-    @font-face { font-family: 'Michroma Alpha'; font-display: swap; src: url(https://fonts.gstatic.com/s/michroma/v21/PN_zRfy9qWD8fEagAPg9pTk.woff2) format('woff2'); unicode-range: U+0020, U+0041-005A, U+0061-007A; }
-    :root { --font-label: 'Michroma Alpha', 'JetBrains Mono', monospace; }
+    :root { --font-label: 'Michroma', 'JetBrains Mono', monospace; }
     :root[data-skin] :is(.gauge-header, .tac-window-header, .matrix-th, .os-win-header, .today-window-tab, .today-next,
-      .screen-top-taskbar .taskbar-left, .screen-top-taskbar .header-btn, .target-date, #config-trigger) { font-family: var(--font-label); font-synthesis-weight: none; letter-spacing: 0 !important; font-weight: 400; }
-    :root[data-skin] :is(.tac-window-header, .gauge-header) * { font-family: inherit; letter-spacing: 0; font-weight: 400; }
+      .screen-top-taskbar .taskbar-left, .screen-top-taskbar .header-btn, .target-date, #config-trigger) { font-family: var(--font-label); font-synthesis-weight: none; letter-spacing: 0 !important; }
+    :root[data-skin] :is(.tac-window-header, .gauge-header) * { font-family: inherit; letter-spacing: 0; }
 
     /* Michroma は横幅を取るので、狭いときは配置と表記を変える (文字は --fs-min より小さくしない) */
     .mini-cal { container-type: inline-size; }
@@ -1567,7 +1565,7 @@
       .header-nav .header-btn:is(#prev-btn, #next-btn) { flex: 0 0 28px; }
       .header-nav .target-date { font-size: 1rem; }
       .screen-top-taskbar .taskbar-left { gap: 3px; }
-      :root[data-skin] .screen-top-taskbar .taskbar-left .header-btn { padding: 0; }
+      :root[data-skin] .screen-top-taskbar .taskbar-left .header-btn { padding: 0 2px; }
     }
   </style>
 </head>
