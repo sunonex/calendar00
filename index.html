@@ -741,11 +741,11 @@
 
     /* 前月・翌月は読める大きさを確保する */
     :root[data-skin] .side-windows-column { min-width: 260px; }
-    :root[data-skin] .side-windows-column .matrix-cell { padding: 1px 3px; align-items: center; justify-content: center; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell { padding: 1px 3px; align-items: center; justify-content: center; }
     :root[data-skin] .side-windows-column .matrix-cell .day-num { font-size: min(calc(var(--sub-cell-day-font-size) * 1.3), 58cqi); font-weight: 500 !important; }
-    :root[data-skin] .side-windows-column .matrix-th { font-size: var(--fs-min); letter-spacing: 0; }
-    :root[data-skin] .side-windows-column .tac-window-header { font-size: 0.95rem; }
-    :root[data-skin] .side-windows-column .win-meta { font-size: var(--fs-min); }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-th { font-size: var(--fs-min); letter-spacing: 0; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .tac-window-header { font-size: 0.95rem; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .win-meta { font-size: var(--fs-min); }
     :root[data-skin] .side-windows-column .event-list { font-size: var(--fs-min); }
     :root[data-skin] .side-windows-column .moon-svg-pip { width: 13px; height: 13px; top: 0; right: 0; bottom: auto; filter: drop-shadow(0 0 1px var(--ink)); }
     @media (max-width: 700px), (max-height: 500px) {
@@ -868,8 +868,8 @@
     :root[data-skin][data-theme="dark"] { --num-main: #c9cbce; --num-sub: #8b8e92; }
     :root[data-skin] .main-calendar-matrix .matrix-cell:not(.is-today) .day-num,
     :root[data-skin] .year-month-window .matrix-cell:not(.is-today) .day-num { color: var(--num-main) !important; }
-    :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
-    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 400 !important; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; font-weight: 400 !important; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; font-weight: 400 !important; }
 
     /* iPad などの縦向き: 横並びだと左右に潰れるので、前月・翌月をメインの下に回す */
     @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
@@ -890,16 +890,20 @@
     .moon-vision > div, .moon-vision > dl { position: relative; z-index: 1; text-shadow: 0 0 8px #050812, 0 0 4px #050812; }
 
     /* 横の列はサブ: 罫線と塗りをやめ、黒は月名のタブと細線1本だけにする */
-    :root[data-skin] .side-windows-column .tac-window-header { background: color-mix(in srgb, var(--ink) 85%, var(--pane)); color: var(--pane); padding: 0 8px 0 0; align-items: stretch; }
-    :root[data-skin] .side-windows-column .tac-window-header > div:first-child { background: var(--pane); color: var(--ink); padding: 3px 12px 2px 8px; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%); }
-    :root[data-skin] .side-windows-column .tac-window-header .win-meta { align-self: center; color: var(--pane); opacity: 1; }
-    :root[data-skin] .side-windows-column .sub-calendar-matrix { gap: 0; background: var(--pane); border: 0; }
-    :root[data-skin] .side-windows-column .matrix-th { background: var(--pane) !important; color: var(--dim) !important; border: 0; font-weight: 400 !important; }
-    :root[data-skin] .side-windows-column .matrix-th.weekend { opacity: 0.6; }
-    :root[data-skin] .side-windows-column .matrix-cell { border: 0; }
-    :root[data-skin] .side-windows-column .matrix-cell:not(.is-today) { background: var(--pane) !important; }
-    :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { text-decoration: underline; text-underline-offset: 3px; }
-    :root[data-skin] .side-windows-column .matrix-cell.other-month { opacity: 0.3; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .tac-window-header { background: color-mix(in srgb, var(--ink) 85%, var(--pane)); color: var(--pane); padding: 0 8px 0 0; align-items: stretch; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .tac-window-header > div:first-child { background: var(--pane); color: var(--ink); padding: 3px 12px 2px 8px; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%); }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .tac-window-header .win-meta { align-self: center; color: var(--pane); opacity: 1; }
+    :root[data-skin] :is(:is(.side-windows-column, .year-grid-view), .year-grid-view) :is(.sub-calendar-matrix, .calendar-matrix) { gap: 0; background: var(--pane); border: 0; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-th { background: var(--pane) !important; color: var(--dim) !important; border: 0; font-weight: 400 !important; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-th.weekend { opacity: 0.6; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell { border: 0; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell:not(.is-today) { background: var(--pane) !important; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell.is-holiday:not(.is-today) .day-num { text-decoration: underline; text-underline-offset: 3px; }
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .matrix-cell.other-month { opacity: 0.3; }
+
+    /* 年表示も横のカレンダーと同じ見た目にする。月の印は日付の真下 */
+    :root[data-skin] .year-grid-view .calendar-matrix { padding-bottom: 4px; }
+    :root[data-skin] .year-grid-view .moon-svg-pip { width: 8px; height: 8px; top: auto; right: auto; bottom: 1px; left: 50%; translate: -50% 0; }
 
     /* 横の列の月は、縦に引き伸ばさず正方形に近いマスにまとめる。余った高さは EVENT LOG が使う。
        月の印は、どの日のものかわかるように日付の真下に置く。
@@ -912,7 +916,7 @@
     }
 
     /* 白いタブは罫線で囲まない (縁はウィンドウの影で出す) */
-    :root[data-skin] .side-windows-column .tac-window-header,
+    :root[data-skin] :is(.side-windows-column, .year-grid-view) .tac-window-header,
     :root[data-skin] .main-window-column .tac-window-header { border: 0; }
 
     /* メインも横の列と同じ形: 白い面、月名の黒い斜めタブ、細線 */
@@ -1537,10 +1541,10 @@
     .today-window-plot { position: relative; flex: 1; min-height: 0; }
     .today-window-plot > .weather-sky { z-index: 1; opacity: 0.5; } /* セルと同じく、太陽の軌跡より目立たないよう薄くする */
     /* ダークではタイトルバーを白く反転させず、暗いグレーにする */
-    :root[data-skin][data-theme="dark"] .side-windows-column .tac-window-header,
+    :root[data-skin][data-theme="dark"] :is(.side-windows-column, .year-grid-view) .tac-window-header,
     :root[data-skin][data-theme="dark"] .main-window-column .tac-window-header,
     :root[data-theme="dark"] .today-window-bar { background: var(--bar); color: var(--ink); }
-    :root[data-skin][data-theme="dark"] .side-windows-column .tac-window-header .win-meta { color: var(--ink); }
+    :root[data-skin][data-theme="dark"] :is(.side-windows-column, .year-grid-view) .tac-window-header .win-meta { color: var(--ink); }
     :root[data-skin][data-theme="dark"][data-off-period] .main-window-column .tac-window-header { background: var(--hair); }
     /* 4Kなど大きな画面: 横幅の上限を外し、日付は画面の高さに合わせて大きくする */
     @media (min-width: 1801px) and (min-height: 1101px) {
