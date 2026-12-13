@@ -1030,6 +1030,8 @@
     .today-window-work { position: absolute; top: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 3px; font-size: var(--fs-min); color: var(--dim); white-space: nowrap; pointer-events: none;
       background: color-mix(in srgb, var(--ink) 5%, transparent); border-top: 2px solid color-mix(in srgb, var(--ink) 45%, transparent); }
     .today-window-work span:nth-child(2) { letter-spacing: 2px; font-weight: 600; color: var(--ink); }
+    /* 勤務時間の帯の文字 (09:00 WORK 18:00) がある図では、夏至のラベルをその行より下げる */
+    .win-cell-ov:has(.today-window-work) .day-sol.is-summer { top: max(var(--peak), 50px) !important; }
     .today-window-moon { position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-min); color: var(--dim); white-space: nowrap; }
     .today-window-moon .moon-icon { width: 48px; height: 48px; }
     .today-window-month { font-size: 0.45em; font-weight: 400; letter-spacing: 3px; margin-left: 10px; white-space: nowrap; }
@@ -2556,7 +2558,7 @@
         const yy = getNow().getFullYear();
         const sol = !detail ? '' : [[new Date(yy, 5, 21), '夏至'], [new Date(yy, 11, 22), '冬至']].map(([d, t]) => {
           const c = getSolarCurve(d);
-          return `<span class="day-sol" style="left:${c.noonPct.toFixed(1)}%;top:${c.peakY.toFixed(1)}%">${t}</span>`;
+          return `<span class="day-sol${d.getMonth() === 5 ? ' is-summer' : ''}" style="left:${c.noonPct.toFixed(1)}%;top:${c.peakY.toFixed(1)}%;--peak:${c.peakY.toFixed(1)}%">${t}</span>`;
         }).join('');
         return `<div class="sun-labels">` + ['00', '06', '12', '18', '24'].map((h, i) => `<span class="day-hour${i === 0 ? ' is-first' : i === 4 ? ' is-last' : ''}" style="left:${i * 25}%;top:${SOLAR_HORIZON_Y}%">${h}</span>`).join('') + sol
           + '</div>';
