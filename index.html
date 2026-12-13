@@ -902,6 +902,16 @@
     :root[data-skin] .side-windows-column .matrix-cell.is-holiday:not(.is-today) .day-num { text-decoration: underline; text-underline-offset: 3px; }
     :root[data-skin] .side-windows-column .matrix-cell.other-month { opacity: 0.3; }
 
+    /* 横の列の月は、縦に引き伸ばさず正方形に近いマスにまとめる。余った高さは EVENT LOG が使う。
+       月の印は、どの日のものかわかるように日付の真下に置く。
+       低い画面はマスに余裕がないので対象外 */
+    @media (min-width: 1101px) and (min-height: 901px) {
+      :root[data-skin] .side-windows-column .tac-window { flex: 0 0 auto; }
+      :root[data-skin] .side-windows-column .sub-calendar-matrix { grid-template-rows: 24px repeat(6, 4.2vh); padding-bottom: 4px; }
+      :root[data-skin] .side-windows-column .event-window { flex: 1 1 0; max-height: none; }
+      :root[data-skin] .side-windows-column .moon-svg-pip { width: 9px; height: 9px; top: auto; right: auto; bottom: 2px; left: 50%; translate: -50% 0; }
+    }
+
     /* 白いタブは罫線で囲まない (縁はウィンドウの影で出す) */
     :root[data-skin] .side-windows-column .tac-window-header,
     :root[data-skin] .main-window-column .tac-window-header { border: 0; }
