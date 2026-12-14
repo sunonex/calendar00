@@ -62,15 +62,3 @@ Gemini でサンプルを作り、Claude Code で作り込んでいます。
 - [holidays-jp API](https://holidays-jp.github.io/)(祝日データ。取得後はブラウザに保存し、開いたままでも1日1回取り直す。取得に失敗している間は、ヘッダー左の印とファビコンが赤くなり、ゆっくり灯っては消える。EVENT LOG にも赤字で出る)
 
 月の満ち欠けと太陽の計算は、ファイル内で行っています。
-
-## カスタマイズ
-
-`index.html` 内の次の箇所を書き換えます。
-
-| 変えたいもの | 場所 |
-| --- | --- |
-| 観測地点の初期値 | `DEFAULT_OBSERVER`(緯度・経度) |
-| 年度の開始月 | `FISCAL_START_MONTH` |
-| `AUTO` テーマの色と変化の時間 | `AUTO_COLORS`、`TWILIGHT_MS` |
-| 勤務時間の初期値 | `DEFAULT_WORK_HOURS` |
-| テーマの追加 | `:root[data-skin="..."]` の CSS ブロックと `SKINS` |
