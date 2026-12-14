@@ -1181,13 +1181,10 @@
     body.debug-active #dbg-band .dbg-band-tag, #wx-band.is-on .wx-band-tag { color: #fff; }
     #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - var(--band-tag))); }
     body.debug-active #dbg-band { transform: translateX(0); }
-    /* デバッグ中は、帯の背景にログを薄く流す。同じ16行を2回並べ、半分まで送って頭に戻る */
+    /* デバッグ中は、帯の背景に実際のログを薄く流す (下詰め。新しい行が下から押し上げる) */
     #dbg-band .dbg-band-log { position: absolute; top: 0; bottom: 0; left: var(--band-tag); right: 0; overflow: hidden; opacity: 0; pointer-events: none; }
-    #dbg-band .dbg-band-log span { display: block; padding: 0 8px; white-space: pre; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 14px; }
-    body.debug-active #dbg-band .dbg-band-log { opacity: 0.3; }
-    body.debug-active #dbg-band .dbg-band-log span { animation: dbgFlow 18s linear infinite; }
-    @keyframes dbgFlow { to { transform: translateY(-50%); } }
-    @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-log span { animation: none; } }
+    #dbg-band .dbg-band-log span { position: absolute; left: 0; bottom: 0; padding: 0 8px; white-space: pre; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 14px; }
+    body.debug-active #dbg-band .dbg-band-log { opacity: 0.35; }
     #dbg-band .dbg-band-text { position: relative; font-family: var(--font-label); font-synthesis-weight: none; font-size: 1.2rem; letter-spacing: 1px; white-space: nowrap; }
     body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
@@ -1919,16 +1916,22 @@
       const systemLogs = [];
 
       /* ========== ログ ========== */
+      // 帯の背景に流す行。細かい出来事はここだけに入れ、DEBUG ウィンドウの LOGS は埋めない
+      const traceLines = [];
+      const trace = (msg) => {
+        traceLines.push(`${new Date().toTimeString().slice(0, 8)} ${msg}`);
+        if (traceLines.length > 16) traceLines.shift();
+        const flow = document.getElementById('dbg-flow');
+        if (!flow) return;
+        flow.textContent = traceLines.join('\n');
+        if (flow.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) flow.animate([{ transform: 'translateY(14px)' }, { transform: 'none' }], 250);
+      };
+
       const logMessage = (msg) => {
         const timeStr = new Date().toTimeString().split(' ')[0];
         systemLogs.push(`[${timeStr}] ${msg}`);
         if (systemLogs.length > 50) systemLogs.shift();
-        const flow = $('dbg-flow');
-        if (flow) {
-          let lines = systemLogs.slice(-16);
-          while (lines.length < 16) lines = lines.concat(lines).slice(0, 16); // ログが少ないうちは繰り返して埋める
-          flow.textContent = lines.concat(lines).join('\n');
-        }
+        trace(msg);
         const logArea = $('dbg-logs');
         if (logArea) {
           logArea.value = systemLogs.join('\n');
@@ -1937,6 +1940,37 @@
       };
 
       const $ = (id) => document.getElementById(id);
+
+      // 通信。クエリには緯度経度が入るので出さない
+      if (window.PerformanceObserver) {
+        new PerformanceObserver((list) => list.getEntries().forEach((e) => {
+          if (!/^https?:/.test(e.name)) return;
+          const u = new URL(e.name);
+          trace(`GET ${u.host.replace(/^(api|fonts)\./, '$1.')}${u.pathname.slice(0, 16)} ${Math.round(e.duration)}ms`);
+        })).observe({ type: 'resource', buffered: true });
+      }
+      window.addEventListener('error', (e) => trace(`ERROR ${e.message}`));
+      window.addEventListener('unhandledrejection', (e) => trace(`REJECT ${e.reason && e.reason.message || e.reason}`));
+      document.addEventListener('click', (e) => { const t = e.target.closest('[id]') || e.target; trace(`click ${t.id ? '#' + t.id : t.tagName.toLowerCase()}`); }, true);
+      let resizeTimer = null;
+      window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => trace(`resize ${innerWidth}x${innerHeight}`), 300); });
+      window.addEventListener('online', () => trace('network online'));
+      window.addEventListener('offline', () => trace('network offline'));
+      document.addEventListener('visibilitychange', () => trace(`visibility ${document.visibilityState}`));
+      trace(`boot ${innerWidth}x${innerHeight} @${devicePixelRatio}x`);
+      // デバッグ中だけ、2秒ごとに 0.5 秒間の描画回数を数える
+      setInterval(() => {
+        if (!document.body.classList.contains('debug-active') || document.hidden) return;
+        const start = performance.now();
+        let frames = 0;
+        const count = (now) => {
+          frames += 1;
+          if (now - start < 500) { requestAnimationFrame(count); return; }
+          const heap = performance.memory ? ` heap ${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)}MB` : '';
+          trace(`fps ${Math.round(frames * 1000 / (now - start))} dom ${document.getElementsByTagName('*').length}${heap}`);
+        };
+        requestAnimationFrame(count);
+      }, 2000);
 
       const liveDateTimeEl = $('live-date-time');
       const liveDayEl = $('live-day');
@@ -3311,7 +3345,7 @@
       let wxTimer = null;
       const fetchWeather = async (force = false) => {
         const key = wxKeyOf();
-        if (!force && wxStore && wxStore.key === key && Date.now() - wxStore.fetched < WX_TTL) return;
+        if (!force && wxStore && wxStore.key === key && Date.now() - wxStore.fetched < WX_TTL) { trace(`weather cache ${Math.round((Date.now() - wxStore.fetched) / 60000)}min old`); return; }
         const [lat, lon] = key.split(',');
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day,precipitation,wind_gusts_10m&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,snow_depth&forecast_days=2&timezone=auto&wind_speed_unit=ms`;
         try {
@@ -4555,6 +4589,8 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       };
 
       const render = () => {
+        const renderStart = performance.now();
+        queueMicrotask(() => trace(`render ${(performance.now() - renderStart).toFixed(1)}ms`)); // 描画を終えたあとに時間を記録する
         if (viewMode === 'MONTH') {
           renderMonthView();
         } else {
