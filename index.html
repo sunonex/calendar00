@@ -1188,6 +1188,12 @@
     /* 天気が取れているあいだは、先端だけを右端に出す (OFF)。クリックで伸びて、天気の演出が始まる (ON) */
     #wx-band.is-tip { transform: translateX(calc(100% - var(--band-tag))); pointer-events: auto; cursor: pointer; }
     #wx-band.is-on { transform: translateX(0); }
+    /* 天気の帯は、ヘッダーのタブを縦にした形にする (細い線、内側の角を丸く、ホバーで少し伸びる) */
+    #wx-band { border: 1px solid #5a5a5a; border-right: 0; border-radius: 9px 0 0 9px; }
+    #wx-band .wx-band-tag { border-radius: 8px 0 0 8px; color: #fff; transition: width 0.12s; }
+    #wx-band.is-tip:is(:hover, :focus-visible) { border-color: #bbb; }
+    #wx-band.is-tip:not(.is-on):is(:hover, :focus-visible) { transform: translateX(calc(100% - var(--band-tag) - 6px)); }
+    #wx-band.is-tip:not(.is-on):is(:hover, :focus-visible) .wx-band-tag { width: calc(var(--band-tag) + 6px); }
     #wx-band .wx-band-icon { grid-row: 1 / 3; } #wx-band .wx-band-note { grid-column: 2 / 4; }
     #wx-band .wx-band-icon svg { display: block; width: 30px; height: 30px; }
     #wx-band .wx-band-temp { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.5px; }
