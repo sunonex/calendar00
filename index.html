@@ -1181,7 +1181,7 @@
     body.debug-active #dbg-band .dbg-band-tag, #wx-band.is-on .wx-band-tag { color: #fff; }
     #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - var(--band-tag))); }
     body.debug-active #dbg-band { transform: translateX(0); }
-    #dbg-band .dbg-band-text { font-size: 1.7rem; font-weight: 700; letter-spacing: 4px; white-space: nowrap; }
+    #dbg-band .dbg-band-text { font-family: var(--font-label); font-synthesis-weight: none; font-size: 1.2rem; letter-spacing: 1px; white-space: nowrap; }
     body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
     #wx-band { bottom: calc(44px + var(--band-h) + 6px); display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; row-gap: 0; align-content: center; pointer-events: none; transform: translateX(105%); }
