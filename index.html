@@ -44,7 +44,7 @@
       --side-column-width: 19%;
       --cell-day-font-size: 1.5rem;
       --sub-cell-day-font-size: var(--fs-min);
-      --year-cell-day-font-size: var(--fs-min);
+      --year-cell-day-font-size: 1.3rem;
       --cell-day-font-weight: 300;
     }
 
@@ -839,7 +839,7 @@
     /* ===== 小さいカレンダー: 横の列・年表示・当日ウィンドウで共通の部品 (.mini-cal) =====
        見た目はここだけで決める。置き場所ごとに変えるのは --mc-* (行の高さ・数字と月の印の大きさ) だけ */
     .side-windows-column { --mc-num: min(calc(var(--sub-cell-day-font-size) * 1.3), 58cqi); }
-    .year-grid-view { --mc-num: min(var(--year-cell-day-font-size), 52cqi); --mc-pip: 8px; }
+    .year-grid-view { --mc-num: min(var(--year-cell-day-font-size), 52cqi, max(var(--fs-min), 1.9vh)); --mc-pip: 8px; }
     .win-minical { --mc-head: 26px; --mc-num: 1.5rem; }
     @media (max-height: 900px) { .side-windows-column { --mc-pip: 5px; } }
     .mini-cal { display: flex; flex-direction: column; min-height: 0; }
@@ -2059,7 +2059,7 @@
         ['sideWidth', 'SIDE_COLUMN_WIDTH (%)', '--side-column-width', 15, 40, 0.5, 19, '%'],
         ['dayFont', 'MAIN_CELL_FONT_SIZE', '--cell-day-font-size', 1, 3.5, 0.1, 1.5, 'rem', 1],
         ['subFont', 'SUB_CELL_FONT_SIZE', '--sub-cell-day-font-size', 0.6, 2, 0.05, 0.65, 'rem', 2],
-        ['yearFont', 'YEAR_CELL_FONT_SIZE', '--year-cell-day-font-size', 0.5, 1.5, 0.05, 0.85, 'rem', 2],
+        ['yearFont', 'YEAR_CELL_FONT_SIZE', '--year-cell-day-font-size', 0.5, 2, 0.05, 1.3, 'rem', 2],
         ['fontWeight', 'CELL_DAY_FONT_WEIGHT', '--cell-day-font-weight', 100, 900, 100, 300, ''],
         ['headerScale', 'HEADER_HEIGHT', '--header-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
         ['telemetryScale', 'TELEMETRY_HEIGHT', '--telemetry-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
