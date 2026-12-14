@@ -3324,8 +3324,11 @@
           if (kind === 'rain') rainLv = forced === 'heavyrain' ? 3 : 2;
           if (kind === 'snow') snowLevel = forced === 'heavysnow' ? 4 : 2;
           const hour = getNow().getHours();
-          const temp = forced === 'heavysnow' ? -2 : kind === 'snow' ? 1 : 18; // 作り物の気温。雪は天気に合う値にする
-          data = { temp, code: WX_CODE[kind], isDay: hour >= 6 && hour < 18 ? 1 : 0, mm: isWetKind(kind) ? 1 : 0, hours: [] };
+          // 作り物の気温: その月の東京の平年値を、天気で少し上下させる。雪と桜は月によらず固定
+          const temp = forced === 'heavysnow' ? -2 : forced === 'snow' ? 1 : forced === 'sakura' ? 16
+            : [5, 6, 9, 14, 19, 22, 26, 27, 23, 18, 13, 8][getNow().getMonth()] + ({ clear: 2, partly: 1, fog: -1, drizzle: -1, rain: -2, heavyrain: -2, hail: -3, windy: -1 }[forced] || 0);
+          const gust = forced === 'storm' ? 28 : forced === 'windy' ? 22 : 0; // 突風 (m/s)。風の演出の段階 (20 以上で暴風) に合わせる
+          data = { temp, code: WX_CODE[kind], isDay: hour >= 6 && hour < 18 ? 1 : 0, mm: isWetKind(kind) ? 1 : 0, gust, hours: [] };
           const base = Math.floor(now / 3600000) * 3600000;
           for (let i = 0; i < 24; i++) {
             const wet = isWetKind(kind) ? i < 2 : i >= 3 && i < 6;
