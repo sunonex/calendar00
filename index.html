@@ -3324,11 +3324,12 @@
           if (kind === 'rain') rainLv = forced === 'heavyrain' ? 3 : 2;
           if (kind === 'snow') snowLevel = forced === 'heavysnow' ? 4 : 2;
           const hour = getNow().getHours();
-          data = { temp: 18, code: WX_CODE[kind], isDay: hour >= 6 && hour < 18 ? 1 : 0, mm: isWetKind(kind) ? 1 : 0, hours: [] };
+          const temp = forced === 'heavysnow' ? -2 : kind === 'snow' ? 1 : 18; // 作り物の気温。雪は天気に合う値にする
+          data = { temp, code: WX_CODE[kind], isDay: hour >= 6 && hour < 18 ? 1 : 0, mm: isWetKind(kind) ? 1 : 0, hours: [] };
           const base = Math.floor(now / 3600000) * 3600000;
           for (let i = 0; i < 24; i++) {
             const wet = isWetKind(kind) ? i < 2 : i >= 3 && i < 6;
-            data.hours.push({ t: base + i * 3600000, code: wet ? WX_CODE[isWetKind(kind) ? kind : 'rain'] : WX_CODE[isWetKind(kind) ? 'cloudy' : kind], mm: wet ? 1 : 0, pop: wet ? 80 : 10, temp: 18 });
+            data.hours.push({ t: base + i * 3600000, code: wet ? WX_CODE[isWetKind(kind) ? kind : 'rain'] : WX_CODE[isWetKind(kind) ? 'cloudy' : kind], mm: wet ? 1 : 0, pop: wet ? 80 : 10, temp });
           }
         } else {
           if (!wxStore || wxStore.key !== wxKeyOf() || Date.now() - wxStore.fetched > WX_STALE) return null;
