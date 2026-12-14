@@ -1173,7 +1173,7 @@
     .win-cell .wx-cname { display: block; } /* 当日ウィンドウの当日セルの夜空にも、星座名・惑星名・月の名前を出す */
     /* 天気オーバーレイ中: 画面右端から出る黒い帯に、天気の情報を出す */
     /* 右端の帯 (天気・デバッグ): 長さをそろえ、下がデバッグ、その上が天気。どちらも先端だけを出し、クリックで伸びる */
-    :root { --band-w: 300px; --band-h: 112px; --band-tag: 32px; } /* 帯の高さと幅は、縦書きのラベル (WEATHER) が --fs-min で入る寸法 */
+    :root { --band-w: 300px; --band-h: 132px; --band-tag: 32px; } /* 帯の高さと幅は、縦書きのラベル (WEATHER) が --fs-min で入る寸法 */
     /* 2 本の帯に共通の見た目。位置・中の並び・出し入れだけを、それぞれで指定する */
     #dbg-band, #wx-band { position: fixed; right: 0; z-index: 56; width: var(--band-w); height: var(--band-h); box-sizing: border-box; align-items: center; padding: 0 40px 0 50px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px); color: #fff; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
     :root:not([data-theme="dark"]) :is(#dbg-band, #wx-band) { background: rgba(0, 0, 0, 0.72); } /* ライトは下の白が透けて文字が沈むので濃くする */
