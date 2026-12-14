@@ -1181,7 +1181,14 @@
     body.debug-active #dbg-band .dbg-band-tag, #wx-band.is-on .wx-band-tag { color: #fff; }
     #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - var(--band-tag))); }
     body.debug-active #dbg-band { transform: translateX(0); }
-    #dbg-band .dbg-band-text { font-family: var(--font-label); font-synthesis-weight: none; font-size: 1.2rem; letter-spacing: 1px; white-space: nowrap; }
+    /* デバッグ中は、帯の背景にログを薄く流す。同じ16行を2回並べ、半分まで送って頭に戻る */
+    #dbg-band .dbg-band-log { position: absolute; top: 0; bottom: 0; left: var(--band-tag); right: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    #dbg-band .dbg-band-log span { display: block; padding: 0 8px; white-space: pre; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 14px; }
+    body.debug-active #dbg-band .dbg-band-log { opacity: 0.3; }
+    body.debug-active #dbg-band .dbg-band-log span { animation: dbgFlow 18s linear infinite; }
+    @keyframes dbgFlow { to { transform: translateY(-50%); } }
+    @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-log span { animation: none; } }
+    #dbg-band .dbg-band-text { position: relative; font-family: var(--font-label); font-synthesis-weight: none; font-size: 1.2rem; letter-spacing: 1px; white-space: nowrap; }
     body.debug-active #dbg-band .dbg-band-text { animation: voidBlink 3.2s infinite ease-in-out; }
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
     #wx-band { bottom: calc(44px + var(--band-h) + 6px); display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; row-gap: 0; align-content: center; pointer-events: none; transform: translateX(105%); }
@@ -1642,7 +1649,7 @@
 </head>
 <body>
   <div id="wx-overlay" aria-hidden="true"></div>
-  <div id="dbg-band" role="button" tabindex="0" title="クリックでデバッグモードを ON / OFF"><span class="dbg-band-tag">DEBUG</span><span class="dbg-band-text">DEBUG MODE</span></div>
+  <div id="dbg-band" role="button" tabindex="0" title="クリックでデバッグモードを ON / OFF"><span class="dbg-band-tag">DEBUG</span><span class="dbg-band-log" aria-hidden="true"><span id="dbg-flow"></span></span><span class="dbg-band-text">DEBUG MODE</span></div>
   <div id="wx-band" role="button" tabindex="0" title="クリックで天気の演出 (カレンダーへの重ね表示) を ON / OFF"><span class="wx-band-tag">WEATHER</span><div class="wx-band-pile"></div><i class="wx-band-cap"></i><div class="wx-band-manbox"></div><span class="wx-band-icon"></span><span class="wx-band-label"></span><span class="wx-band-temp"></span><span class="wx-band-note"></span></div>
 
   <svg id="moon-defs" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -1916,6 +1923,12 @@
         const timeStr = new Date().toTimeString().split(' ')[0];
         systemLogs.push(`[${timeStr}] ${msg}`);
         if (systemLogs.length > 50) systemLogs.shift();
+        const flow = $('dbg-flow');
+        if (flow) {
+          let lines = systemLogs.slice(-16);
+          while (lines.length < 16) lines = lines.concat(lines).slice(0, 16); // ログが少ないうちは繰り返して埋める
+          flow.textContent = lines.concat(lines).join('\n');
+        }
         const logArea = $('dbg-logs');
         if (logArea) {
           logArea.value = systemLogs.join('\n');
