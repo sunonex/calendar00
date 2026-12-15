@@ -6,7 +6,7 @@
   <!-- CSP: 読み込み先を、自身・Google Fonts・holidays-jp API・data: (favicon と manifest) だけに絞る。
        スクリプトとスタイルはファイル内にあるため 'unsafe-inline' が要る。frame-ancestors は meta では効かない -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; manifest-src data:; connect-src https://holidays-jp.github.io https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>CB TACTICAL TERMINAL</title>
+  <title>CB-CALENDAR 00</title>
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
   <!-- PWA の manifest は、公開先の URL に合わせて JS で作る -->
@@ -3158,7 +3158,7 @@
         liveDateTimeEl.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`; // 秒は拡大ウィンドウの中だけに出す
         liveDayEl.textContent = day;
 
-        document.title = `${ENV_LABEL ? `[${ENV_LABEL}] ` : ''}${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB TACTICAL`;
+        document.title = `${ENV_LABEL ? `[${ENV_LABEL}] ` : ''}${yyyy}.${mm}.${dd} (${day}) ${hh}:${min} | CB-CALENDAR 00`;
 
         updateTelemetryMetrics(now);
         updateThemeColors(now);
