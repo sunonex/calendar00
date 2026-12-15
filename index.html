@@ -34,18 +34,18 @@
       --solar-disc: #fff; /* 中心は白 (ダークは文字色のまま) */
 
       /* 動的レイアウト・サイズ制御用変数 */
-      --viewport-width-vw: 96vw;
-      --viewport-max-width: 1800px;
-      --header-height-multiplier: 1.0;
-      --telemetry-height-multiplier: 1.0;
-      --footer-height-multiplier: 1.0;
-      --today-float-offset: 0.45em;
+      --today-float-offset: 0.8em;
       --today-scale: 1.2;
       --side-column-width: 19%;
-      --cell-day-font-size: 1.5rem;
-      --sub-cell-day-font-size: var(--fs-min);
-      --year-cell-day-font-size: 1.3rem;
-      --cell-day-font-weight: 300;
+      /* 日付の大きさは画面の高さに合わせて変わる (上限は大きい画面での値、下限は 13インチ級の小さい画面での値)。
+         設定画面のスライダーは、この値にかける倍率 (1 が標準) */
+      --day-font-scale: 1;
+      --sub-font-scale: 1;
+      --year-font-scale: 1;
+      --cell-day-font-size: calc(clamp(1.6rem, 4.5vh, 3rem) * var(--day-font-scale));
+      --sub-cell-day-font-size: calc(clamp(0.75rem, 1.5vh, 1.1rem) * var(--sub-font-scale));
+      --year-cell-day-font-size: calc(clamp(0.95rem, 2.4vh, 1.5rem) * var(--year-font-scale));
+      --cell-day-font-weight: 100;
     }
 
     [data-theme="dark"] {
@@ -146,7 +146,6 @@
 
     /* 2. TELEMETRY PANEL */
     .chrono-telemetry-panel {
-      max-width: var(--viewport-max-width);
       margin: 0 auto 14px auto;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -162,7 +161,7 @@
     }
 
     .telemetry-card {
-      padding: calc(12px * var(--telemetry-height-multiplier)) 16px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -201,7 +200,6 @@
 
     /* 4. TACTICAL VIEWPORT */
     .tactical-viewport {
-      max-width: var(--viewport-max-width);
       margin: 0 auto 32px auto;
       flex: 1;
       min-height: 0;
@@ -514,7 +512,7 @@
     .taskbar-left { padding-left: 32px; }
     .taskbar-clock-section { padding-right: 32px; }
     .screen-bottom-taskbar { padding-left: 32px; padding-right: 32px; }
-    .chrono-telemetry-panel, .tactical-viewport { width: min(var(--viewport-width-vw), 100% - 96px); }
+    .chrono-telemetry-panel, .tactical-viewport { width: calc(100% - 32px); }
     @media (max-width: 700px), (max-height: 500px) {
       .taskbar-left { padding-left: 16px; }
       .taskbar-clock-section { padding-right: 16px; }
@@ -548,7 +546,7 @@
     /* 発光モニター */
     body { background: var(--paper); font-weight: 400; }
 
-    .screen-top-taskbar { clip-path: none; height: calc(38px * var(--header-height-multiplier)); align-items: center; margin-bottom: 10px; }
+    .screen-top-taskbar { clip-path: none; height: 38px; align-items: center; margin-bottom: 10px; }
     .taskbar-left { height: auto; font-size: var(--fs-min); letter-spacing: 2px; }
     .status-indicator { box-shadow: none; }
     .header-btn { border-radius: 4px 4px 0 0; }
@@ -586,7 +584,7 @@
     :root[data-theme="dark"] .event-error { color: #ff6b73; }
 
     /* 下端: 年間タイムライン */
-    .screen-bottom-taskbar { height: calc(30px * var(--footer-height-multiplier)); font-size: var(--fs-min); font-weight: 400; gap: 18px; }
+    .screen-bottom-taskbar { height: 30px; font-size: var(--fs-min); font-weight: 400; gap: 18px; }
     .footer-left-status { font-weight: 500; }
     .side-windows-column .event-window { display: flex; }
     .timeline { flex: 1; position: relative; height: 22px; display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 1px solid var(--line);
@@ -645,7 +643,7 @@
     .unit-bar i { flex: 1; background: var(--hair); }
     .unit-bar i.done { background: var(--dim); }
     .unit-bar i.now { background: var(--ink); }
-    .telemetry-card { padding-top: calc(12px * var(--telemetry-height-multiplier) + 6px); }
+    .telemetry-card { padding-top: 18px; }
     .win-meta { font-size: var(--fs-min); font-weight: 400; letter-spacing: 0; white-space: nowrap; opacity: 0.7; }
     .tac-window-header { gap: 6px; overflow: hidden; }
     .status-indicator.is-offline { background: transparent; border: 1px solid var(--on-solid); }
@@ -843,7 +841,7 @@
     .win-minical { --mc-head: 26px; --mc-num: 1.5rem; }
     @media (max-height: 900px) { .side-windows-column { --mc-pip: 5px; } }
     .mini-cal { display: flex; flex-direction: column; min-height: 0; }
-    .mini-cal-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: var(--mc-head, 24px) repeat(6, var(--mc-row, minmax(0, 1fr))); padding-bottom: 4px; background: var(--pane); }
+    .mini-cal-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: var(--mc-head, 24px) repeat(6, var(--mc-row, minmax(0, 1fr))); padding: 0 8px 4px; background: var(--pane); }
     /* 見出し: 黒は月名の斜めタブと細線1本だけ */
     :root[data-skin] :is(.mini-cal, .event-window) .tac-window-header { background: color-mix(in srgb, var(--ink) 85%, var(--pane)); color: var(--pane); padding: 0 8px 0 0; align-items: stretch; border: 0; font-size: 0.95rem; }
     :root[data-skin] :is(.mini-cal, .event-window) .tac-window-header > div:first-child { background: var(--pane); color: var(--ink); padding: 3px 12px 2px 8px; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%); }
@@ -856,7 +854,14 @@
     :root[data-skin] .mini-cal .matrix-cell.other-month { opacity: 0.3; }
     .mini-cal .day-num { font-size: var(--mc-num); line-height: 1; }
     :root[data-skin] .mini-cal .matrix-cell:not(.is-today) .day-num { color: var(--num-sub) !important; }
-    :root[data-skin] .mini-cal .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; text-decoration: underline; text-underline-offset: 3px; }
+    :root[data-skin] .mini-cal .matrix-cell.is-holiday:not(.is-today) .day-num { color: var(--num-main) !important; }
+    /* 年表示だけ、比較的低解像度 (高さ 1100px 以下) では日付が薄く見えるので、太さを上げて濃い色にする */
+    @media (max-height: 1100px) {
+      :root[data-skin] .year-grid-view .mini-cal .matrix-cell .day-num { font-weight: 400 !important; }
+      :root[data-skin] .year-grid-view .mini-cal .matrix-cell:not(.is-today) .day-num { color: var(--num-main) !important; }
+    }
+    /* 祝日は下線ではなく、メインカレンダーと同じ背景の塗りつぶし */
+    :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell.is-holiday:not(.is-today) { background: color-mix(in srgb, var(--ink) 7%, var(--pane)) !important; }
     /* 当日マス: 浮かせず、マスを塗りつぶす */
     :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell.is-today { background: var(--ink) !important; }
     :root[data-skin] .mini-cal .mini-cal-grid .matrix-cell.is-today .day-num { color: var(--pane) !important; }
@@ -907,7 +912,7 @@
     .target-date { min-width: 9ch; text-align: center; font-size: 1.15rem; font-weight: 600; letter-spacing: 2px; }
     .chrono-telemetry-panel { margin-top: 4px; }
 
-    @media (max-width: 1500px), (max-height: 500px) {
+    @media (max-width: 1439px), (max-height: 500px) {
       :root[data-skin] .screen-top-taskbar { flex-wrap: wrap; height: auto; row-gap: 6px; padding-bottom: 8px; padding-top: 6px; }
       .header-nav { order: 3; width: 100%; justify-content: center; padding: 0 16px; }
     }
@@ -980,7 +985,7 @@
     }
 
     /* 2段になる幅では、1段目の高さを確保して、タブを上端につける */
-    @media (min-width: 701px) and (max-width: 1500px) and (min-height: 501px) {
+    @media (min-width: 701px) and (max-width: 1439px) and (min-height: 501px) {
       :root[data-skin] .screen-top-taskbar { padding-top: 0; }
       .screen-top-taskbar .taskbar-left { min-height: 36px; }
     }
@@ -988,21 +993,42 @@
     /* 押して文字が変わるボタンは幅を固定して、位置がずれないようにする */
     @media (min-width: 701px) and (min-height: 501px) {
       .header-nav .target-date { width: 9.5rem; flex-shrink: 0; }
-      .header-nav #today-btn { width: 10rem; flex-shrink: 0; white-space: nowrap; }
+      .header-nav #today-btn { width: 13.5rem; /* 「-11M → TODAY」が入る幅 (Michroma は横幅が広い) */ flex-shrink: 0; white-space: nowrap; }
       .header-nav #toggle-view-btn { width: 7rem; flex-shrink: 0; }
       .header-ctrl-group #header-theme-btn { width: 15.5rem; justify-content: center; text-align: center; white-space: nowrap; }
+    }
+    /* 幅 1440〜1700px (13インチ級): ヘッダーを 1 段に収めるため、補足の語を省いてボタンを細くする。1440px 未満は 2 段 */
+    @media (min-width: 1440px) and (max-width: 1700px) and (min-height: 501px) {
+      .header-nav .today-word, .header-ctrl-group .theme-word, .weather-badge .wx-note { display: none; }
+      .header-nav #today-btn { width: 7rem; }
+      .header-ctrl-group #header-theme-btn { width: 10rem; }
+      .header-nav .target-date { width: 8.5rem; }
+      .header-nav { gap: 2px; }
+      .screen-top-taskbar .clock-display { font-size: 1.1rem; }
+      .screen-top-taskbar .brand-tab { padding: 0 30px 0 24px; gap: 8px; }
     }
     /* 時計を大きくするのは、横に余裕がある画面だけ */
     @media (min-width: 1101px) and (min-height: 501px) { .clock-display { font-size: 1.25rem; } }
 
     /* ----- FHD前後の画面: 余白と指標を詰めて、カレンダーを広く取る ----- */
     @media (min-width: 1101px) and (min-height: 501px) and (max-height: 1100px) {
-      /* 寸法は CFG の変数だけで決める (ここで下限・上限を掛けない)。調整は CFG で行い、初期値を JS の CONFIG_ITEMS に反映する */
-      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(var(--viewport-width-vw), 100% - 48px); }
+      /* 幅は左右 16px ずつだけ空ける。寸法は固定値 (設定項目にはしない) */
+      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: calc(100% - 32px); }
       :root[data-skin] .side-windows-column { width: var(--side-column-width); }
-      :root[data-skin] .tactical-viewport { margin-bottom: 10px; }
-      :root[data-skin] .chrono-telemetry-panel { margin: 0 auto 10px; gap: 12px; }
-      :root[data-skin] .telemetry-card { padding: calc(9px * var(--telemetry-height-multiplier)) 12px 4px; gap: 10px; }
+      :root[data-skin] .tactical-viewport { margin-bottom: 14px; }
+      :root[data-skin] .chrono-telemetry-panel { margin: 0 auto 14px; gap: 14px; }
+      :root[data-skin] .telemetry-card { padding: 11px 14px 8px; gap: 12px; }
+      :root[data-skin] .gauge-svg-container { width: 46px; height: 46px; }
+      :root[data-skin] .gauge-value-main { font-size: 1.3rem; }
+      :root[data-skin] .gauge-sub-label { margin-top: 2px; }
+      :root[data-skin] .month-title { font-size: 1.8rem; }
+    }
+    /* 13インチ級 (高さ 800px 以下) だけは、さらに詰める */
+    @media (min-width: 1101px) and (min-height: 501px) and (max-height: 800px) {
+      :root[data-skin] .screen-top-taskbar { margin-bottom: 4px; }
+      :root[data-skin] .tactical-viewport { margin-bottom: 8px; }
+      :root[data-skin] .chrono-telemetry-panel { margin-top: 0; margin-bottom: 8px; gap: 10px; }
+      :root[data-skin] .telemetry-card { padding: 8px 12px 4px; gap: 10px; }
       :root[data-skin] .gauge-svg-container { width: 40px; height: 40px; }
       :root[data-skin] .gauge-value-main { font-size: 1.15rem; }
       :root[data-skin] .gauge-sub-label { margin-top: 0; }
@@ -1012,15 +1038,17 @@
     /* ----- 当日セル: 普段は低く、重ねると浮き上がる。クリックで拡大 ----- */
     .main-calendar-matrix { --float-full: var(--today-float-offset); }
     /* 当日セルは浮かび上がるだけでなく、--today-scale (CFG: TODAY_SCALE) の倍率で拡大する。重ねると拡大も強まる。基点は右下で、左上に向かって広がる */
-    .main-calendar-matrix .matrix-cell.is-today { --today-offset: calc(var(--float-full) * 0.9); --today-zoom: var(--today-scale); cursor: crosshair; transform: scale(var(--today-zoom)); transform-origin: 100% 100%; transition: transform 0.25s ease-out; }
+    .main-calendar-matrix .matrix-cell.is-today { --today-offset: calc(var(--float-full) * 0.9); --today-zoom: calc(var(--today-scale) * var(--today-boost, 1)); cursor: crosshair; transform: scale(var(--today-zoom)); transform-origin: 100% 100%; transition: transform 0.25s ease-out; }
     /* 日付の数字は拡大しない: セルの拡大を打ち消して、元の大きさのまま左上に置く */
     .main-calendar-matrix .matrix-cell.is-today .day-num { transform: scale(calc(1 / var(--today-zoom))); transform-origin: 0 0; transition: transform 0.25s ease-out; }
     .main-calendar-matrix .matrix-cell.is-today::before,
     .main-calendar-matrix .matrix-cell.is-today > * { transition: transform 0.25s ease-out, top 0.25s ease-out, left 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out, box-shadow 0.25s ease-out; }
     @media (hover: hover) {
-      .main-calendar-matrix .matrix-cell.is-today:hover { --today-offset: calc(var(--float-full) * 1.35); --today-zoom: calc(1 + (var(--today-scale) - 1) * 1.5); }
+      .main-calendar-matrix .matrix-cell.is-today:hover { --today-offset: calc(var(--float-full) * 1.35); --today-zoom: calc((1 + (var(--today-scale) - 1) * 1.5) * var(--today-boost, 1)); }
       :root[data-skin] .main-calendar-matrix .matrix-cell.is-today:not(:hover)::before { box-shadow: 0 0 5px rgba(0, 0, 0, 0.2), 12px 16px 28px rgba(0, 0, 0, 0.27); }
     }
+    /* 縦が低い画面ではセルが横長になり、当日セルの図が潰れて見える。--today-grow (JS が縦横比から計算) の分だけ、当日セルを上へ高く伸ばす */
+    .main-calendar-matrix:not(.win-cell) .matrix-cell.is-today { align-self: end; height: calc(100% * var(--today-grow, 1)); }
     /* 当日の拡大ウィンドウ: 本体が広がり、日付タブ付きのタイトルバーが上へせり上がる */
     /* ウィンドウを開いている間は、下の画面を薄くして、ウィンドウに目が行くようにする */
     .tactical-viewport, .screen-top-taskbar, .screen-bottom-taskbar { transition: opacity 0.3s; }
@@ -1242,11 +1270,11 @@
     .wx-overlay[data-wx="hail"] .wx-fall i { width: 12px; height: 11px; clip-path: polygon(8% 38%, 30% 6%, 62% 0, 94% 28%, 100% 64%, 70% 96%, 30% 100%, 2% 72%); background: conic-gradient(from 30deg at 45% 45%, #fff, #d6e3f3 25%, #f4f8fd 48%, #c8d9ec 72%, #fff); filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)); animation-duration: 0.5s !important; }
     .wx-overlay[data-wx="hail"] .wx-fall i:nth-child(3n) { width: 9px; height: 10px; clip-path: polygon(20% 4%, 70% 10%, 98% 44%, 80% 90%, 36% 100%, 4% 62%); rotate: 40deg; }
     .wx-overlay[data-wx="hail"] .wx-fall i:nth-child(3n+1) { width: 14px; height: 10px; clip-path: polygon(0 50%, 22% 8%, 58% 14%, 100% 36%, 84% 82%, 44% 100%, 12% 80%); rotate: -25deg; }
-    .wx-hailpile { position: fixed; left: 0; right: 0; bottom: calc(30px * var(--footer-height-multiplier, 1)); height: 60px; pointer-events: none; z-index: 56; filter: drop-shadow(0 1px 1.5px rgba(40, 60, 100, 0.55)); } /* clip-path で切るので影は親の drop-shadow で付ける */
+    .wx-hailpile { position: fixed; left: 0; right: 0; bottom: 30px; height: 60px; pointer-events: none; z-index: 56; filter: drop-shadow(0 1px 1.5px rgba(40, 60, 100, 0.55)); } /* clip-path で切るので影は親の drop-shadow で付ける */
     .wx-hailpile .bed { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(#dbe6f3, #b9cadf 70%, #a7bad3); }
     .wx-hailpile i { position: absolute; opacity: 0; animation: wxStone0 14s linear infinite; }
     /* 桜の花びらの山: 雹の山と同じ仕組み (芯の床 + 花びらのかけら。下の段が先に現れ、上の段が先に崩れる) */
-    .wx-petalpile { position: fixed; left: 0; right: 0; bottom: calc(30px * var(--footer-height-multiplier, 1)); height: 50px; pointer-events: none; z-index: 56; filter: drop-shadow(0 1px 1.5px rgba(150, 60, 90, 0.35)); }
+    .wx-petalpile { position: fixed; left: 0; right: 0; bottom: 30px; height: 50px; pointer-events: none; z-index: 56; filter: drop-shadow(0 1px 1.5px rgba(150, 60, 90, 0.35)); }
     #wx-band .wx-band-pile, #wx-band .wx-band-cap, #wx-band .wx-band-manbox { position: absolute; left: 0; right: 0; bottom: 100%; pointer-events: none; }
     #wx-band .wx-band-pile { height: 40px; }
     /* 黒帯の上に積もる雪 (大雪): ゆっくり盛り上がり、ある程度積もったら雪だるまになる */
@@ -1269,7 +1297,7 @@
     @keyframes wxStone4 { 0%, 6.0% { opacity: 0; transform: translateY(-70px); } 6.7% { opacity: 1; transform: translateY(0); } 6.95% { transform: translateY(-4px); } 7.2%, 76% { opacity: 1; transform: translateY(0); } 76.35% { opacity: 1; transform: translate(calc(var(--rx, 20px) * 0.6), 3px); } 76.7%, 100% { opacity: 0; transform: translate(var(--rx, 20px), 14px); } }
     @keyframes wxStone5 { 0% { opacity: 0; transform: translateY(-70px); } 18% { opacity: 1; transform: translateY(0); } 19.5% { transform: translateY(-5px); } 21%, 53% { opacity: 1; transform: translateY(0); } 59% { opacity: 1; transform: translate(calc(var(--rx, 20px) * 0.6), 3px); } 64%, 100% { opacity: 0; transform: translate(var(--rx, 20px), 14px); } }
     /* 雪の山: ぼやけた塊を重ねる。崩れるときは、潰れながら手前へふわっと広がって溶けるように消える */
-    .wx-snowpile { position: fixed; left: 0; right: 0; bottom: calc(30px * var(--footer-height-multiplier, 1)); height: 150px; pointer-events: none; z-index: 56; filter: blur(1.3px) drop-shadow(0 -1px 1.5px rgba(100, 120, 160, 0.22)); } /* 積もった雪の上端の輪郭を、少しぼかす */
+    .wx-snowpile { position: fixed; left: 0; right: 0; bottom: 30px; height: 150px; pointer-events: none; z-index: 56; filter: blur(1.3px) drop-shadow(0 -1px 1.5px rgba(100, 120, 160, 0.22)); } /* 積もった雪の上端の輪郭を、少しぼかす */
     .wx-snowpile svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .wx-snowpile .wx-snowbase { position: absolute; left: -1%; bottom: 0; width: 102%; height: 64px; }
     .wx-slumps { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; }
@@ -1285,12 +1313,12 @@
     @keyframes wxHailNear {
       0% { opacity: 0; transform: translate(0, -6vh) scale(0.45); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.65); }
       1% { opacity: 1; }
-      11% { opacity: 1; transform: translate(var(--dx), calc(100vh - 30px * var(--footer-height-multiplier, 1) - 24px)) scale(1.2); animation-timing-function: cubic-bezier(0.05, 0.8, 0.3, 1); }
-      12.25% { transform: translate(calc(var(--dx) * 1.3), calc(100vh - 30px * var(--footer-height-multiplier, 1) - 24px - var(--bh))) scale(1.2); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5); }
-      13.5% { transform: translate(calc(var(--dx) * 1.6), calc(100vh - 30px * var(--footer-height-multiplier, 1) - 24px)) scale(1.2); animation-timing-function: cubic-bezier(0.05, 0.8, 0.3, 1); }
-      14.25% { transform: translate(calc(var(--dx) * 1.75), calc(100vh - 30px * var(--footer-height-multiplier, 1) - 24px - var(--bh) * 0.25)) scale(1.2); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5); }
-      15% { transform: translate(calc(var(--dx) * 1.9), calc(100vh - 30px * var(--footer-height-multiplier, 1) - 24px)) scale(1.2); }
-      23%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.9), calc(100vh - 30px * var(--footer-height-multiplier, 1) - 24px)) scale(1.2); }
+      11% { opacity: 1; transform: translate(var(--dx), calc(100vh - 30px - 24px)) scale(1.2); animation-timing-function: cubic-bezier(0.05, 0.8, 0.3, 1); }
+      12.25% { transform: translate(calc(var(--dx) * 1.3), calc(100vh - 30px - 24px - var(--bh))) scale(1.2); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5); }
+      13.5% { transform: translate(calc(var(--dx) * 1.6), calc(100vh - 30px - 24px)) scale(1.2); animation-timing-function: cubic-bezier(0.05, 0.8, 0.3, 1); }
+      14.25% { transform: translate(calc(var(--dx) * 1.75), calc(100vh - 30px - 24px - var(--bh) * 0.25)) scale(1.2); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5); }
+      15% { transform: translate(calc(var(--dx) * 1.9), calc(100vh - 30px - 24px)) scale(1.2); }
+      23%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.9), calc(100vh - 30px - 24px)) scale(1.2); }
     }
     @keyframes wxHailBody {
       0%, 11% { opacity: 1; transform: rotate(0deg); }
@@ -1310,7 +1338,7 @@
     }
     /* フッターに当たる細かい雹: 当たった点の閃光と、低く跳ねる氷のかけら (硬いものが当たって弾ける感じ) */
     .wx-hailhit { position: fixed; inset: 0; pointer-events: none; z-index: 57; overflow: hidden; filter: drop-shadow(0 1px 1.5px rgba(40, 60, 100, 0.5)); }
-    .wx-hailhit i { position: absolute; bottom: calc(30px * var(--footer-height-multiplier, 1) + 18px); width: 0; height: 0; }
+    .wx-hailhit i { position: absolute; bottom: calc(30px + 18px); width: 0; height: 0; }
     .wx-hailhit s { position: absolute; left: -10px; bottom: -2px; width: 20px; height: 4px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%); opacity: 0; animation: wxHitFlash var(--per, 1s) var(--del, 0s) linear infinite; }
     .wx-hailhit b { position: absolute; left: 0; bottom: 0; background: linear-gradient(135deg, #fff, #c3d5ea); opacity: 0; animation: wxHitBit var(--per, 1s) var(--del, 0s) infinite; }
     @keyframes wxHitFlash { 0% { opacity: 0; transform: scaleX(0.3); } 3% { opacity: 1; transform: scaleX(0.6); } 14% { opacity: 0; transform: scaleX(1.5); } 100% { opacity: 0; } }
@@ -1518,7 +1546,7 @@
     :root[data-skin][data-theme="dark"][data-off-period] .main-window-column .tac-window-header { background: var(--hair); }
     /* 4Kなど大きな画面: 横幅の上限を外し、日付は画面の高さに合わせて大きくする */
     @media (min-width: 1801px) and (min-height: 1101px) {
-      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: min(var(--viewport-width-vw), 100% - 64px); max-width: none; }
+      :root[data-skin] .chrono-telemetry-panel, :root[data-skin] .tactical-viewport { width: calc(100% - 32px); }
       :root[data-skin] .side-windows-column { width: var(--side-column-width); }
       :root[data-skin] .main-calendar-matrix .matrix-cell .day-num { font-size: max(var(--cell-day-font-size), 2.2vh); }
       :root[data-skin] .side-windows-column { --mc-num: min(max(calc(var(--sub-cell-day-font-size) * 1.3), 1.4vh), 58cqi); }
@@ -1564,8 +1592,20 @@
 
     /* Michroma は横幅を取るので、狭いときは配置と表記を変える (文字は --fs-min より小さくしない) */
     .mini-cal { container-type: inline-size; }
-    @container (max-width: 320px) {
+    @container (max-width: 400px) {
       .mini-cal .th-rest, .mini-cal .meta-word { display: none; } /* 曜日は2文字、見出し右は数字だけ */
+    }
+    /* 年表示の月カレンダーも同じ (1 か月の幅が 400px 以下なら 1 文字) */
+    @container (max-width: 400px) {
+      .year-grid-view .mini-cal .th-2, .year-grid-view .mini-cal .th-rest { display: none; }
+    }
+    /* SUN カードが狭いときは、末尾の高度の範囲 (・ 31°-78°) を隠して、節気の名前を最後まで見せる */
+    @container (max-width: 300px) {
+      .sun-range { display: none; }
+    }
+    /* さらに狭いときは、曜日を 1 文字にする (M T W T F S S) */
+    @container (max-width: 290px) {
+      .mini-cal .th-2 { display: none; }
     }
     /* 指標カード: 右肩の文字を、数値の行の右へ移す */
     @container (max-width: 300px) {
@@ -1591,31 +1631,32 @@
       --paper: #d6d8df; --pane: #e6e7ed; --bar: #dadce3; --hair: #c4c6d0; --ink: #343b58; --dim: #5f6378;
       --solid: #343b58; --on-solid: #e6e7ed; --on-solid-dim: #a9adc4; --line: #8c90a8;
       --num-main: #343b58; --num-sub: #646a85;
-      --tn-blue: #343b58; --tn-magenta: #5a3e8e; --tn-orange: #965027; --tn-red: #8c4351; --tn-cyan: #006c86; --tn-fill: #343b58; --tn-fill-text: #e6e7ed;
+      --tn-blue: #343b58; --tn-magenta: #5a3e8e; --tn-now: #587539; --tn-red: #8c4351; --tn-cyan: #006c86; --tn-fill: #343b58; --tn-fill-text: #e6e7ed;
       --solar-curve-stroke: rgba(52, 59, 88, 0.35); --solar-base-line: rgba(52, 59, 88, 0.22);
     }
     :root[data-skin="tokyo"][data-theme="dark"] {
       --paper: #16161e; --pane: #1a1b26; --bar: #292e42; --hair: #292e42; --ink: #c0caf5; --dim: #7f87ab;
       --solid: #24283b; --on-solid: #c0caf5; --on-solid-dim: #7f87ab; --line: #414868;
       --num-main: #c0caf5; --num-sub: #9aa5ce;
-      --tn-blue: #7aa2f7; --tn-magenta: #bb9af7; --tn-orange: #ff9e64; --tn-red: #f7768e; --tn-cyan: #7dcfff; --tn-fill: #3d59a1; --tn-fill-text: #e6e9fb;
+      --tn-blue: #7aa2f7; --tn-magenta: #bb9af7; --tn-now: #9ece6a; --tn-red: #f7768e; --tn-cyan: #7dcfff; --tn-fill: #3d59a1; --tn-fill-text: #e6e9fb;
       --solar-curve-stroke: rgba(122, 162, 247, 0.45); --solar-base-line: rgba(192, 202, 245, 0.14);
     }
     :root[data-skin="tokyo"] {
       --gauge-fill: var(--tn-blue); --today-badge-bg: var(--tn-fill); --today-badge-text: var(--tn-fill-text); --today-holiday-badge-bg: var(--tn-fill); --today-cell-border: var(--tn-blue); /* 面で塗る所は、線や文字より濃い青 */
       /* ヘッダーとフッターは、ライトでもダークでも同じ濃紺 */
-      .screen-top-taskbar, .screen-bottom-taskbar { --solid: #16161e; --tab: #16161e; --on-solid: #c0caf5; --on-solid-dim: #7f87ab; --tn-orange: #ff9e64; --tn-cyan: #7dcfff; --tn-blue: #7aa2f7; }
+      .screen-top-taskbar, .screen-bottom-taskbar { --solid: #16161e; --tab: #16161e; --on-solid: #c0caf5; --on-solid-dim: #7f87ab; --tn-now: #9ece6a; --tn-cyan: #7dcfff; --tn-blue: #7aa2f7; }
       .screen-top-taskbar .taskbar-left .header-btn, .screen-top-taskbar #env-badge, .brand-tab { border-color: #414868; }
       .brand-tab::after { background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #414868, transparent calc(50% + 0.8px)); }
       .brand-tab > span:not(.status-indicator) { color: var(--tn-cyan); }
       .screen-top-taskbar .target-date { color: var(--tn-blue); }
       .screen-bottom-taskbar .timeline i.hd { background: #a9b1d6; }
       .screen-bottom-taskbar .timeline i.hd.past { background: #414868; }
-      .screen-bottom-taskbar .timeline i#timeline-now { background: var(--tn-orange); }
-      .screen-bottom-taskbar #timeline-now::before { border-top-color: var(--tn-orange); }
+      /* 「今」の印は、オレンジではなく明るい緑 (Tokyo Night の green) */
+      .screen-bottom-taskbar .timeline i#timeline-now { background: var(--tn-now); }
+      .screen-bottom-taskbar #timeline-now::before { border-top-color: var(--tn-now); }
       .unit-bar i.done { background: color-mix(in srgb, var(--tn-blue) 55%, var(--pane)); }
-      .unit-bar i.now { background: var(--tn-orange); }
-      .work-strip i.today::after { background: #ff9e64; }
+      .unit-bar i.now { background: var(--tn-now); }
+      .work-strip i.today::after { background: #9ece6a; }
       .mini-cal .mini-cal-grid .matrix-cell.is-today { background: var(--tn-fill) !important; }
       .mini-cal .mini-cal-grid .matrix-cell.is-today .day-num, .main-calendar-matrix .matrix-cell.is-today.is-holiday-today .day-num { color: var(--tn-fill-text) !important; }
       .main-calendar-matrix .matrix-th.weekend, .mini-cal .matrix-th.weekend { color: var(--tn-magenta) !important; opacity: 1; }
@@ -1627,7 +1668,7 @@
       #dbg-band, #wx-band { background: color-mix(in srgb, var(--solid) 90%, transparent); color: #c0caf5; }
       #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { background: #16161e; color: #7f87ab; }
       #wx-band.is-on .wx-band-tag { color: #7dcfff; }
-      body.debug-active #dbg-band .dbg-band-tag { color: #ff9e64; }
+      body.debug-active #dbg-band .dbg-band-tag { color: #9ece6a; }
       #wx-band .wx-band-note { color: #a9b1d6; }
     }
 
@@ -1660,7 +1701,7 @@
     <div class="taskbar-left">
       <div class="brand-tab">
         <span class="status-indicator"></span>
-        <span>CB-TACTICAL</span>
+        <span>CB-CALENDAR 00</span>
       </div>
       <span id="env-badge" class="clock-day-tag" title="実行環境" hidden></span>
       <div class="header-ctrl-group">
@@ -1864,7 +1905,7 @@
     const app = { cards: {}, getToday: null };
     // PWA: data: の中では相対 URL を解決できないので、絶対 URL で作る (ファイル直開きではインストールできない)
     if (location.protocol.startsWith('http')) {
-      const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231a222a'/%3E%3Ccircle cx='256' cy='256' r='96' fill='none' stroke='%2300cc66' stroke-width='48'/%3E%3Ccircle cx='256' cy='256' r='24' fill='%23ffffff'/%3E%3C/svg%3E";
+      const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232a2370'/%3E%3Cstop offset='1' stop-color='%234a2f8f'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235ad0ff'/%3E%3Cstop offset='1' stop-color='%23b46cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23b)'/%3E%3Crect x='6' y='7' width='20' height='19' rx='3' fill='url(%23p)'/%3E%3Crect x='7.5' y='11.5' width='17' height='13' rx='1.8' fill='%232a2370'/%3E%3Ccircle cx='11' cy='6.5' r='2' fill='%23fff'/%3E%3Ccircle cx='21' cy='6.5' r='2' fill='%23fff'/%3E%3Ccircle cx='21.9' cy='18.8' r='1.1' fill='%23fff'/%3E%3C/svg%3E";
       const page = location.origin + location.pathname;
       const manifest = {
         name: 'CB Tactical Operation Terminal', short_name: 'CB-Tactical',
@@ -2054,19 +2095,14 @@
       /* ===== 表示設定: 項目を増やすときはこの表に1行足すだけ =====
          key, ラベル, CSS変数, 最小, 最大, 刻み, 初期値, 単位, 表示桁 */
       const CONFIG_ITEMS = [
-        ['widthVw', 'VIEWPORT_WIDTH (vw)', '--viewport-width-vw', 50, 100, 1, 96, 'vw'],
-        ['widthPx', 'VIEWPORT_MAX_WIDTH', '--viewport-max-width', 1000, 4000, 50, 1800, 'px'],
-        ['sideWidth', 'SIDE_COLUMN_WIDTH (%)', '--side-column-width', 15, 40, 0.5, 19, '%'],
-        ['dayFont', 'MAIN_CELL_FONT_SIZE', '--cell-day-font-size', 1, 3.5, 0.1, 1.5, 'rem', 1],
-        ['subFont', 'SUB_CELL_FONT_SIZE', '--sub-cell-day-font-size', 0.6, 2, 0.05, 0.65, 'rem', 2],
-        ['yearFont', 'YEAR_CELL_FONT_SIZE', '--year-cell-day-font-size', 0.5, 2, 0.05, 1.3, 'rem', 2],
-        ['fontWeight', 'CELL_DAY_FONT_WEIGHT', '--cell-day-font-weight', 100, 900, 100, 300, ''],
-        ['headerScale', 'HEADER_HEIGHT', '--header-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
-        ['telemetryScale', 'TELEMETRY_HEIGHT', '--telemetry-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
-        ['footerScale', 'FOOTER_HEIGHT', '--footer-height-multiplier', 0.5, 2, 0.1, 1, '', 1, 'x'],
+        /* 日付の大きさは画面の高さで自動調整し、ここは倍率 (CSS 冒頭の clamp にかける) */
+        ['dayScale', 'MAIN_CELL_FONT_SCALE', '--day-font-scale', 0.5, 1.5, 0.05, 1, '', 2, 'x'],
+        ['subScale', 'SUB_CELL_FONT_SCALE', '--sub-font-scale', 0.5, 1.5, 0.05, 1, '', 2, 'x'],
+        ['yearScale', 'YEAR_CELL_FONT_SCALE', '--year-font-scale', 0.5, 1.5, 0.05, 1, '', 2, 'x'],
+        ['fontWeight', 'CELL_DAY_FONT_WEIGHT', '--cell-day-font-weight', 100, 900, 100, 100, ''],
         /* 注: 上の初期値が実際の既定。:root の CSS 変数 (冒頭) は JS が動く前の値なので、ここと揃えておく */
         ['shadowAlpha', 'SHADOW_INTENSITY', '--shadow-alpha', 0, 0.5, 0.01, 0.08, ''],
-        ['offset', 'TODAY_FLOAT_OFFSET', '--today-float-offset', 0, 1.5, 0.05, 0.45, 'em'],
+        ['offset', 'TODAY_FLOAT_OFFSET', '--today-float-offset', 0, 1.5, 0.05, 0.8, 'em'],
         ['todayScale', 'TODAY_SCALE', '--today-scale', 1, 1.5, 0.05, 1.2, '', 2, 'x']
       ].map(([key, label, cssVar, min, max, step, initial, unit, digits, suffix]) =>
         ({ key, label, cssVar, min, max, step, initial, unit, digits, suffix: suffix ?? unit }));
@@ -2322,27 +2358,21 @@
         document.querySelector('.status-indicator').style.backgroundImage = `url("${dynamicFaviconEl.href}")`;
       };
 
+      /* カレンダーの形の印。bg: 地の2色, page: ページの2色, dot: 日付の点の色, ring: 上のリングの色 */
+      const calendarIconSvg = (bg, page, dot, ring) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${bg[0]}'/><stop offset='1' stop-color='${bg[1]}'/></linearGradient><linearGradient id='p' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${page[0]}'/><stop offset='1' stop-color='${page[1]}'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23b)'/><rect x='6' y='7' width='20' height='19' rx='3' fill='url(%23p)'/><rect x='7.5' y='11.5' width='17' height='13' rx='1.8' fill='${bg[0]}'/><circle cx='11' cy='6.5' r='2' fill='${ring}'/><circle cx='21' cy='6.5' r='2' fill='${ring}'/><g fill='${dot}' fill-opacity='.55'>${[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => `<circle cx='${10.5 + c * 3.7}' cy='${15.2 + r * 3.6}' r='1.1'${r === 1 && c === 2 ? ` fill-opacity='1' fill='${ring}'` : ''}/>`).join('')).join('')}</g></svg>`;
+
       const updateDynamicFavicon = (isHoliday, now) => {
-        if (apiError) { // 休日の橙色の輪と見分けられるよう、地ごと赤くする
+        if (apiError) { // 休日の橙色と見分けられるよう、地ごと赤くする
           const channel = (from, to) => Math.round(from + (to - from) * apiGlow).toString(16).padStart(2, '0');
           const bg = `%23${channel(0x3a, 0xe0)}${channel(0x0a, 0x20)}${channel(0x0e, 0x2a)}`;
-          setFavicon(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${bg}'/><circle cx='16' cy='16' r='6' fill='none' stroke='%23ffffff' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='%23ffffff'/></svg>`);
+          setFavicon(calendarIconSvg([bg, bg], ['%23ffffff', '%23ffffff'], '%23ffffff', '%23ffffff'));
           return;
         }
         const hours = now.getHours();
         const isDaytime = hours >= 6 && hours < 18;
-
-        const bgHex = isDaytime ? '%23ffffff' : '%23080c10';
-        let strokeHex;
-        if (isHoliday) {
-          strokeHex = isDaytime ? '%23b33900' : '%23ff7766';
-        } else {
-          strokeHex = isDaytime ? '%2300aa55' : '%2300cc66';
-        }
-
-        const innerDotHex = isDaytime ? '%230f1418' : '%23ffffff';
-        const svgString = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${bgHex}'/><circle cx='16' cy='16' r='6' fill='none' stroke='${strokeHex}' stroke-width='3'/><circle cx='16' cy='16' r='1.5' fill='${innerDotHex}'/></svg>`;
-        setFavicon(svgString);
+        const bg = isDaytime ? ['%23403a9a', '%236a45b8'] : ['%232a2370', '%234a2f8f'];
+        const page = isHoliday ? ['%23ffb06a', '%23ff6a4a'] : ['%235ad0ff', '%23b46cff'];
+        setFavicon(calendarIconSvg(bg, page, '%23c8ccff', '%23ffffff'));
       };
 
 
@@ -3032,7 +3062,12 @@
         const altMax = Math.max(...solsticeAlts);
         const sunPct = altMax > altMin ? clamp(((sun.maxAlt - altMin) / (altMax - altMin)) * 100) : 0;
         // 目盛りは二十四節気を冬至から数えて24個。印が今の節気
-        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm} IN ${season.nextIn}D`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi} ・ ${Math.round(altMin)}°-${Math.round(altMax)}°` });
+        setCard('sun', sunPct, [24, (season.index - 18 + 24) % 24], { head: `${season.nextTerm} IN ${season.nextIn}D`, value: sun.maxAlt.toFixed(1), sub: `節気: ${season.termYomi}` });
+        // 高度の範囲は別の要素にして、カードが狭いときは CSS で隠す (途中で「…」と切れるより読みやすい)
+        const sunRange = document.createElement('span');
+        sunRange.className = 'sun-range';
+        sunRange.textContent = ` ・ ${Math.round(altMin)}°-${Math.round(altMax)}°`;
+        $('card-sun').querySelector('[data-f="sub"]').appendChild(sunRange);
         $('card-sun').title = `南中高度 ${sun.maxAlt.toFixed(1)}° (冬至 ${altMin.toFixed(1)}° 〜 夏至 ${altMax.toFixed(1)}°)`;
 
         const monthPct = progress(new Date(y, m, 1), new Date(y, m + 1, 1));
@@ -4381,7 +4416,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const voids = isMain ? getVoidPeriods(gridStart.getTime(), new Date(year, month, 1 - startDayIndex + TOTAL_CELLS).getTime()) : [];
 
         let cellsHtml = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
-          .map((label, i) => `<div class="matrix-th${i >= 5 ? ' weekend' : ''}">${label.slice(0, 2)}<span class="th-rest">${label.slice(2)}</span></div>`)
+          .map((label, i) => `<div class="matrix-th${i >= 5 ? ' weekend' : ''}">${label.slice(0, 1)}<span class="th-2">${label.slice(1, 2)}</span><span class="th-rest">${label.slice(2)}</span></div>`)
           .join('');
 
         for (let i = 0; i < TOTAL_CELLS; i++) {
@@ -4588,6 +4623,18 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         });
       };
 
+      // 縦が低い画面ではセルが横長になり、当日セルの図が潰れる。セルが横長なほど、当日セルだけ上へ高く伸ばして、縦横比を保つ
+      const TODAY_TARGET_ASPECT = 1.9;
+      const updateTodayGrow = () => {
+        const matrix = viewContainerEl.querySelector('.main-calendar-matrix:not(.win-cell)');
+        const cell = matrix?.querySelector('.matrix-cell:not(.is-today)');
+        if (!cell) return;
+        const { width, height } = cell.getBoundingClientRect();
+        const grow = height > 0 ? Math.min(1.8, Math.max(1, width / height / TODAY_TARGET_ASPECT)) : 1;
+        matrix.style.setProperty('--today-grow', grow.toFixed(3));
+      };
+      window.addEventListener('resize', updateTodayGrow);
+
       const render = () => {
         const renderStart = performance.now();
         queueMicrotask(() => trace(`render ${(performance.now() - renderStart).toFixed(1)}ms`)); // 描画を終えたあとに時間を記録する
@@ -4597,6 +4644,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           renderYearView();
         }
         markOffPeriod();
+        updateTodayGrow();
         // 描き直した当日セルに、ボイドと新月・満月の期間をすぐ反映する
         updateTelemetryMetrics(getNow());
         refreshWeather();
