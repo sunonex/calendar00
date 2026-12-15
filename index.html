@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-skin="mono">
+<html lang="ja" data-skin="tokyo">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -3178,7 +3178,8 @@
       };
 
       const SKINS = ['mono', 'tokyo'];
-      let currentSkin = SKINS[0];
+      const DEFAULT_SKIN = 'tokyo';
+      let currentSkin = DEFAULT_SKIN;
       /* ボタンには今の「配色 明るさ」を出し、メニューでは選んでいるものを塗る */
       const showThemeChoice = () => {
         $('theme-current').textContent = `${currentSkin} ${currentTheme}`.toUpperCase();
@@ -3188,7 +3189,7 @@
       };
 
       const applySkin = (skin) => {
-        currentSkin = SKINS.includes(skin) ? skin : SKINS[0];
+        currentSkin = SKINS.includes(skin) ? skin : DEFAULT_SKIN;
         document.documentElement.dataset.skin = currentSkin;
         showThemeChoice();
         updateThemeColors(getNow()); // AUTO テーマの色はスキンごとに違う
@@ -3197,7 +3198,7 @@
       const syncStateFromUrl = () => {
         const params = new URLSearchParams(window.location.search);
         const theme = params.get('theme') || localStorage.getItem('cb_theme');
-        currentTheme = ['dark', 'auto'].includes(theme) ? theme : 'light';
+        currentTheme = ['light', 'dark', 'auto'].includes(theme) ? theme : 'auto'; // 保存も指定もなければ AUTO
         applyTheme(currentTheme, false);
         applySkin(params.get('skin') || localStorage.getItem('cb_skin'));
 
