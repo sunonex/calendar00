@@ -530,6 +530,8 @@
       --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --hair: #d2d2d2;
       --ink: #1c1c1c; --dim: #6a6a6a;
     }
+    /* ライトは白地に薄い線だと、地平線の下の黄道が見えなくなるので濃くする */
+    &[data-skin="mono"]:not([data-theme="dark"]) { --solar-curve-stroke: rgba(28, 28, 28, 0.42); --solar-base-line: rgba(28, 28, 28, 0.3); }
     &[data-theme="dark"] { --paper: #0f1115; --bar: #1c1f27; --hair: #232733; --ink: #c8ccd6; --dim: #8e94a6; }
     & {
       --bg-screen: var(--paper); --bg-window: var(--pane); --window-border: var(--line);
@@ -1138,6 +1140,10 @@
     .cd-dayplot > .weather-sky[data-day="0"][data-wx="partly"] ~ .solar-telemetry-bg,
     .cd-dayplot > .weather-sky[data-day="0"][data-wx="sky"] ~ .solar-telemetry-bg {
       --solar-curve-stroke: rgba(255, 255, 255, 0.5); --solar-base-line: rgba(255, 255, 255, 0.28); --dim: rgba(255, 255, 255, 0.55);
+    }
+    /* ライトは地平線の下が明るい地なので、そこだけ白い線をやめて濃い線にする (空の青の上は白のまま) */
+    :root:not([data-theme="dark"]) :is(.main-calendar-matrix .matrix-cell.is-today, .cd-dayplot) > .weather-sky[data-day="0"]:is([data-wx="clear"], [data-wx="partly"], [data-wx="sky"]) ~ .solar-telemetry-bg {
+      --solar-curve-below: color-mix(in srgb, var(--ink) 50%, transparent);
     }
     .weather-sky[data-wx="clear"][data-day="1"] { background: linear-gradient(180deg, rgba(100, 160, 230, 0.32), rgba(255, 210, 140, 0.10)); }
     .weather-sky[data-wx="sky"] .wx-clouds { display: none; }
@@ -2708,7 +2714,10 @@
             <rect x="0" y="${baselineY}" width="100" height="${100 - baselineY}" fill="var(--solar-night-fill)" />
             <line x1="0" y1="${baselineY}" x2="100" y2="${baselineY}" stroke="var(--solar-base-line)" stroke-width="1" vector-effect="non-scaling-stroke" />
             ${buildWorkLinesSvg(now)}
-            <path class="solar-orbit-path" d="${pathD}" fill="none" stroke="var(--solar-curve-stroke)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" />
+            <clipPath id="${sunUid}-up"><rect x="0" y="0" width="100" height="${baselineY}" /></clipPath>
+            <clipPath id="${sunUid}-dn"><rect x="0" y="${baselineY}" width="100" height="${100 - baselineY}" /></clipPath>
+            <path class="solar-orbit-path" d="${pathD}" fill="none" stroke="var(--solar-curve-stroke)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${sunUid}-up)" />
+            <path class="solar-orbit-path" d="${pathD}" fill="none" stroke="var(--solar-curve-below, var(--solar-curve-stroke))" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${sunUid}-dn)" />
             ${!detail ? '' : (() => {
               // 夏至・冬至の日の軌道 (薄い点線) と、日の出・日の入りの縦線。当日セル・当日ウィンドウ・SUN カードで共通
               const yy = now.getFullYear(), ds = new Date(yy, now.getMonth(), now.getDate()).getTime(), so = getSolarOrbitParams(now);
@@ -3233,11 +3242,11 @@
       // [変数, 昼, 切替直前の明るい側, 切替直後の暗い側, 夜]
       const AUTO_COLORS = {
         mono: [
-          ['--paper', '#ffffff', '#c4c4c4', '#383a3d', '#0e0f10'],
-          ['--pane', '#ffffff', '#c4c4c4', '#383a3d', '#1a1c1e'],
-          ['--bar', '#ececec', '#b4b4b4', '#46484b', '#26282a'],
-          ['--hair', '#d2d2d2', '#9e9e9e', '#55575a', '#2c2e30'],
-          ['--dim', '#6a6a6a', '#3c3c3c', '#c0c2c5', '#94979a'],
+          ['--paper', '#ffffff', '#c4c4c4', '#2a2e3b', '#0f1115'],
+          ['--pane', '#ffffff', '#c4c4c4', '#2d3140', '#151821'],
+          ['--bar', '#ececec', '#b4b4b4', '#33384a', '#1c1f27'],
+          ['--hair', '#d2d2d2', '#9e9e9e', '#444a5e', '#232733'],
+          ['--dim', '#6a6a6a', '#3c3c3c', '#bcc1d2', '#8e94a6'],
           ['--num-main', '#3a3a3a', '#222222', '#e6e6e6', '#c9cbce'],
           ['--num-sub', '#767676', '#444444', '#bdbfc2', '#8b8e92']
         ],
