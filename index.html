@@ -530,7 +530,7 @@
       --paper: #ffffff; --pane: #ffffff; --bar: #ececec; --hair: #d2d2d2;
       --ink: #1c1c1c; --dim: #6a6a6a;
     }
-    &[data-theme="dark"] { --paper: #0e0f10; --bar: #26282a; --hair: #2c2e30; --ink: #c4c6c8; --dim: #94979a; }
+    &[data-theme="dark"] { --paper: #0f1115; --bar: #1c1f27; --hair: #232733; --ink: #c8ccd6; --dim: #8e94a6; }
     & {
       --bg-screen: var(--paper); --bg-window: var(--pane); --window-border: var(--line);
 
@@ -600,7 +600,7 @@
 
     /* ----- メリハリ: 枠まわりは黒ベタ、内容は白地 ----- */
     & { --solid: #0b0b0b; --on-solid: #ffffff; --on-solid-dim: #a8a8a8; --line: #4a4a4a; }
-    &[data-theme="dark"] { --solid: #26282a; --on-solid: #c4c6c8; --on-solid-dim: #85888b; --line: #8a8d90; }
+    &[data-theme="dark"] { --solid: #1c1f27; --on-solid: #c8ccd6; --on-solid-dim: #868c9e; --line: #5b6178; }
 
     .screen-top-taskbar, .screen-bottom-taskbar { background: var(--solid); color: var(--on-solid); border: 0; }
     .taskbar-left, .clock-display, .footer-left-status, .debug-toggle-btn, .debug-toggle-btn:hover { color: var(--on-solid); }
@@ -627,7 +627,7 @@
           0 1px 3px rgba(15, 23, 42, calc(var(--shadow-alpha) * 1.2)),
           0 8px 16px -4px rgba(15, 23, 42, calc(var(--shadow-alpha) * 1.8)),
           0 24px 38px -8px rgba(15, 23, 42, calc(var(--shadow-alpha) * 2)); }
-    &[data-theme="dark"] { --pane: #1a1c1e; --window-shadow:
+    &[data-theme="dark"] { --pane: #151821; --window-shadow:
           0 1px 3px rgba(0, 0, 0, calc(var(--shadow-alpha) * 6)),
           0 10px 24px -4px rgba(0, 0, 0, calc(var(--shadow-alpha) * 7)),
           0 28px 48px -8px rgba(0, 0, 0, calc(var(--shadow-alpha) * 8)); }
@@ -925,6 +925,7 @@
 
     /* ----- ヘッダー: 箱を減らし、下のウィンドウと同じ「斜めタブ + 黒帯 + 細線」にそろえる。白い面は作らない ----- */
     .brand-tab { display: contents; }
+    a.brand-tab, a.brand-tab:hover, a.brand-tab:visited { color: inherit; text-decoration: none; cursor: crosshair; }
     /* ヘッダーはライトでもダークでも真っ黒 */
     :root[data-skin] .screen-top-taskbar { --solid: #000; --tab: #000; --on-solid: #fff; --on-solid-dim: #a8a8a8; background: var(--solid); }
     :root[data-skin] .screen-top-taskbar #env-badge { background: var(--tab); color: var(--on-solid); }
@@ -1055,7 +1056,7 @@
     body.win-open .tactical-viewport { opacity: 0.3; }
     body.win-open .screen-top-taskbar, body.win-open .screen-bottom-taskbar { opacity: 0.55; }
     .win-cell .void-bar { transform: none !important; } .win-cell .void-bar i { pointer-events: none; opacity: 0.6 !important; } :root[data-skin] .win-cell.main-calendar-matrix .matrix-cell.matrix-cell > .void-bar { height: 6px; }
-    .today-window { position: fixed; z-index: 60; cursor: default; --head: 46px; }
+    .today-window { position: fixed; z-index: 60; cursor: crosshair; --head: 46px; }
     .today-window-head { position: absolute; left: 0; right: 0; bottom: 100%; height: var(--head); overflow: hidden; }
     .today-window-bar { display: flex; align-items: stretch; justify-content: space-between; height: 100%; background: var(--ink); color: var(--pane);
       transform: translateY(100%); transition: transform 0.28s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -1069,7 +1070,7 @@
     .today-window-moon .moon-icon { width: 48px; height: 48px; }
     .today-window-month { font-size: 0.45em; font-weight: 400; letter-spacing: 3px; margin-left: 10px; white-space: nowrap; }
     .today-window-clock { white-space: nowrap; align-self: center; margin-left: auto; padding-right: 12px; font-size: 1.5rem; font-weight: 300; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-    .today-window-close { align-self: stretch; flex: none; width: 46px; padding: 12px; border: 0; background: none; color: inherit; cursor: pointer; opacity: 0.7; pointer-events: auto; }
+    .today-window-close { align-self: stretch; flex: none; width: 46px; padding: 12px; border: 0; background: none; color: inherit; cursor: crosshair; opacity: 0.7; pointer-events: auto; }
     .today-window-close svg { display: block; width: 100%; height: 100%; }
     .today-window-close:hover { opacity: 1; background: color-mix(in srgb, var(--pane) 18%, transparent); }
     /* 当日ウィンドウ: 左に当月のカレンダー・当日セル・カード、右に当日の詳細。スクロールバーは出さない */
@@ -1083,7 +1084,7 @@
     .today-window .main-calendar-matrix.win-cell, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today.is-holiday, .today-window .main-calendar-matrix.win-cell .matrix-cell.is-today.is-holiday-today { background: color-mix(in srgb, var(--ink) 12%, var(--pane)) !important; } /* 浮かせない代わりに、セルの背景をグレーにして区切る (他の当日セルの背景指定に負けないよう、優先度を上げている) */
     /* ライトは地平線下を白くする。下のカレンダーとの区切りは枠線 (下の box-shadow) で足りる */
     :root:not([data-theme="dark"]) .today-window .main-calendar-matrix.win-cell, :root:not([data-theme="dark"]) .today-window .main-calendar-matrix.win-cell .matrix-cell.matrix-cell.is-today.is-today { background: var(--pane) !important; }
-    .win-cell .matrix-cell.is-today { position: absolute; inset: 0; cursor: default; transform: none !important; --today-offset: 0px !important; --today-zoom: 1 !important; box-shadow: 0 0 0 1px var(--hair); }
+    .win-cell .matrix-cell.is-today { position: absolute; inset: 0; cursor: crosshair; transform: none !important; --today-offset: 0px !important; --today-zoom: 1 !important; box-shadow: 0 0 0 1px var(--hair); }
     /* 当日ウィンドウの中には、ドロップシャドウをつけない */
     .win-cell .matrix-cell.is-today::before { display: none; }
     .win-cell-ov { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
@@ -1207,7 +1208,7 @@
     :root:not([data-theme="dark"]) :is(#dbg-band, #wx-band) { background: rgba(0, 0, 0, 0.72); } /* ライトは下の白が透けて文字が沈むので濃くする */
     #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { position: absolute; left: 0; top: 0; bottom: 0; width: var(--band-tag); display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-family: var(--font-label); font-synthesis-weight: none; font-size: var(--fs-min); letter-spacing: 0; color: #cfcfcf; background: #000; user-select: none; }
     body.debug-active #dbg-band .dbg-band-tag, #wx-band.is-on .wx-band-tag { color: #fff; }
-    #dbg-band { bottom: 44px; display: flex; cursor: pointer; transform: translateX(calc(100% - var(--band-tag))); }
+    #dbg-band { bottom: 44px; display: flex; cursor: crosshair; transform: translateX(calc(100% - var(--band-tag))); }
     body.debug-active #dbg-band { transform: translateX(0); }
     /* デバッグ中は、帯の背景に実際のログを薄く流す (下詰め。新しい行が下から押し上げる) */
     #dbg-band .dbg-band-log { position: absolute; top: 0; bottom: 0; left: var(--band-tag); right: 0; overflow: hidden; opacity: 0; pointer-events: none; }
@@ -1218,7 +1219,7 @@
     @media (prefers-reduced-motion: reduce) { body.debug-active #dbg-band .dbg-band-text { animation: none; } }
     #wx-band { bottom: calc(44px + var(--band-h) + 6px); display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; row-gap: 0; align-content: center; pointer-events: none; transform: translateX(105%); }
     /* 天気が取れているあいだは、先端だけを右端に出す (OFF)。クリックで伸びて、天気の演出が始まる (ON) */
-    #wx-band.is-tip { transform: translateX(calc(100% - var(--band-tag))); pointer-events: auto; cursor: pointer; }
+    #wx-band.is-tip { transform: translateX(calc(100% - var(--band-tag))); pointer-events: auto; cursor: crosshair; }
     #wx-band.is-on { transform: translateX(0); }
     /* 右端の帯は、ヘッダーのタブを縦にした形にする (細い線、内側の角を丸く、ホバーで少し伸びる) */
     #dbg-band, #wx-band { border: 1px solid #5a5a5a; border-right: 0; border-radius: 9px 0 0 9px; }
@@ -1490,7 +1491,7 @@
     .sub-track { position: relative; height: 172px; }
     .sub-line { position: absolute; left: 3%; right: 3%; top: 36px; height: 3px; background: var(--ink); opacity: 0.6; border-radius: 2px; }
     .sub-st { position: absolute; top: 0; width: 0; height: 100%; }
-    .sub-st.has-tt { cursor: pointer; }
+    .sub-st.has-tt { cursor: crosshair; }
     .sub-st i { position: absolute; left: -4px; top: 33px; width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); }
     .sub-st span { position: absolute; left: 0; transform: translateX(-50%); top: 70px; writing-mode: vertical-rl; font-size: var(--fs-min); letter-spacing: 1px; color: var(--ink); white-space: nowrap; }
     /* 使う駅だけを特に目立たせる: 縦の帯・大きな丸・色を反転した駅名 */
@@ -1522,8 +1523,8 @@
     .day-detail .today-info dd { white-space: normal; overflow: visible; }
     .day-sec { padding: 0 0 2px; font-size: var(--fs-min); letter-spacing: 2px; color: var(--dim); border-bottom: 1px solid var(--hair); }
     /* 当日ウィンドウの曲線の図にマウスを重ねたときの、星空の拡大 (星座が小さくて見づらいため) */
-    .today-window .win-cell { cursor: zoom-in; }
-    .sky-zoom { position: fixed; z-index: 70; background: var(--pane); border: 1px solid var(--hair); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4); transform-origin: 0 0; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: zoom-out; }
+    .today-window .win-cell { cursor: crosshair; }
+    .sky-zoom { position: fixed; z-index: 70; background: var(--pane); border: 1px solid var(--hair); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4); transform-origin: 0 0; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: crosshair; }
     .sky-big { padding: 14px 16px 10px; }
     .sky-big .cd-dayplot, .sky-big .cd-dayaxis { width: 100%; }
     /* 星空は濃紺の夜空の上に出るので、星・線・文字は明るい色にする。惑星は星と見分けられるよう、金色にする */
@@ -1700,10 +1701,10 @@
 
   <header class="screen-top-taskbar">
     <div class="taskbar-left">
-      <div class="brand-tab">
+      <a class="brand-tab" href="index.html" aria-label="CB-CALENDAR 00 (トップへ)">
         <span class="status-indicator"></span>
         <span>CB-CALENDAR 00</span>
-      </div>
+      </a>
       <span id="env-badge" class="clock-day-tag" title="実行環境" hidden></span>
       <div class="header-ctrl-group">
         <button id="header-theme-btn" class="header-btn" type="button" aria-haspopup="true" aria-expanded="false" title="配色と明るさを選ぶ"><span class="theme-word">THEME:</span><span id="theme-current">LIGHT</span></button>
