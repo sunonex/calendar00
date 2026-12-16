@@ -1105,14 +1105,19 @@
     .today-window-date { align-self: center; padding-right: 12px; font-size: var(--fs-min); letter-spacing: 2px; }
     .today-window-body { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--pane); overflow: hidden; }
     .today-window.is-open .today-window-bar { transform: none; }
-    .today-window, .today-window-body { transition: left 0.28s, top 0.28s, width 0.28s, height 0.28s; }
+    /* 開閉は四角のワイヤーフレームが広がる・縮む動きで見せる。窓本体は最終の大きさに置き、枠が着いてから現れる (中身が伸び縮みしない) */
+    .today-window { transition: opacity 0.14s; }
+    /* 拡大中の元のセル: 中身と影を消し、平らな空きマスにする (下のグレーの地が見えないよう、セル自体は残す) */
+    .main-calendar-matrix .matrix-cell.is-today.is-lifted { transform: none; transition: none; }
+    .main-calendar-matrix .matrix-cell.is-today.is-lifted > *, .main-calendar-matrix .matrix-cell.is-today.is-lifted::before { visibility: hidden; }
+    .today-window.is-wire { opacity: 0; pointer-events: none; }
+    .win-wire { position: fixed; z-index: 61; box-sizing: border-box; border: 1.5px solid var(--ink); pointer-events: none;
+      transition: left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .today-window.is-open { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35)); }
     /* 閉じるときは開くときの逆順: バーが先に沈み (遅延なし)、本体はそのあと縮む */
     /* 縮み終わる直前に薄れていき、その下で元のカードが現れる (消える・現れるの切り替えを見せない) */
-    .today-window.is-closing { pointer-events: none; opacity: 0; filter: none;
-      transition: left 0.28s 0.1s, top 0.28s 0.1s, width 0.28s 0.1s, height 0.28s 0.1s, opacity 0.12s 0.28s; }
-    .today-window.is-closing .today-window-bar { transition-delay: 0s; }
-    .today-window.is-closing .today-window-body { transition-delay: 0.1s; }
+    .today-window.is-closing { pointer-events: none; opacity: 0; filter: none; transition: none; }
+    .today-window.is-closing .today-window-bar { transition: none; }
     .today-window-void { position: absolute; bottom: 0; height: 10px; border: 1px solid var(--ink); box-sizing: border-box; pointer-events: none;
       background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 5px); }
     .today-window-void.is-now { background: var(--ink); animation: voidPulse 3.2s infinite ease-in-out; }
@@ -5378,19 +5383,28 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       let win = null;
       let clockTimer = 0;
       let openedAt = 0;
+      let openBox = null;
       let openSource = null; // 開いた元の要素 (閉じるときに、ここへ縮んで戻る)
       let closing = null; // 閉じるアニメーション中のウィンドウ { el, timer }
       let skyZoom = null; // 当日ウィンドウの図の拡大 (重ねて出す。当日ウィンドウとは別に閉じる)
+      // 枠の元の位置。当日セルは浮いて見える (中身が --today-offset だけ左上へずれ、拡大もかかる) ので、見た目の位置に合わせる
+      const visualRect = (el) => {
+        const r = el.getBoundingClientRect();
+        if (!el.matches('.main-calendar-matrix:not(.win-cell) .matrix-cell.is-today')) return r;
+        const o = (parseFloat(getComputedStyle(el).getPropertyValue('--today-offset')) || 0) * (el.offsetWidth ? r.width / el.offsetWidth : 1);
+        return { left: r.left - o, top: r.top - o, width: r.width, height: r.height };
+      };
       const place = (el, box) => Object.entries(box).forEach(([k, v]) => { el.style[k] = `${v}px`; });
       // 閉じ終わり: ウィンドウを消し、隠していたカードを戻す (次のウィンドウが開いていれば戻さない)
       const restoreCards = () => {
-        if (!win) document.querySelectorAll('.chrono-telemetry-panel .telemetry-card').forEach((card) => { card.style.visibility = ''; });
+        if (!win) document.querySelectorAll('.chrono-telemetry-panel .telemetry-card, .main-calendar-matrix:not(.win-cell) .matrix-cell.is-today').forEach((card) => { card.style.visibility = ''; card.classList.remove('is-lifted'); });
       };
       const finishClosing = () => {
         if (!closing) return;
         clearTimeout(closing.timer);
         clearTimeout(closing.cardTimer);
         closing.el.remove();
+        closing.wire?.remove();
         closing = null;
         restoreCards();
       };
@@ -5408,12 +5422,16 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           finishClosing();
           return;
         }
-        const r = openSource.getBoundingClientRect();
+        const r = openSource.classList.contains('is-lifted') ? openBox : visualRect(openSource); // 浮いたセルは、平らにしてあるので開いたときの位置へ戻す
+        const from = el.getBoundingClientRect();
         el.classList.add('is-closing');
         el.classList.remove('is-open');
-        place(el, { left: r.left, top: r.top, width: r.width, height: r.height });
-        // 縮み終わる頃にウィンドウが薄れるので、その下で元のカードを先に戻す
-        closing = { el, timer: setTimeout(finishClosing, 480), cardTimer: setTimeout(restoreCards, 330) };
+        // 窓は消し、同じ大きさの枠がマスの位置へ縮む
+        const wire = make(document.body, 'div', 'win-wire');
+        place(wire, { left: from.left, top: from.top, width: from.width, height: from.height });
+        wire.getBoundingClientRect();
+        place(wire, { left: r.left, top: r.top, width: r.width, height: r.height });
+        closing = { el, wire, timer: setTimeout(finishClosing, 300), cardTimer: setTimeout(restoreCards, 270) };
       };
       const make = (parent, tag, className, text = '') => {
         const el = parent.appendChild(document.createElement(tag));
@@ -5496,6 +5514,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         cellBox.style.height = `${DAY_CELL_H}px`;
         if (cellSrc) {
           const copy = cellSrc.cloneNode(true);
+          copy.classList.remove('is-lifted');
           // 日付・月・ボイドの帯などは出さず、天気の空と太陽の軌道の図だけにする (文字情報は右の列にある)
           [...copy.children].forEach((el) => { if (!el.matches('.weather-sky, .solar-telemetry-bg, .void-bar')) el.remove(); });
           copy.classList.remove('is-void-now', 'is-holiday', 'is-period'); // セルの印 (VOID の札など) も出さない
@@ -5717,7 +5736,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         finishClosing();
         openSource = source;
         openedAt = performance.now();
-        win = make(document.body, 'div', 'today-window');
+        win = make(document.body, 'div', 'today-window is-wire');
         document.body.classList.add('win-open');
         const bar = make(make(win, 'div', 'today-window-head'), 'div', 'today-window-bar');
         ['tab', 'clock', 'date'].forEach((part) => make(bar, 'div', `today-window-${part}`));
@@ -5731,7 +5750,8 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         make(win, 'div', 'today-window-body');
 
         // マスの位置から始め、画面内に収まる大きさへ広げる
-        const r = source.getBoundingClientRect();
+        const r = visualRect(source);
+        openBox = r;
         place(win, { left: r.left, top: r.top, width: r.width, height: r.height });
         const width = Math.min(maxWidth, window.innerWidth - 24);
         const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -5760,7 +5780,13 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
           top: toCenter ? centerTop : toBottomLeft ? topMin : clamp(r.top, topMin, window.innerHeight - height - 12),
           width, height
         });
-        win.classList.add('is-open');
+        // 枠が最終の大きさへ広がり、着いたら窓が現れる
+        const opening = win, wire = make(document.body, 'div', 'win-wire');
+        place(wire, { left: r.left, top: r.top, width: r.width, height: r.height });
+        wire.getBoundingClientRect();
+        const fin = win.getBoundingClientRect();
+        place(wire, { left: fin.left, top: fin.top, width: fin.width, height: fin.height });
+        setTimeout(() => { wire.remove(); opening.classList.remove('is-wire'); opening.classList.add('is-open'); }, 280);
         const refresh = () => fill(width, height);
         clockTimer = setInterval(refresh, 1000);
         win.refresh = refresh;
@@ -5786,6 +5812,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const cell = todayCellOf(e);
         if (cell && !e.target.closest('[data-moon]')) {
           openWindow(cell, fillDay, 1200, 900, 'center');
+          cell.classList.add('is-lifted'); // 拡大中は元のセルの中身を隠し、枠が戻ったところで現れる
           return;
         }
         const card = e.target.closest('.telemetry-card');
