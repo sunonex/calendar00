@@ -360,6 +360,7 @@
     .os-win-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100dvh - 110px); overflow-y: auto; }
     .os-win-body > * { flex-shrink: 0; }
     .os-win-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .os-win-row[hidden] { display: none; }
     .os-win-row label { color: var(--text-sub); font-weight: 600; }
     /* デバッグ/設定ウィンドウの部品 */
     .os-ctl { display: flex; align-items: center; gap: 6px; width: 180px; }
@@ -2579,7 +2580,10 @@
         const hit = PREFECTURES.find(([name]) => name === observerPref);
         if (!hit || Math.abs(hit[1] - OBSERVER.lat) > 1e-6 || Math.abs(hit[2] - OBSERVER.lon) > 1e-6) observerPref = '';
       }
+      // 地下鉄 (仙台市南北線) は、現在地が仙台のときだけ有効。CFG の駅設定の行も、そのときだけ出す
+      const subwayEnabled = () => OBSERVER.lat >= 38.0 && OBSERVER.lat <= 38.5 && OBSERVER.lon >= 140.6 && OBSERVER.lon <= 141.2;
       const showObserver = () => {
+        ['cfg-sub-company', 'cfg-sub-home'].forEach((id) => { $(id).closest('.os-win-row').hidden = !subwayEnabled(); });
         Object.keys(LIMITS).forEach((key) => { $(`cfg-${key}`).value = OBSERVER[key]; });
         prefSelect.value = observerPref;
       };
@@ -4971,8 +4975,6 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       ].map(([id, name], i) => ({ id, name, i, hasTT: Boolean(SUBWAY_TT[id]) }));
       const SUBWAY_SEG_MIN = 1.9; // 駅間の所要時間 (分)。1駅の時刻表しかないので、全線の所要約31分を16区間で割った概算。電車の位置は概算になる
       const SUBWAY_KEY = 'cb_subway_station';
-      // 現在地が仙台のときだけ有効
-      const subwayEnabled = () => OBSERVER.lat >= 38.0 && OBSERVER.lat <= 38.5 && OBSERVER.lon >= 140.6 && OBSERVER.lon <= 141.2;
       let subwayStation = loadJson(SUBWAY_KEY, 'koto');
       if (!SUBWAY_TT[subwayStation]) subwayStation = 'koto';
       // 指定の日 (0時) からの、方面ごとの発車時刻 (ms) の一覧
