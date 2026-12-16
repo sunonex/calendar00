@@ -1244,6 +1244,12 @@
     #dbg-band:is(:hover, :focus-visible), #wx-band.is-tip:is(:hover, :focus-visible) { border-color: #bbb; }
     body:not(.debug-active) #dbg-band:is(:hover, :focus-visible), #wx-band.is-tip:not(.is-on):is(:hover, :focus-visible) { transform: translateX(calc(100% - var(--band-tag) - 6px)); }
     body:not(.debug-active) #dbg-band:is(:hover, :focus-visible) .dbg-band-tag, #wx-band.is-tip:not(.is-on):is(:hover, :focus-visible) .wx-band-tag { width: calc(var(--band-tag) + 6px); }
+    /* 帯の地は、メーターのカードと同じ (--pane の地、縁は罫線ではなくドロップシャドウ)。ラベルの縦のタブだけ、ヘッダーのタブと同じ黒 */
+    :root[data-skin] :is(#dbg-band, #wx-band) { background: var(--pane); color: var(--ink); border: 0; backdrop-filter: none; box-shadow: var(--window-shadow); }
+    :root[data-skin] :is(#dbg-band, #wx-band) .dbg-band-tag, :root[data-skin] :is(#dbg-band, #wx-band) .wx-band-tag { background: var(--solid); color: var(--on-solid-dim); }
+    :root[data-skin] :is(#dbg-band, #wx-band):is(:hover, :focus-visible) { border-color: transparent; }
+    :root[data-skin] #wx-band.is-on .wx-band-tag, :root[data-skin] :where(body.debug-active) #dbg-band .dbg-band-tag { color: var(--on-solid); }
+    :root[data-skin] #wx-band .wx-band-note { color: var(--dim); }
     #wx-band .wx-band-icon { grid-row: 1 / 3; } #wx-band .wx-band-note { grid-column: 2 / 4; }
     #wx-band .wx-band-icon svg { display: block; width: 30px; height: 30px; }
     #wx-band .wx-band-temp { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.5px; }
@@ -1683,12 +1689,10 @@
       .main-calendar-matrix .holiday-title { background: var(--tn-magenta); color: var(--pane); }
       .event-error { color: var(--tn-red); }
       .day-bar i { background: var(--tn-blue); }
-      /* 右端の帯 (天気・デバッグ) も紺にする。ライトは #343b58、ダークは #24283b */
-      #dbg-band, #wx-band { background: color-mix(in srgb, var(--solid) 90%, transparent); color: #c0caf5; }
+      /* 右端の帯 (天気・デバッグ): 地と文字はカードと同じ (--pane / --ink)。縦のタブだけ濃い紺で、オンのときの文字色を Tokyo Night の色にする */
       #dbg-band .dbg-band-tag, #wx-band .wx-band-tag { background: #16161e; color: #7f87ab; }
       #wx-band.is-on .wx-band-tag { color: #7dcfff; }
       body.debug-active #dbg-band .dbg-band-tag { color: #9ece6a; }
-      #wx-band .wx-band-note { color: #a9b1d6; }
     }
 
     /* THEME ボタンのメニュー */
