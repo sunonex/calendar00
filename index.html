@@ -3068,6 +3068,24 @@
         setCard('work', percent, [hours, current], { title: 'WORK', head, value: percent.toFixed(1), sub: `${start} - ${end}` });
       };
 
+      // 縦横別々に引き伸ばされる図の中の丸 (circle) を、縦横比 aspect (高さ/幅) を打ち消す楕円に置き換える
+      const roundSun = (plot, aspect, scale = 1) => {
+        roundSunBlur(plot, aspect, scale);
+        plot.querySelectorAll('circle').forEach((c) => {
+          const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          [...c.attributes].filter((a) => a.name !== 'r').forEach((a) => ellipse.setAttribute(a.name, a.value));
+          ellipse.setAttribute('ry', c.getAttribute('r') * scale);
+          ellipse.setAttribute('rx', c.getAttribute('r') * scale * aspect);
+          c.replaceWith(ellipse);
+        });
+      };
+      // ぼかし (光のにじみ) も縦横別々に引き伸ばされ、横に潰れた光になるので、同じ比率で横の幅を縮める
+      const roundSunBlur = (plot, aspect, scale = 1) => plot.querySelectorAll('feGaussianBlur').forEach((f) => {
+        const sd = Number(f.getAttribute('stdDeviation')) * scale;
+        f.setAttribute('stdDeviation', `${sd * aspect} ${sd}`);
+      });
+      app.roundSun = roundSun;
+
       const updateTelemetryMetrics = (now) => {
         const y = now.getFullYear();
         const m = now.getMonth();
@@ -5373,22 +5391,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         const a = owner && document.getAnimations().find((x) => x.animationName === name && x.effect?.target === owner);
         el.style.animationDelay = `-${a ? a.currentTime : document.timeline.currentTime}ms`;
       };
-      // 縦横別々に引き伸ばされる図の中の丸 (circle) を、縦横比 aspect (高さ/幅) を打ち消す楕円に置き換える
-      const roundSun = (plot, aspect, scale = 1) => {
-        roundSunBlur(plot, aspect, scale);
-        plot.querySelectorAll('circle').forEach((c) => {
-        const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        [...c.attributes].filter((a) => a.name !== 'r').forEach((a) => ellipse.setAttribute(a.name, a.value));
-        ellipse.setAttribute('ry', c.getAttribute('r') * scale);
-        ellipse.setAttribute('rx', c.getAttribute('r') * scale * aspect);
-        c.replaceWith(ellipse);
-        });
-      };
-      // ぼかし (光のにじみ) も縦横別々に引き伸ばされ、横に潰れた光になるので、同じ比率で横の幅を縮める
-      const roundSunBlur = (plot, aspect, scale = 1) => plot.querySelectorAll('feGaussianBlur').forEach((f) => {
-        const sd = Number(f.getAttribute('stdDeviation')) * scale;
-        f.setAttribute('stdDeviation', `${sd * aspect} ${sd}`);
-      });
+      const roundSun = app.roundSun; // 定義は、最初のスクリプト (updateTelemetryMetrics の手前)
       // 夜空の星座名の重なりをなくす: 描いたあとに実際の寸法を測り、重なる名前を隠す。
       //  惑星・月の名前は常に残す。星座名は図の中心に近いものを優先 (主要な星座は少し優先)。残した名前・惑星・月の点と重なるもの、図からはみ出すものは隠す
       const declutterSkyNames = (root) => root.querySelectorAll('.weather-sky').forEach((sky) => {
