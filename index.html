@@ -7,6 +7,16 @@
        スクリプトとスタイルはファイル内にあるため 'unsafe-inline' が要る。frame-ancestors は meta では効かない -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; manifest-src data:; connect-src https://holidays-jp.github.io https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>CB-CALENDAR 00</title>
+  <!-- OGP (小さめのカード)。画像はファビコンと同じ絵柄の ogp.png。クローラは data: を読まないので実ファイルにしてある -->
+  <meta name="description" content="おれが考えた最強のカレンダー">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CB-CALENDAR 00">
+  <meta property="og:description" content="おれが考えた最強のカレンダー">
+  <meta property="og:url" content="https://sunonex.github.io/calendar00/">
+  <meta property="og:image" content="https://sunonex.github.io/calendar00/ogp.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="twitter:card" content="summary">
   <!-- 実際の昼夜・休日判定で動的に切り替わる favicon -->
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
   <!-- PWA の manifest は、公開先の URL に合わせて JS で作る -->
