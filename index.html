@@ -1227,6 +1227,7 @@
     .today-window-plot .wx-moon, .cd-sky .wx-moon { width: 20px; height: 20px; }
     .wx-cname { display: none; position: absolute; transform: translate(-50%, -50%); font-size: max(9px, var(--fs-min)); letter-spacing: 1px; white-space: nowrap; color: rgba(210, 225, 255, 0.75); }
     .wx-cname.big { color: #fff; font-weight: 700; }
+    .wx-cname.star { transform: translate(-50%, 0); margin-top: 5px; letter-spacing: 0; color: rgba(255, 238, 200, 0.85); } /* 星の名前: 星の真下に置く */
     .today-window-plot .wx-cname, .cd-sky .wx-cname { display: block; }
     .win-cell .wx-cname { display: block; } /* 当日ウィンドウの当日セルの夜空にも、星座名・惑星名・月の名前を出す */
     /* 天気オーバーレイ中: 画面右端から出る黒い帯に、天気の情報を出す */
@@ -3578,9 +3579,10 @@
         Markab: [23.079, 15.205, 2.49], Scheat: [23.063, 28.083, 2.42], Algenib: [0.22, 15.184, 2.83], Alpheratz: [0.14, 29.09, 2.06],
         Mirach: [1.162, 35.621, 2.06], Almach: [2.065, 42.33, 2.1]
       };
-      // 星座 [名前, 線でつなぐ星の並び, 夏の大三角なら強調]
+      // 星座 [名前, 線でつなぐ星の並び, 大三角なら強調, (大三角の) 出す月]
       const SKY_CONSTELLATIONS = [
-        ['夏の大三角', [['Vega', 'Deneb', 'Altair', 'Vega']], true],
+        ['夏の大三角', [['Vega', 'Deneb', 'Altair', 'Vega']], true, [5, 6, 7, 8, 9, 10]],
+        ['冬の大三角', [['Betelgeuse', 'Sirius', 'Procyon', 'Betelgeuse']], true, [11, 12, 1, 2, 3, 4]],
         ['オリオン座', [['Meissa', 'Betelgeuse', 'Alnitak', 'Alnilam', 'Mintaka', 'Bellatrix', 'Meissa'], ['Alnitak', 'Saiph'], ['Mintaka', 'Rigel']]],
         ['おおぐま座', [['Dubhe', 'Merak', 'Phecda', 'Megrez', 'Dubhe'], ['Megrez', 'Alioth', 'Mizar', 'Alkaid']]],
         ['こぐま座', [['Polaris', 'Pherkad', 'Kochab']]],
@@ -3680,7 +3682,7 @@
         const glow = alt > -9 && alt < 8 ? (alt >= -1 ? (8 - alt) / 9 : (alt + 9) / 8) : 0;
         // 星: 薄明 (太陽 -3°〜-12°) のあいだに浮かび上がる
         const dark = Math.min(1, Math.max(0, (-3 - alt) / 9));
-        let stars = [], lines = [], names = [], moon = null, planets = [];
+        let stars = [], lines = [], names = [], starNames = [], moon = null, planets = [];
         if (dark > 0) {
           const jd = now.getTime() / 86400000 + 2440587.5;
           const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + OBSERVER.lon) % 360;
@@ -3702,19 +3704,27 @@
           const pos = {};
           Object.keys(STARS).forEach((id) => { pos[id] = place(id); });
           stars = Object.values(pos).filter((s) => s.alt > 1);
-          SKY_CONSTELLATIONS.forEach(([name, chains, big]) => {
-            const seen = [];
+          Object.keys(STAR_NAMES).forEach((id) => { if (pos[id] && pos[id].alt > 1) starNames.push({ name: STAR_NAMES[id], x: pos[id].x, y: pos[id].y }); });
+          SKY_CONSTELLATIONS.forEach(([name, chains, big, months]) => {
+            // 大三角は季節のもの: 冬でも夕方の西の空に夏の大三角は実際に出ているが、季節外れの月には出さない
+            if (months && !months.includes(now.getMonth() + 1)) return;
+            const seen = [], mine = [];
+            let total = 0;
             chains.forEach((chain) => chain.slice(1).forEach((id, i) => {
               const a = pos[chain[i]], b = pos[id];
-              if (a.alt > 1 && b.alt > 1 && Math.abs(a.x - b.x) < 50) { lines.push({ a, b, big: !!big }); seen.push(a, b); }
+              total++;
+              if (a.alt > 1 && b.alt > 1 && Math.abs(a.x - b.x) < 50) { mine.push({ a, b, big: !!big }); seen.push(a, b); }
             }));
+            // 大三角は、3辺がそろって地平線の上にあるときだけ出す (季節外れの時間に、一部だけ低く残った線とラベルを出さない)
+            if (big && mine.length < total) return;
+            lines.push(...mine);
             // 左右の端をまたぐ星座は、片側に寄せて中心を出す
             const wraps = seen.length > 1 && Math.max(...seen.map((s) => s.x)) - Math.min(...seen.map((s) => s.x)) > 50;
             const cx = (seen.reduce((t, s) => t + (wraps && s.x < 50 ? s.x + 100 : s.x), 0) / (seen.length || 1)) % 100;
             if (seen.length >= 2) names.push({ name, big: !!big, x: cx, y: seen.reduce((t, s) => t + s.y, 0) / seen.length });
           });
         }
-        return { alt, dawn, glow, dark, stars, lines, names, moon, planets };
+        return { alt, dawn, glow, dark, stars, lines, names, starNames, moon, planets };
       };
 
       // 強風: 横に走る風のすじ、空全体に散って流れる葉、地面で大きくしなる木。風の強さ (1=強風 2=暴風) で速さとしなりが変わる
@@ -3921,6 +3931,7 @@
           html += a.planets.map((q) => { const px = Math.max(3.2, 3.2 - q.mag * 0.5).toFixed(1); return `<span class="wx-planet" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;width:${px}px;height:${px}px"><em class="wx-cname planet">${q.name}</em></span>`; }).join('');
           if (a.moon) html += `<span class="wx-moon" style="left:${a.moon.x.toFixed(1)}%;top:${a.moon.y.toFixed(1)}%">${moonPhaseSvg(a.moon.elong)}<em class="wx-cname">月</em></span>`;
           html += a.names.map((n) => `<span class="wx-cname${n.big ? ' big' : ''}" style="left:${n.x.toFixed(1)}%;top:${n.y.toFixed(1)}%">${n.name}</span>`).join('');
+          html += a.starNames.map((n) => `<span class="wx-cname star" style="left:${n.x.toFixed(1)}%;top:${n.y.toFixed(1)}%">${n.name}</span>`).join('');
           html += '</div>';
         }
         return html;
@@ -5461,7 +5472,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
         names.filter(isFixed).forEach((el) => placed.push(rect(el)));
         names.filter((el) => !isFixed(el)).map((el) => {
           const r = rect(el), dx = ((r.left + r.right) / 2 - cx) / (sr.width / 2), dy = ((r.top + r.bottom) / 2 - cy) / (sr.height / 2);
-          return { el, r, score: Math.hypot(dx, dy) - (el.classList.contains('big') ? 0.3 : 0) };
+          return { el, r, score: Math.hypot(dx, dy) - (el.classList.contains('big') ? 0.3 : 0) + (el.classList.contains('star') ? 0.4 : 0) };
         }).sort((p, q) => p.score - q.score).forEach(({ el, r }) => {
           const inside = r.left >= sr.left && r.right <= sr.right && r.top >= sr.top && r.bottom <= sr.bottom;
           if (inside && !placed.some((b) => hit(r, b))) placed.push(r);
