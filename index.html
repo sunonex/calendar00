@@ -975,9 +975,9 @@
     @media (min-width: 701px) and (min-height: 501px) {
       :root[data-skin] .screen-top-taskbar :is(#env-badge, #header-theme-btn, #config-trigger) { border: 1px solid #5a5a5a; border-top: 0; }
       :root[data-skin] .screen-top-taskbar :is(#header-theme-btn, #config-trigger):is(:hover, :focus-visible) { border-color: #bbb; }
-      /* 社名タブは斜めの辺を線で引く */
+      /* 社名タブとタイトルの境目の斜線は引かない */
       :root[data-skin] .brand-tab { position: relative; clip-path: none; }
-      :root[data-skin] .brand-tab::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #5a5a5a, transparent calc(50% + 0.8px)); }
+      :root[data-skin] .brand-tab::after { content: none; }
     }
 
     /* フッターもヘッダーと同じく、ライトでもダークでも真っ黒 */
@@ -1683,7 +1683,8 @@
       /* ヘッダーとフッターは、ライトでもダークでも同じ濃紺 */
       .screen-top-taskbar, .screen-bottom-taskbar { --solid: #16161e; --tab: #16161e; --on-solid: #c0caf5; --on-solid-dim: #7f87ab; --tn-now: #9ece6a; --tn-cyan: #7dcfff; --tn-blue: #7aa2f7; }
       .screen-top-taskbar .taskbar-left .header-btn, .screen-top-taskbar #env-badge, .brand-tab { border-color: #414868; }
-      .brand-tab::after { background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #414868, transparent calc(50% + 0.8px)); }
+      /* ダークは地と同じ #16161e で境が消えるので、ヘッダー/フッターだけ一段濃くして面の差で分ける (線は引かない) */
+      &[data-theme="dark"] .screen-top-taskbar, &[data-theme="dark"] .screen-bottom-taskbar { --solid: #0b0b10; --tab: #0b0b10; }
       .brand-tab > span:not(.status-indicator) { color: var(--tn-cyan); }
       .screen-top-taskbar .target-date { color: var(--tn-blue); }
       .screen-bottom-taskbar .timeline i.hd { background: #a9b1d6; }
