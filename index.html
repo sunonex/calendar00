@@ -1603,8 +1603,7 @@
       from { stroke-dasharray: 0 100; }
       to { stroke-dasharray: var(--len) 100; }
     }
-    /* 休日の勤務カード: 斜線の帯と点線の輪で「お休み」を示す */
-    :root[data-skin] .telemetry-card.is-off .unit-bar i { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 5px); }
+    /* 休日の勤務カード: 点線の輪で「お休み」を示す (上端の帯は通常のまま) */
     :root[data-skin] .telemetry-card.is-off .gauge-bg-circle { stroke-dasharray: 1 4; }
     :root[data-skin] .telemetry-card.is-off .gauge-fill-circle { display: none; }
     :root[data-skin] .telemetry-card.is-off .gauge-value-main { letter-spacing: 6px; color: var(--dim); }
