@@ -3,7 +3,7 @@
 param([switch]$Diff)
 $ErrorActionPreference = 'Stop'
 $repo = '/home/sunone/develop/calendar00'
-$node = '/home/sunone/.nvm/versions/node/v23.11.0/bin/node'
+$node = '/home/sunone/.nix-profile/bin/node'  # Nix の Node。版が上がってもこのパスは変わらない
 & wsl.exe -d Ubuntu -e $node "$repo/scripts/check.mjs"
 $code = $LASTEXITCODE
 Write-Host "`n--- 変更の概要 ---"
