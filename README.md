@@ -63,6 +63,6 @@ Gemini でサンプルを作り、Claude Code で作り込んでいます。
 
 - [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono)(JetBrains Mono と、英字の見出し用の Michroma)
 - [holidays-jp API](https://holidays-jp.github.io/)(祝日データ。取得後はブラウザに保存し、開いたままでも1日1回取り直す。取得に失敗している間は、ヘッダー左の印とファビコンが赤くなり、ゆっくり灯っては消える。EVENT LOG にも赤字で出る)
-- [Open-Meteo](https://open-meteo.com/)(天気データ。キー不要。観測地の緯度経度を小数2桁に丸めて `api.open-meteo.com` に送る。取得後はブラウザに保存し、30分たつと取り直す)
+- [Open-Meteo](https://open-meteo.com/)(天気データ。キー不要。観測地の緯度経度を小数2桁に丸めて `api.open-meteo.com` に送る。取得後はブラウザに保存し、30分たつと取り直す。天気が出ている間は、画面の下部に出典を表示する。データは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 
 月の満ち欠けと太陽の計算は、ファイル内で行っています。

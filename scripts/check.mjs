@@ -22,7 +22,7 @@ if (!scripts.length) fail('<script> が見つからない');
 
 // 2. 外部 URL (CSP の許可先 + 名前空間 + 自サイトの公開 URL)
 const allowed = ['http://www.w3.org/2000/svg', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com',
-  'https://holidays-jp.github.io', 'https://api.open-meteo.com', 'https://sunonex.github.io/calendar00/'];
+  'https://holidays-jp.github.io', 'https://api.open-meteo.com', 'https://open-meteo.com/', 'https://sunonex.github.io/calendar00/'];
 const urls = new Set(html.match(/https?:\/\/[^\s"'`)<>\\]+/g) || []);
 const stray = [...urls].filter((u) => !allowed.some((a) => u.startsWith(a)));
 stray.length ? fail('許可先にない URL: ' + stray.join(', ')) : ok(`外部 URL は許可先のみ (${urls.size} 種)`);

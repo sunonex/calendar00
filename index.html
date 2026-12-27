@@ -992,6 +992,10 @@
 
     /* フッター左: ヘッダーの社名タブと同じ斜めの線で区切る */
     .footer-left-status { white-space: nowrap; }
+    .wx-credit { flex-shrink: 0; white-space: nowrap; color: var(--on-solid-dim); text-decoration: none; }
+    .wx-credit[hidden] { display: none; }
+    .wx-credit:is(:hover, :focus-visible) { color: var(--on-solid); text-decoration: underline; }
+    @media (max-width: 700px) { .wx-credit-lead { display: none; } }
     :root[data-skin] #build-version-tag { color: var(--on-solid-dim); font-weight: 400; opacity: 1; }
     @media (min-width: 701px) and (min-height: 501px) {
       .screen-bottom-taskbar .footer-left-status { position: relative; align-self: stretch; padding-right: 34px; letter-spacing: 1px; }
@@ -1776,6 +1780,8 @@
       <span id="build-version-tag" title="ファイルの更新日時"></span>
     </div>
     <div class="timeline" aria-hidden="true"><i id="timeline-now"></i></div>
+    <!-- Open-Meteo (CC BY 4.0) の出典。天気が出ている間だけ表示 -->
+    <a id="wx-credit" class="wx-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden><span class="wx-credit-lead">Weather data by </span>Open-Meteo.com</a>
   </footer>
 
   <!-- THEME ボタンのメニュー: 配色 (COLOR) と明るさ (MODE) を選ぶ -->
@@ -4414,6 +4420,7 @@ const LAY = []; // 陰影は付けない (真っ白) // 雪面から下へ、段
       const updateWeatherBadge = () => {
         const w = getWeather();
         weatherBadgeEl.hidden = !w;
+        $('wx-credit').hidden = !w;
         if (!w) return;
         const note = (w.rain.state === 'dry' ? w.label : `${w.label} ・ ${w.rain.text}`) + (w.wind && w.kind !== 'storm' && w.label !== '強風' ? ' ・ 強風' : '');
         const next = `${w.kind}${w.wind}${w.isDay}|${Math.round(w.temp)}|${note}`;
